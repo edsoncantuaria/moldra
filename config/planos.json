@@ -1,0 +1,63 @@
+{
+  "demoNotice": "Valores de demonstração, a confirmar pelo dono do produto antes da operação comercial.",
+  "currency": "BRL",
+  "plans": [
+    {
+      "id": "gratis",
+      "name": "Grátis",
+      "priceCents": 0,
+      "priceLabel": "R$ 0",
+      "period": "/mês",
+      "summary": "Para validar o fluxo de login em projetos iniciais.",
+      "limits": {
+        "mau": 100,
+        "apps": 2,
+        "auditRetentionDays": 7
+      },
+      "features": [
+        "Até 100 MAU (usuários ativos/mês)",
+        "Até 2 aplicações conectadas",
+        "E-mail, senha e link mágico",
+        "Sem SSO empresarial"
+      ]
+    },
+    {
+      "id": "pro",
+      "name": "Pro",
+      "priceCents": 4900,
+      "priceLabel": "R$ 49",
+      "period": "/mês",
+      "summary": "Base pronta para um conjunto de produtos em operação.",
+      "limits": {
+        "mau": 1000,
+        "apps": 10,
+        "auditRetentionDays": 30
+      },
+      "features": [
+        "Até 1.000 MAU",
+        "Até 10 aplicações OAuth/OIDC",
+        "SSO social (Google/GitHub) + MFA",
+        "Log de auditoria (30 dias) e suporte"
+      ]
+    },
+    {
+      "id": "empresarial",
+      "name": "Empresarial",
+      "priceCents": 19900,
+      "priceLabel": "R$ 199",
+      "period": "/mês",
+      "summary": "Para operações que exigem SAML, provisionamento e SLA.",
+      "limits": {
+        "mau": null,
+        "apps": null,
+        "auditRetentionDays": 365
+      },
+      "features": [
+        "MAU ilimitado",
+        "Aplicações ilimitadas",
+        "SAML 2.0, SCIM e papéis sob medida",
+        "Retenção estendida e SLA dedicado"
+      ]
+    }
+  ]
+}
