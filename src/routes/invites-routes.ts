@@ -1,0 +1,114 @@
+import { and, eq } from 'drizzle-orm';
+import { Hono } from 'hono';
+import { isValidEmail, sendTransactionalEmail } from '../auth';
+import { getDb } from '../db/client';
+import { invitations, roles } from '../db/schema';
+import { recordAudit } from '../iam/auditoria';
+import { acceptInvitation, createInvitation } from '../iam/convites';
+import { createSession, setSessionCookie } from '../iam/sessoes';
+import type { AppEnv } from '../types';
+import { getAppUrl, jsonError, requirePermission } from './helpers';
+
+export const invitesRoutes = new Hono<AppEnv>();
+
+invitesRoutes.post('/api/users/invite', async (c) => {
+  const guard = await requirePermission(c, 'Usuários', 'Criar');
+  if ('response' in guard) return guard.response;
+  const { session } = guard;
+
+  const body = await c.req.json<{ name?: string; email?: string; roleId?: string }>();
+  const email = (body.email ?? '').trim().toLowerCase();
+  if (!isValidEmail(email))
+    return jsonError(c, 'Digite um endereço de e-mail válido.', 400, 'email');
+
+  const db = getDb(c.env.DB);
+  const role = (
+    await db
+      .select()
+      .from(roles)
+      .where(and(eq(roles.id, body.roleId ?? ''), eq(roles.orgId, session.orgId)))
+      .limit(1)
+  )[0];
+  if (!role) return jsonError(c, 'Papel selecionado é inválido.', 400, 'roleId');
+
+  const dupInvite = await db
+    .select({ id: invitations.id })
+    .from(invitations)
+    .where(
+      and(
+        eq(invitations.orgId, session.orgId),
+        eq(invitations.email, email),
+        eq(invitations.status, 'pendente'),
+      ),
+    )
+    .limit(1);
+  if (dupInvite[0])
+    return jsonError(c, 'Já existe um convite pendente para este e-mail.', 409, 'email');
+
+  const inv = await createInvitation(db, {
+    orgId: session.orgId,
+    name: body.name ?? '',
+    email,
+    roleId: role.id,
+  });
+
+  const acceptUrl = `${getAppUrl(c)}/convite/${inv.rawToken}`;
+  const mail = await sendTransactionalEmail(
+    c.env,
+    email,
+    'Você foi convidado para o Cofre',
+    `<p>Aceite seu convite: <a href="${acceptUrl}">${acceptUrl}</a></p>`,
+    acceptUrl,
+  );
+
+  await recordAudit(db, {
+    orgId: session.orgId,
+    actorName: session.userName,
+    actorEmail: session.userEmail,
+    type: 'usuario',
+    action: 'Convite enviado',
+    target: `${email} (${role.name})`,
+    ip: c.get('requestIp'),
+  });
+
+  return c.json(
+    { ok: true, inviteId: inv.inviteId, mode: mail.mode, demoLink: mail.demoLink },
+    201,
+  );
+});
+
+invitesRoutes.post('/api/invites/accept', async (c) => {
+  const body = await c.req.json<{ token?: string; name?: string; password?: string }>();
+  if (!body.token) return jsonError(c, 'Token de convite ausente.', 400);
+  if ((body.password ?? '').length < 8) {
+    return jsonError(c, 'A senha precisa ter pelo menos 8 caracteres.', 400, 'password');
+  }
+  const db = getDb(c.env.DB);
+  const res = await acceptInvitation(db, {
+    rawToken: body.token,
+    name: body.name ?? '',
+    password: body.password ?? '',
+  });
+  if (!res.ok || !res.userId || !res.orgId) {
+    return jsonError(c, res.error ?? 'Não foi possível aceitar o convite.', 400);
+  }
+  const created = await createSession(db, {
+    userId: res.userId,
+    orgId: res.orgId,
+    mfaVerified: true,
+    userAgent: c.req.header('user-agent') ?? '',
+    ip: c.get('requestIp'),
+    durationDays: 7,
+  });
+  setSessionCookie(c, created.rawToken, created.maxAgeSeconds);
+  await recordAudit(db, {
+    orgId: res.orgId,
+    actorName: body.name?.trim() || res.email || 'Novo usuário',
+    actorEmail: res.email ?? '',
+    type: 'usuario',
+    action: 'Convite aceito',
+    target: res.email ?? res.userId,
+    ip: c.get('requestIp'),
+  });
+  return c.json({ ok: true, redirectTo: '/painel' });
+});
