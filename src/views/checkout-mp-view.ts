@@ -3,14 +3,14 @@ import { renderConsolePage } from './layout';
 export function renderCheckoutMpPage(): string {
   return renderConsolePage(
     'checkout-mp',
-    'Checkout Mercado Pago (sandbox)',
+    'Checkout Mercado Pago',
     `<div class="page-head">
       <div>
         <div class="page-head-title">
           <h1>Pagar com Mercado Pago</h1>
-          <span class="badge badge-pendente">○ Sandbox</span>
+          <span class="badge badge-ativo">● Mercado Pago</span>
         </div>
-        <p class="lead">Sandbox — nenhum valor real é cobrado. Escolha Pix instantâneo, 50% agora + 50% em 30 dias ou cartão parcelado.</p>
+        <p class="lead">Escolha Pix instantâneo, 50% agora + 50% em 30 dias ou cartão parcelado.</p>
       </div>
       <div class="page-actions">
         <a href="/checkout-stripe" class="btn btn-soft btn-sm">Pagar com Stripe</a>
@@ -28,7 +28,7 @@ export function renderCheckoutMpPage(): string {
         <div id="panel-pix">
           <div class="flex items-center justify-between wrap gap-2 mb-2">
             <h2>Escaneie o QR ou copie o código Pix</h2>
-            <span class="badge badge-atual mono" id="pix-timer">Expira em 15:00</span>
+            <span class="badge badge-atual mono" id="pix-timer">Válido por 15 min</span>
           </div>
           <div class="field">
             <label for="mp-pix-mode">Condição do Pix</label>
@@ -37,63 +37,45 @@ export function renderCheckoutMpPage(): string {
               <option value="parcial">Metade agora (50%) + 2ª fatura em 30 dias</option>
             </select>
           </div>
-          <div style="display:flex;flex-direction:column;align-items:center;gap:1rem;padding:1rem;border-radius:12px;background:var(--surface-soft);border:1px solid var(--linha);">
+          <div class="hidden" id="pix-box" style="display:flex;flex-direction:column;align-items:center;gap:1rem;padding:1rem;border-radius:12px;background:var(--surface-soft);border:1px solid var(--linha);">
             <div id="pix-qr" style="padding:0.75rem;background:#FFFFFF;border-radius:12px;border:1px solid var(--linha);"></div>
             <div style="width:100%;">
-              <div class="muted" style="font-size:0.8rem;margin-bottom:0.35rem;">Código Pix copia e cola (sandbox)</div>
+              <div class="muted" style="font-size:0.8rem;margin-bottom:0.35rem;">Código Pix copia e cola</div>
               <div class="secret-box">
-                <span class="mono" id="pix-code" style="font-size:0.75rem;word-break:break-all;">Carregando código Pix sandbox...</span>
+                <span class="mono" id="pix-code" style="font-size:0.75rem;word-break:break-all;"></span>
                 <button type="button" class="btn btn-soft btn-sm" id="btn-copy-pix">Copiar código</button>
               </div>
             </div>
+            <p class="muted" style="font-size:0.84rem;" aria-live="polite">Aguardando a confirmação do pagamento. Esta página atualiza sozinha.</p>
           </div>
           <div class="mt-3 flex gap-2 wrap">
-            <button type="button" class="btn btn-primary btn-lg" id="btn-sim-pix" style="flex:1;">Simular pagamento recebido</button>
+            <button type="button" class="btn btn-primary btn-lg" id="btn-gen-pix" style="flex:1;">Gerar código Pix</button>
           </div>
         </div>
 
         <div id="panel-card" class="hidden">
           <div class="flex items-center justify-between wrap gap-2 mb-2">
             <h2>Cartão pelo Mercado Pago</h2>
-            <span class="badge badge-pendente">○ Sandbox</span>
-          </div>
-          <div class="demo-hint mb-2">
-            Cartões de teste: <span class="mono">4242 4242 4242 4242</span> (aprova) · <span class="mono">4000 0000 0000 0002</span> (recusa).
           </div>
           <form id="form-mp-card" novalidate>
-            <div class="field">
-              <label for="mp-num">Número do cartão</label>
-              <input class="input mono" id="mp-num" maxlength="19" placeholder="4242 4242 4242 4242" required>
-              <span class="field-error" id="err-mp-num"></span>
-            </div>
             <div class="form-row">
               <div class="field">
-                <label for="mp-exp">Validade (MM/AA)</label>
-                <input class="input mono" id="mp-exp" maxlength="5" placeholder="12/28" required>
-                <span class="field-error" id="err-mp-exp"></span>
+                <label for="mp-card-mode">Condição de pagamento</label>
+                <select class="select" id="mp-card-mode">
+                  <option value="avista">À vista (100% agora)</option>
+                  <option value="parcelado">Parcelado (2 a 12×)</option>
+                  <option value="parcial">50% agora + 50% em 30 dias</option>
+                </select>
               </div>
-              <div class="field">
-                <label for="mp-cvc">Código de segurança</label>
-                <input class="input mono" id="mp-cvc" maxlength="4" placeholder="123" required>
-                <span class="field-error" id="err-mp-cvc"></span>
-              </div>
-            </div>
-            <div class="form-row">
-              <div class="field">
-                <label for="mp-name">Titular</label>
-                <input class="input" id="mp-name" placeholder="Nome do titular" required>
-                <span class="field-error" id="err-mp-name"></span>
-              </div>
-              <div class="field">
-                <label for="mp-inst">Parcelas</label>
+              <div class="field hidden" id="mp-inst-wrap">
+                <label for="mp-inst">Máximo de parcelas</label>
                 <select class="select" id="mp-inst">
-                  <option value="1">1× à vista</option><option value="2">2× sem juros</option>
-                  <option value="3">3× sem juros</option><option value="6">6× sem juros</option>
-                  <option value="12">12× sem juros</option>
+                  ${[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => `<option value="${n}">${n}×</option>`).join('')}
                 </select>
               </div>
             </div>
-            <button type="submit" class="btn btn-primary btn-lg btn-block">Pagar com Mercado Pago (sandbox)</button>
+            <p class="muted mb-2" style="font-size:0.86rem;">Você será levado ao ambiente seguro do Mercado Pago para informar os dados do cartão. Nenhum dado de cartão passa pelo Cofre.</p>
+            <button type="submit" class="btn btn-primary btn-lg btn-block" id="btn-pay-mp">Pagar com Mercado Pago</button>
           </form>
         </div>
       </div>
@@ -116,7 +98,7 @@ export function renderCheckoutMpPage(): string {
             <strong id="mp-sum-plan">Plano Empresarial</strong>
             <strong class="num-display" style="font-size:1.45rem;" id="mp-sum-price">R$ 199,00</strong>
           </div>
-          <div class="muted mt-1" style="font-size:0.83rem;">Mercado Pago Sandbox · valores de demonstração</div>
+          <div class="muted mt-1" style="font-size:0.83rem;">Cobrança em reais, confirmada pelo provedor</div>
         </div>
         <ul class="plan-features mt-2">
           <li><span style="color:var(--latao);">✓</span><span>Confirmação via webhook idempotente</span></li>
@@ -125,6 +107,6 @@ export function renderCheckoutMpPage(): string {
         </ul>
       </aside>
     </section>`,
-    ['/js/console-billing.js'],
+    ['/js/console-checkout.js'],
   );
 }

@@ -2,7 +2,7 @@
   const C = window.Cofre;
   if (!C) return;
   const page = document.body.dataset.page;
-  if (!['planos', 'checkout-stripe', 'checkout-mp', 'configuracoes'].includes(page)) return;
+  if (!['planos', 'configuracoes'].includes(page)) return;
   const me = await C.mountConsole();
   if (!me) return;
 
@@ -10,16 +10,17 @@
     async function loadBilling() {
       const res = await C.api('/api/billing');
       if (!res.ok) { C.toast(res.data.error, 'error'); return; }
-      const { organization: org, usage, plans, invoices, billingMode } = res.data;
+      const { organization: org, usage, plans, invoices, providers } = res.data;
       document.getElementById('cur-plan-name').textContent = org.planName;
       const canceling = org.subscriptionStatus === 'cancelando';
       document.getElementById('cur-plan-badge').innerHTML = C.badge(canceling ? 'pendente' : 'ativo');
       document.getElementById('cur-since').textContent = 'Plano ' + org.planName;
       document.getElementById('pay-method').textContent = org.paymentMethod;
-      document.getElementById('billing-mode-hint').textContent = `Stripe: ${billingMode.stripeMode} · MP: ${billingMode.mercadoPagoMode}`;
+      const state = (on) => (on ? 'ativo' : 'não configurado');
+      document.getElementById('billing-mode-hint').textContent = `Stripe: ${state(providers.stripe)} · Mercado Pago: ${state(providers.mercadopago)}`;
       document.getElementById('next-bill-line').innerHTML = canceling
         ? `Cancela em <strong>${C.esc(org.nextBillingDate)}</strong> — acesso mantido até lá`
-        : `Próxima cobrança em <strong>${C.esc(org.nextBillingDate)}</strong>`;
+        : org.nextBillingDate ? `Próxima cobrança em <strong>${C.esc(org.nextBillingDate)}</strong>` : 'Nenhuma cobrança agendada';
       const banner = document.getElementById('cancel-banner');
       if (canceling) {
         banner.classList.remove('hidden');
@@ -89,17 +90,27 @@
 
       const tbody = document.getElementById('invoices-tbody');
       tbody.innerHTML = invoices.map((inv) => {
-        const pendingInst = (inv.installments || []).find((i) => i.status === 'pendente');
+        const open = inv.paymentMode === 'parcial' && inv.status !== 'estornado';
+        const pendingInst = open ? (inv.installments || []).find((i) => i.status === 'pendente') : null;
+        const refundable = inv.status === 'pago' || inv.status === 'parcial';
         return `<tr><td class="mono"><strong>${C.esc(inv.code)}</strong></td><td>${C.esc(inv.date)}</td><td>${C.esc(inv.plan)}</td>
           <td class="mono">${C.esc(inv.method)}</td><td><strong>${C.esc(inv.amount)}</strong></td><td>${C.badge(inv.status)}</td>
           <td class="flex gap-1 wrap">
             <a class="btn btn-soft btn-sm" href="/api/billing/invoices/${encodeURIComponent(inv.id)}/receipt">Recibo .txt</a>
-            ${pendingInst ? `<button type="button" class="btn btn-outline btn-sm" data-pay-inst="${C.esc(pendingInst.id)}">Baixar parcela ${pendingInst.number}/${pendingInst.total}</button>` : ''}
-            ${inv.status !== 'estornado' ? `<button type="button" class="btn btn-ghost btn-sm" style="color:var(--perigo);" data-refund="${C.esc(inv.id)}">Estornar</button>` : ''}
+            ${pendingInst ? `<button type="button" class="btn btn-outline btn-sm" data-pay-inst="${C.esc(pendingInst.id)}">Pagar parcela ${pendingInst.number}/${pendingInst.total}</button>` : ''}
+            ${refundable ? `<button type="button" class="btn btn-ghost btn-sm" style="color:var(--perigo);" data-refund="${C.esc(inv.id)}">Estornar</button>` : ''}
           </td></tr>`;
       }).join('');
       tbody.querySelectorAll('[data-pay-inst]').forEach((b) => b.addEventListener('click', async () => {
-        await C.api(`/api/billing/installments/${b.dataset.payInst}/pay`, { method: 'POST' }); await loadBilling(); C.toast('Baixa de parcela registrada');
+        const r = await C.api(`/api/billing/installments/${b.dataset.payInst}/pay`, { method: 'POST' });
+        if (!r.ok) { C.toast(r.data.error, 'error'); return; }
+        if (r.data.redirectUrl) { window.location.assign(r.data.redirectUrl); return; }
+        C.openModal({
+          title: 'Pagar parcela com Pix', subtitle: `Fatura ${r.data.invoiceCode}`,
+          bodyHtml: `<div style="display:flex;justify-content:center;">${r.data.pix.qrSvg}</div><div class="secret-box mt-2"><span class="mono" style="font-size:0.75rem;word-break:break-all;">${C.esc(r.data.pix.code)}</span><button type="button" class="btn btn-soft btn-sm" id="cp-inst-pix">Copiar código</button></div>`,
+          footHtml: '<button type="button" class="btn btn-primary" data-modal-close>Fechar</button>',
+          onMount(bd) { bd.querySelector('#cp-inst-pix').addEventListener('click', () => C.copyText(r.data.pix.code, 'Código Pix')); },
+        });
       }));
       tbody.querySelectorAll('[data-refund]').forEach((b) => b.addEventListener('click', () => C.openModal({
         title: 'Estornar fatura?', subtitle: 'Informe o motivo para registro na auditoria.',
@@ -108,81 +119,16 @@
       })));
     }
     await loadBilling();
+    await announceReturn();
   }
 
-  if (page === 'checkout-stripe') {
-    const params = new URLSearchParams(window.location.search);
-    const planId = params.get('plan') || 'empresarial';
-    const cardOnly = params.get('mode') === 'card';
-    const plansRes = await C.api('/api/billing/plans');
-    const plan = (plansRes.data.plans || []).find((p) => p.id === planId) || { id: 'empresarial', name: 'Empresarial', priceLabel: 'R$ 199' };
-    if (cardOnly) {
-      document.getElementById('co-title').textContent = 'Trocar cartão de pagamento';
-      document.getElementById('st-mode-row').classList.add('hidden');
-      document.getElementById('btn-pay-stripe').textContent = 'Salvar novo cartão (teste)';
-      document.getElementById('sum-plan-name').textContent = 'Atualização de cartão';
-      document.getElementById('sum-price').textContent = 'R$ 0,00';
-    } else {
-      document.getElementById('co-title').textContent = 'Assinar plano ' + plan.name;
-      document.getElementById('sum-plan-name').textContent = 'Plano ' + plan.name;
-      document.getElementById('sum-price').textContent = plan.priceLabel + ',00';
-      document.getElementById('btn-pay-stripe').textContent = `Pagar ${plan.priceLabel},00 (modo teste)`;
-    }
-    const modeSel = document.getElementById('st-pay-mode');
-    modeSel.addEventListener('change', () => document.getElementById('st-inst-wrap').classList.toggle('hidden', modeSel.value !== 'parcelado'));
-    const numEl = document.getElementById('st-number'); const expEl = document.getElementById('st-exp');
-    const cvcEl = document.getElementById('st-cvc'); const nameEl = document.getElementById('st-name');
-    numEl.addEventListener('input', () => { numEl.value = numEl.value.replace(/\D/g, '').slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 '); });
-    expEl.addEventListener('input', () => { const d = expEl.value.replace(/\D/g, '').slice(0, 4); expEl.value = d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d; });
-    document.getElementById('fill-ok').addEventListener('click', () => { numEl.value = '4242 4242 4242 4242'; expEl.value = '12/28'; cvcEl.value = '123'; nameEl.value = me.user.name; });
-    document.getElementById('fill-fail').addEventListener('click', () => { numEl.value = '4000 0000 0000 0002'; expEl.value = '12/28'; cvcEl.value = '123'; nameEl.value = me.user.name; });
-    document.getElementById('btn-retry-stripe').addEventListener('click', () => { document.getElementById('stripe-fail-card').classList.add('hidden'); document.getElementById('stripe-form-card').classList.remove('hidden'); });
-    document.getElementById('form-stripe').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const r = await C.api('/api/billing/checkout/stripe', {
-        method: 'POST',
-        body: JSON.stringify({ planId: plan.id, cardNumber: numEl.value, expiry: expEl.value, cvc: cvcEl.value, holder: nameEl.value, paymentMode: modeSel.value, installmentsCount: Number(document.getElementById('st-inst').value), cardOnly }),
-      });
-      if (r.data.declined) {
-        document.getElementById('stripe-form-card').classList.add('hidden');
-        document.getElementById('stripe-fail-card').classList.remove('hidden');
-        return;
-      }
-      if (!r.ok) { C.setFieldError(numEl, r.data.error); return; }
-      document.getElementById('st-ok-desc').textContent = `${r.data.invoiceCode || 'Cartão salvo'} · ${r.data.amountFormatted} (${r.data.methodLabel} · ${r.data.modeLabel}).`;
-      const dl = document.getElementById('btn-dl-receipt');
-      if (r.data.invoiceId) dl.href = `/api/billing/invoices/${r.data.invoiceId}/receipt`; else dl.classList.add('hidden');
-      document.getElementById('stripe-form-card').classList.add('hidden');
-      document.getElementById('stripe-success-card').classList.remove('hidden');
-    });
-  }
-
-  if (page === 'checkout-mp') {
-    const planId = new URLSearchParams(window.location.search).get('plan') || 'empresarial';
-    const preview = await C.api(`/api/billing/pix-preview?plan=${encodeURIComponent(planId)}`);
-    if (preview.ok) { document.getElementById('pix-qr').innerHTML = preview.data.qrSvg; document.getElementById('pix-code').textContent = preview.data.pixCode; }
-    const [tPix, tCard, pPix, pCard] = ['tab-pix', 'tab-card', 'panel-pix', 'panel-card'].map((id) => document.getElementById(id));
-    const selTab = (w) => { const isP = w === 'pix'; tPix.className = isP ? 'filter-chip active' : 'filter-chip'; tCard.className = !isP ? 'filter-chip active' : 'filter-chip'; pPix.classList.toggle('hidden', !isP); pCard.classList.toggle('hidden', isP); };
-    tPix.addEventListener('click', () => selTab('pix')); tCard.addEventListener('click', () => selTab('card'));
-    document.getElementById('btn-copy-pix').addEventListener('click', () => C.copyText(document.getElementById('pix-code').textContent, 'Código Pix'));
-    const showOk = (data) => {
-      document.getElementById('mp-ok-title').textContent = `Pagamento recebido — ${data.amountFormatted}`;
-      document.getElementById('mp-ok-sub').textContent = `Fatura ${data.invoiceCode} · ${data.methodLabel} (${data.modeLabel}).`;
-      document.getElementById('btn-mp-receipt').href = `/api/billing/invoices/${data.invoiceId}/receipt`;
-      document.getElementById('mp-main-card').classList.add('hidden');
-      document.getElementById('mp-success-card').classList.remove('hidden');
-    };
-    document.getElementById('btn-sim-pix').addEventListener('click', async () => {
-      const r = await C.api('/api/billing/checkout/mp-pix', { method: 'POST', body: JSON.stringify({ planId, paymentMode: document.getElementById('mp-pix-mode').value }) });
-      if (r.ok) showOk(r.data); else C.toast(r.data.error, 'error');
-    });
-    document.getElementById('form-mp-card').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const numEl = document.getElementById('mp-num');
-      const r = await C.api('/api/billing/checkout/mp-card', { method: 'POST', body: JSON.stringify({ planId, cardNumber: numEl.value, expiry: document.getElementById('mp-exp').value, cvc: document.getElementById('mp-cvc').value, holder: document.getElementById('mp-name').value, installmentsCount: Number(document.getElementById('mp-inst').value) }) });
-      if (!r.ok) { C.setFieldError(numEl, r.data.error); return; }
-      showOk(r.data);
-    });
+  async function announceReturn() {
+    const query = new URLSearchParams(window.location.search);
+    if (query.get('checkout') === 'cancelado') { C.toast('Pagamento não concluído', 'error'); return; }
+    if (query.get('checkout') !== 'ok' || !query.get('invoice')) return;
+    const r = await C.api(`/api/billing/invoices/${encodeURIComponent(query.get('invoice'))}/status`);
+    if (!r.ok) return;
+    C.toast(r.data.status === 'pendente' ? 'Aguardando a confirmação do provedor de pagamento' : `Fatura ${r.data.code}: ${r.data.status}`);
   }
 
   if (page === 'configuracoes') {

@@ -44,7 +44,7 @@ const FEATURES: Array<[string, string, string]> = [
     'Fluxo real em 4 etapas com token de uso único e expiração.',
     '/recuperacao',
   ],
-  ['Stripe + Mercado Pago', 'Cartão à vista/parcelado/50%+50% e Pix em modo sandbox.', '/planos'],
+  ['Stripe + Mercado Pago', 'Cartão à vista/parcelado/50%+50% e Pix via Mercado Pago.', '/planos'],
   [
     'Cloudflare Workers + D1',
     'Execução na borda com Drizzle ORM e migrations versionadas.',
@@ -110,7 +110,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
           </div>
           <div class="mt-2">
             <a href="${p.id === 'gratis' ? '/cadastro' : `/checkout-stripe?plan=${encodeURIComponent(p.id)}`}" class="btn ${p.id === 'pro' ? 'btn-primary' : 'btn-outline'} btn-block">
-              ${p.id === 'gratis' ? 'Começar no Grátis' : `Testar plano ${escapeHtml(p.name)}`}
+              ${p.id === 'gratis' ? 'Começar no Grátis' : `Assinar plano ${escapeHtml(p.name)}`}
             </a>
           </div>
         </div>`,
@@ -157,7 +157,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
             <a class="btn btn-soft btn-lg" href="/login" style="background:rgba(244,241,232,0.12);color:#F4F1E8;" data-i18n="heroCtaSecondary">Entrar no console</a>
           </div>
           <p style="margin-top:1.1rem;font-size:0.84rem;color:#B6C2B5;">
-            <span data-i18n="heroDemoLead">Ambiente pronto com seed de demonstração da</span> <strong style="color:#F4F1E8;">Torra Clara Cafés</strong>.
+            <span data-i18n="heroDemoLead">Provedor OAuth 2.0 / OpenID Connect para os seus produtos.</span>
             <a href="/consentimento" style="color:var(--latao-claro);text-decoration:underline;white-space:nowrap;" data-i18n="heroSsoLink">Testar o consentimento SSO →</a>
           </p>
         </div>
@@ -236,7 +236,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
             <h3 style="margin-bottom:0.65rem;">Identidade única</h3>
             <p class="muted" style="font-size:0.88rem;margin-bottom:0.85rem;">Sua conta carrega papel, MFA, política de sessão e assinatura da organização.</p>
             <div class="card-soft" style="font-size:0.84rem;">
-              <strong>Torra Clara Cafés (demo)</strong><br>
+              <strong>Sua organização</strong><br>
               <span class="mono muted">/.well-known/openid-configuration</span>
               <div class="flex gap-1 wrap mt-1"><span class="badge badge-ativo">✓ ES256</span><span class="badge badge-atual">● OIDC</span></div>
             </div>
@@ -246,7 +246,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
             <span class="mono" style="font-size:0.78rem;color:var(--muted);">OAuth 2.0 / OIDC</span>
           </div>
           <div class="card">
-            <h3 style="margin-bottom:0.65rem;">Aplicações conectadas (demo)</h3>
+            <h3 style="margin-bottom:0.65rem;">Aplicações conectadas</h3>
             <div style="display:flex;flex-direction:column;gap:0.5rem;">${hubAppsHtml}</div>
           </div>
         </div>
@@ -268,14 +268,13 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
         <div class="page-head">
           <div>
             <div class="flex items-center gap-2 wrap">
-              <h2 data-i18n="plansTitle">Planos de demonstração</h2>
-              <span class="badge badge-pendente">○ Valores de demonstração, a confirmar</span>
+              <h2 data-i18n="plansTitle">Planos</h2>
             </div>
-            <p class="lead" data-i18n="plansNote">${escapeHtml(PLANS_CATALOG.demoNotice)}</p>
+            <p class="lead" data-i18n="plansNote">Preços mensais em reais, pagos no cartão ou Pix.</p>
           </div>
           <div class="flex gap-1 wrap">
-            <a href="/checkout-stripe" class="btn btn-soft btn-sm">Testar Stripe (cartão)</a>
-            <a href="/checkout-mp" class="btn btn-soft btn-sm">Testar Mercado Pago (Pix)</a>
+            <a href="/checkout-stripe" class="btn btn-soft btn-sm">Pagar com Stripe (cartão)</a>
+            <a href="/checkout-mp" class="btn btn-soft btn-sm">Pagar com Mercado Pago (Pix)</a>
           </div>
         </div>
         <div class="grid-12">${plansHtml}</div>
@@ -294,8 +293,8 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
         <div class="card" style="background:var(--verde-cofre);color:#F4F1E8;border-color:var(--verde-profundo);padding:2rem;">
           <div class="flex items-center justify-between wrap gap-3">
             <div>
-              <h2 style="color:#F4F1E8;" data-i18n="ctaFinalTitle">Abra o cofre em modo demonstração</h2>
-              <p style="color:#CBD5C8;margin-top:0.45rem;max-width:56ch;" data-i18n="ctaFinalSub">Explore o console da organização, teste o consentimento SSO e valide cobranças sandbox em cartão ou Pix.</p>
+              <h2 style="color:#F4F1E8;" data-i18n="ctaFinalTitle">Abra o seu cofre</h2>
+              <p style="color:#CBD5C8;margin-top:0.45rem;max-width:56ch;" data-i18n="ctaFinalSub">Explore o console da organização, teste o consentimento SSO e cobre assinaturas em cartão ou Pix.</p>
             </div>
             <div class="flex gap-2 wrap">
               <a class="btn btn-primary btn-lg" href="/login">Entrar no console</a>
@@ -311,7 +310,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
     <div class="container flex items-center justify-between wrap gap-2">
       <div><strong>Cofre</strong> — IAM com SSO por Edson Cantuária · <a href="https://edsondev.com.br" target="_blank" rel="noopener noreferrer">edsondev.com.br</a></div>
       <div class="flex items-center gap-2 wrap">
-        <span>Cobrança apenas em modo teste/sandbox.</span>
+        <span>Pagamentos por Stripe e Mercado Pago.</span>
         <a href="https://github.com/edsoncantuaria/edsoncantuaria/issues/11" target="_blank" rel="noopener noreferrer">Issue #11</a>
       </div>
     </div>
