@@ -1,7 +1,6 @@
 import { and, desc, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
-import { processCardCheckout, processPixSandboxCheckout } from '../billing/checkout';
-import { assertSandboxBillingConfig, LiveBillingKeyError } from '../billing/guard';
+import { providerAvailability } from '../billing/config';
 import { formatBrlCents, getPlanById, PLANS_CATALOG } from '../billing/plans';
 import { getDb } from '../db/client';
 import {
@@ -12,7 +11,6 @@ import {
   organizations,
 } from '../db/schema';
 import { recordAudit } from '../iam/auditoria';
-import { renderQrSvg } from '../iam/mfa';
 import type { AppEnv } from '../types';
 import { jsonError, requirePermission } from './helpers';
 
@@ -27,17 +25,6 @@ billingRoutes.get('/api/billing', async (c) => {
   if ('response' in guard) return guard.response;
   const { session } = guard;
   const db = getDb(c.env.DB);
-
-  let modeInfo;
-  try {
-    modeInfo = assertSandboxBillingConfig(c.env);
-  } catch (err) {
-    return jsonError(
-      c,
-      err instanceof Error ? err.message : 'Configuração de cobrança inválida.',
-      500,
-    );
-  }
 
   const [orgRows, invRows, instRows, activeApps, activeMembers] = await Promise.all([
     db.select().from(organizations).where(eq(organizations.id, session.orgId)).limit(1),
@@ -63,20 +50,19 @@ billingRoutes.get('/api/billing', async (c) => {
 
   return c.json({
     ok: true,
-    demoNotice: PLANS_CATALOG.demoNotice,
-    billingMode: modeInfo,
+    providers: providerAvailability(c.env),
     organization: {
       name: org.name,
       planId: org.planId,
       planName: currentPlan?.name ?? org.planId,
       subscriptionStatus: org.subscriptionStatus,
       cancelReason: org.cancelReason,
-      nextBillingDate: org.nextBillingDate || '09/01/2027',
+      nextBillingDate: org.nextBillingDate,
       paymentMethod: org.paymentMethod,
       createdAt: org.createdAt,
     },
     usage: {
-      mauCurrent: org.isDemo ? 312 : activeMembers.length,
+      mauCurrent: activeMembers.length,
       mauLimit: currentPlan?.limits.mau ?? null,
       appsCurrent: activeApps.length,
       appsLimit: currentPlan?.limits.apps ?? null,
@@ -90,6 +76,7 @@ billingRoutes.get('/api/billing', async (c) => {
       method: inv.methodLabel,
       amount: formatBrlCents(inv.amountCents),
       status: inv.status,
+      paymentMode: inv.paymentMode,
       refundReason: inv.refundReason,
       installments: instRows
         .filter((p) => p.invoiceId === inv.id)
@@ -104,115 +91,6 @@ billingRoutes.get('/api/billing', async (c) => {
         })),
     })),
   });
-});
-
-billingRoutes.get('/api/billing/pix-preview', async (c) => {
-  const guard = await requirePermission(c, 'Planos e faturas', 'Ver');
-  if ('response' in guard) return guard.response;
-  const planId = c.req.query('plan') ?? 'empresarial';
-  const plan = getPlanById(planId) ?? getPlanById('empresarial');
-  const amount = ((plan?.priceCents ?? 19900) / 100).toFixed(2);
-  const pixCode = `00020126580014BR.GOV.BCB.PIX0136sandbox-cofre-${planId}-${amount}5204000053039865406${amount}5802BR5914COFRE SANDBOX6009SAO PAULO6304A1B2`;
-  return c.json({ ok: true, pixCode, qrSvg: renderQrSvg(pixCode, 184) });
-});
-
-billingRoutes.post('/api/billing/checkout/stripe', async (c) => {
-  const guard = await requirePermission(c, 'Planos e faturas', 'Editar');
-  if ('response' in guard) return guard.response;
-  const { session } = guard;
-  const body = await c.req.json<{
-    planId?: string;
-    cardNumber?: string;
-    expiry?: string;
-    cvc?: string;
-    holder?: string;
-    paymentMode?: 'avista' | 'parcelado' | 'parcial';
-    installmentsCount?: number;
-    cardOnly?: boolean;
-  }>();
-  try {
-    const res = await processCardCheckout(getDb(c.env.DB), c.env, {
-      orgId: session.orgId,
-      actorName: session.userName,
-      actorEmail: session.userEmail,
-      ip: c.get('requestIp'),
-      provider: 'stripe',
-      planId: body.planId ?? 'empresarial',
-      cardNumber: body.cardNumber ?? '',
-      expiry: body.expiry ?? '',
-      cvc: body.cvc ?? '',
-      holder: body.holder ?? '',
-      paymentMode: body.paymentMode ?? 'avista',
-      installmentsCount: Number(body.installmentsCount ?? 1),
-      cardOnly: Boolean(body.cardOnly),
-    });
-    if (!res.ok) return c.json(res, res.declined ? 200 : 400);
-    return c.json(res);
-  } catch (err) {
-    if (err instanceof LiveBillingKeyError) return jsonError(c, err.message, 500);
-    throw err;
-  }
-});
-
-billingRoutes.post('/api/billing/checkout/mp-card', async (c) => {
-  const guard = await requirePermission(c, 'Planos e faturas', 'Editar');
-  if ('response' in guard) return guard.response;
-  const { session } = guard;
-  const body = await c.req.json<{
-    planId?: string;
-    cardNumber?: string;
-    expiry?: string;
-    cvc?: string;
-    holder?: string;
-    paymentMode?: 'avista' | 'parcelado' | 'parcial';
-    installmentsCount?: number;
-  }>();
-  try {
-    const inst = Number(body.installmentsCount ?? 1);
-    const mode = body.paymentMode ?? (inst > 1 ? 'parcelado' : 'avista');
-    const res = await processCardCheckout(getDb(c.env.DB), c.env, {
-      orgId: session.orgId,
-      actorName: session.userName,
-      actorEmail: session.userEmail,
-      ip: c.get('requestIp'),
-      provider: 'mercadopago',
-      planId: body.planId ?? 'empresarial',
-      cardNumber: body.cardNumber ?? '',
-      expiry: body.expiry ?? '',
-      cvc: body.cvc ?? '',
-      holder: body.holder ?? '',
-      paymentMode: mode,
-      installmentsCount: inst,
-      cardOnly: false,
-    });
-    if (!res.ok) return c.json(res, res.declined ? 200 : 400);
-    return c.json(res);
-  } catch (err) {
-    if (err instanceof LiveBillingKeyError) return jsonError(c, err.message, 500);
-    throw err;
-  }
-});
-
-billingRoutes.post('/api/billing/checkout/mp-pix', async (c) => {
-  const guard = await requirePermission(c, 'Planos e faturas', 'Editar');
-  if ('response' in guard) return guard.response;
-  const { session } = guard;
-  const body = await c.req.json<{ planId?: string; paymentMode?: 'pix' | 'parcial' }>();
-  try {
-    const res = await processPixSandboxCheckout(getDb(c.env.DB), c.env, {
-      orgId: session.orgId,
-      actorName: session.userName,
-      actorEmail: session.userEmail,
-      ip: c.get('requestIp'),
-      planId: body.planId ?? 'empresarial',
-      paymentMode: body.paymentMode ?? 'pix',
-    });
-    if (!res.ok) return c.json(res, 400);
-    return c.json(res);
-  } catch (err) {
-    if (err instanceof LiveBillingKeyError) return jsonError(c, err.message, 500);
-    throw err;
-  }
 });
 
 billingRoutes.post('/api/billing/downgrade', async (c) => {

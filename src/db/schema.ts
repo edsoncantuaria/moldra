@@ -1,4 +1,4 @@
-import { integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 export const organizations = sqliteTable('organizations', {
   id: text('id').primaryKey(),
@@ -205,6 +205,28 @@ export const invoiceInstallments = sqliteTable('invoice_installments', {
   status: text('status').notNull(),
   paidAt: text('paid_at'),
 });
+
+export const payments = sqliteTable(
+  'payments',
+  {
+    id: text('id').primaryKey(),
+    orgId: text('org_id').notNull(),
+    invoiceId: text('invoice_id').notNull(),
+    installmentId: text('installment_id'),
+    provider: text('provider').notNull(),
+    method: text('method').notNull(),
+    providerRef: text('provider_ref'),
+    chargeRef: text('charge_ref'),
+    amountCents: integer('amount_cents').notNull(),
+    status: text('status').notNull(),
+    createdAt: text('created_at').notNull(),
+    paidAt: text('paid_at'),
+  },
+  (t) => [
+    index('payments_invoice_idx').on(t.invoiceId),
+    index('payments_charge_idx').on(t.provider, t.chargeRef),
+  ],
+);
 
 export const webhookEvents = sqliteTable(
   'webhook_events',

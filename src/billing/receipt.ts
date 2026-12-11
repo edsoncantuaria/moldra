@@ -25,8 +25,8 @@ export async function buildReceiptText(
   const ordered = [...instRows].sort((a, b) => a.number - b.number);
 
   const lines = [
-    'COFRE — RECIBO DE MODO TESTE / SANDBOX (SEM VALOR FISCAL)',
-    '=========================================================',
+    'COFRE — RECIBO DE COBRANÇA',
+    '===========================',
     `Fatura: ${inv.code}`,
     `Organizacao: ${orgName}`,
     `Plano: ${inv.planName}`,
@@ -46,6 +46,9 @@ export async function buildReceiptText(
       );
     }
   }
-  lines.push('', 'Nota: Transacao em modo teste/sandbox. Nenhuma cobranca real foi efetuada.');
+  lines.push(
+    '',
+    'Comprovante de cobrança do serviço Cofre. Não substitui a nota fiscal de serviço.',
+  );
   return lines.join('\n') + '\n';
 }

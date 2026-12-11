@@ -16,7 +16,6 @@ export interface PlanDefinition {
 }
 
 export interface PlansCatalog {
-  demoNotice: string;
   currency: string;
   plans: PlanDefinition[];
 }

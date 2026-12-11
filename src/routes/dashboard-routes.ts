@@ -145,7 +145,7 @@ dashboardRoutes.get('/api/dashboard', async (c) => {
       activeUsers: activeUsers.length,
       pendingInvites: orgInvites.length,
       ssoLoginsMonth,
-      mauCurrent: Math.max(activeUsers.length, org.isDemo ? 312 : activeUsers.length),
+      mauCurrent: activeUsers.length,
       mauLimit: plan?.limits.mau ?? null,
     },
     securityScore,
