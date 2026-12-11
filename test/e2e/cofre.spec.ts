@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { generateTotpCode } from '../../src/iam/mfa';
 
-const DEMO_TOTP_SECRET = 'JBSWY3DPEHPK3PXP';
+import { DOUBLES_URL, SEED_TOTP_SECRET as DEMO_TOTP_SECRET } from './env';
+
+const PASSWORD = process.env.SEED_PASSWORD ?? '';
 
 function attachGuards(page: Page) {
   const consoleErrors: string[] = [];
@@ -18,9 +20,9 @@ function attachGuards(page: Page) {
 
 async function loginAsMariana(page: Page) {
   await page.goto('/login');
-  await expect(page.locator('body')).not.toContainText('cofre-demo');
+  await expect(page.locator('body')).not.toContainText(PASSWORD);
   await page.fill('#login-email', 'mariana@demo.cofre.app');
-  await page.fill('#login-password', 'cofre-demo');
+  await page.fill('#login-password', PASSWORD);
   await page.click('#btn-submit-login');
   await expect(page.locator('#step-mfa')).toBeVisible();
   const code = await generateTotpCode(DEMO_TOTP_SECRET);
@@ -194,20 +196,44 @@ test('fluxo completo autenticado: MFA, painel, apps, OIDC token/userinfo, billin
   await expect(page.locator('.modal-box')).toContainText('Nova chave');
   await page.click('[data-modal-close]');
 
-  // Checkout Stripe: recusa + aprovação
+  // Checkout Stripe (provedor dublê): cancelamento não paga; aprovação paga via webhook assinado
   await page.goto('/checkout-stripe?plan=empresarial');
-  await page.click('#fill-fail');
   await page.click('#btn-pay-stripe');
-  await expect(page.locator('#stripe-fail-card')).toBeVisible();
-  await page.click('#btn-retry-stripe');
-  await page.click('#fill-ok');
-  await page.click('#btn-pay-stripe');
-  await expect(page.locator('#stripe-success-card')).toBeVisible();
+  await page.click('button[value="cancel"]');
+  await page.waitForURL('**/planos?checkout=cancelado');
+  await expect(page.locator('#invoices-tbody tr').first()).toContainText('Falhou');
 
-  // Checkout Mercado Pago Pix
+  await page.goto('/checkout-stripe?plan=empresarial');
+  await page.selectOption('#st-pay-mode', 'parcial');
+  await page.click('#btn-pay-stripe');
+  await page.click('button[value="approve"]');
+  await page.waitForURL('**/planos?checkout=ok**');
+  const firstRow = page.locator('#invoices-tbody tr').first();
+  await expect(firstRow).toContainText('Parcial');
+  await firstRow.locator('[data-pay-inst]').click();
+  await page.click('button[value="approve"]');
+  await page.waitForURL('**/planos?checkout=ok**');
+  await expect(page.locator('#invoices-tbody tr').first()).toContainText('Pago');
+
+  // Cartão parcelado no Mercado Pago
   await page.goto('/checkout-mp?plan=empresarial');
-  await page.click('#btn-sim-pix');
-  await expect(page.locator('#mp-success-card')).toBeVisible();
+  await page.click('#tab-card');
+  await page.selectOption('#mp-card-mode', 'parcelado');
+  await page.selectOption('#mp-inst', '12');
+  await page.click('#btn-pay-mp');
+  await page.click('button[value="approve"]');
+  await page.waitForURL('**/planos?checkout=ok**');
+  await expect(page.locator('#invoices-tbody tr').first()).toContainText('até 12×');
+
+  // Pix: o código vem do provedor e só o webhook confirma o pagamento
+  await page.goto('/checkout-mp?plan=empresarial');
+  await page.click('#btn-gen-pix');
+  const pixCode = (await page.locator('#pix-code').textContent({ timeout: 10_000 })) ?? '';
+  await expect(page.locator('#pix-code')).toHaveText(/^PIX-DUBLE-\d+$/);
+  await expect(page.locator('#mp-success-card')).toBeHidden();
+  const chargeId = ((await page.locator('#pix-code').textContent()) ?? pixCode).split('-').pop();
+  expect((await request.post(`${DOUBLES_URL}/mp/approve/${chargeId}`)).status()).toBe(200);
+  await expect(page.locator('#mp-success-card')).toBeVisible({ timeout: 10_000 });
 
   // Planos: recibo + cancelar + reativar
   await page.goto('/planos');
@@ -329,4 +355,61 @@ test('segurança: isolamento multi-org (IDOR), CSRF Origin e validação de MFA 
 
   await ctxA.close();
   await ctxB.close();
+});
+
+test('recuperação de senha envia link por SMTP e nunca devolve token ao navegador', async ({
+  page,
+  request,
+}) => {
+  const email = `rec.${Date.now()}@teste.cofre.local`;
+  const registered = await request.post('/api/auth/register', {
+    data: {
+      name: 'Rita Recupera',
+      email,
+      password: 'SenhaAntiga2026!',
+      orgName: 'Org Recupera',
+      orgSlug: `rec-${Date.now().toString().slice(-8)}`,
+    },
+  });
+  expect(registered.status()).toBe(201);
+
+  const asked = await page.request.post('/api/auth/recovery/request', { data: { email } });
+  expect(await asked.json()).toEqual({ ok: true });
+
+  const mails = (await (await request.get(`${DOUBLES_URL}/mails`)).json()) as Array<{
+    to: string;
+    text: string;
+  }>;
+  const link = mails.find((m) => m.to === email)?.text.match(/https?:\/\/\S+token=[a-f0-9]+/)?.[0];
+  expect(link).toBeTruthy();
+
+  await page.goto(link!);
+  await page.fill('#rec-pass', 'SenhaNova2026!');
+  await page.fill('#rec-pass2', 'SenhaNova2026!');
+  await page.click('#form-rec-pass button[type="submit"]');
+  await expect(page.locator('#rec-step-4')).toBeVisible();
+
+  const login = await page.request.post('/api/auth/login', {
+    data: { email, password: 'SenhaNova2026!' },
+  });
+  expect(login.status()).toBe(200);
+});
+
+test('link mágico não pula o MFA', async ({ page, request }) => {
+  const asked = await page.request.post('/api/auth/magic-link', {
+    data: { email: 'mariana@demo.cofre.app' },
+  });
+  expect(await asked.json()).toEqual({ ok: true });
+  const mails = (await (await request.get(`${DOUBLES_URL}/mails`)).json()) as Array<{
+    to: string;
+    text: string;
+  }>;
+  const mine = mails.filter((m) => m.to === 'mariana@demo.cofre.app');
+  const link = mine[mine.length - 1]?.text.match(/https?:\/\/\S+/);
+  await page.goto(link![0]);
+  await page.waitForURL('**/login?mfa=1');
+  expect((await page.request.get('/api/me')).status()).toBe(401);
+  await page.fill('#mfa-code', await generateTotpCode(DEMO_TOTP_SECRET));
+  await page.click('#form-mfa button[type="submit"]');
+  await page.waitForURL('**/painel');
 });

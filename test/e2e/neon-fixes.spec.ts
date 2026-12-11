@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { generateTotpCode } from '../../src/iam/mfa';
 
-const DEMO_TOTP_SECRET = 'JBSWY3DPEHPK3PXP';
+import { APP_PORT, SEED_TOTP_SECRET as DEMO_TOTP_SECRET } from './env';
+
+const PASSWORD = process.env.SEED_PASSWORD ?? '';
 const TINY_PNG_B64 =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
@@ -38,7 +40,7 @@ test('login -> MFA -> painel sem animação bloqueante + invariantes visuais Neo
 
   // Login -> MFA -> Painel sem overlay bloqueante do disco de 6 cliques
   await page.fill('#login-email', 'mariana@demo.cofre.app');
-  await page.fill('#login-password', 'cofre-demo');
+  await page.fill('#login-password', PASSWORD);
   await page.click('#btn-submit-login');
   await expect(page.locator('#step-mfa')).toBeVisible();
   expect(await page.locator('#cofre-unlock-overlay').count()).toBe(0);
@@ -88,12 +90,12 @@ test('passkeys client-side completo: registro e login com autenticador virtual W
   });
 
   // WebAuthn exige domínio válido (localhost em vez de IP 127.0.0.1)
-  const localOrigin = 'http://localhost:8787';
+  const localOrigin = `http://localhost:${APP_PORT}`;
 
   // Login inicial para registrar passkey
   await page.goto(`${localOrigin}/login`);
   await page.fill('#login-email', 'mariana@demo.cofre.app');
-  await page.fill('#login-password', 'cofre-demo');
+  await page.fill('#login-password', PASSWORD);
   await page.click('#btn-submit-login');
   await expect(page.locator('#step-mfa')).toBeVisible();
   const code = await generateTotpCode(DEMO_TOTP_SECRET);
@@ -130,7 +132,7 @@ test('upload de logo em Configurações persiste no D1, aparece no seletor e val
   const guards = attachGuards(page);
   await page.goto('/login');
   await page.fill('#login-email', 'mariana@demo.cofre.app');
-  await page.fill('#login-password', 'cofre-demo');
+  await page.fill('#login-password', PASSWORD);
   await page.click('#btn-submit-login');
   await expect(page.locator('#step-mfa')).toBeVisible();
   await page.fill('#mfa-code', await generateTotpCode(DEMO_TOTP_SECRET));

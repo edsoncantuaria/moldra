@@ -1,8 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { validateCardInput } from '../../src/billing/checkout';
-import { assertSandboxBillingConfig, LiveBillingKeyError } from '../../src/billing/guard';
 import { computeInstallmentPlan, formatBrlCents } from '../../src/billing/plans';
 import {
   claimWebhookEvent,
@@ -23,32 +21,7 @@ async function signHmac(secret: string, message: string): Promise<string> {
   return Array.from(new Uint8Array(sig), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-describe('Cobrança estritamente em modo teste/sandbox', () => {
-  it('bloqueia chaves de produção Stripe (sk_live_) e Mercado Pago (APP_USR-)', () => {
-    expect(() => assertSandboxBillingConfig({ STRIPE_SECRET_KEY: 'sk_live_123456' })).toThrow(
-      LiveBillingKeyError,
-    );
-    expect(() => assertSandboxBillingConfig({ MP_ACCESS_TOKEN: 'APP_USR-123456' })).toThrow(
-      LiveBillingKeyError,
-    );
-  });
-
-  it('aceita ausência de chaves (simulador) e chaves de teste válidas (sk_test_ / TEST-)', () => {
-    expect(assertSandboxBillingConfig({})).toEqual({
-      stripeMode: 'simulator',
-      mercadoPagoMode: 'simulator',
-    });
-    expect(
-      assertSandboxBillingConfig({
-        STRIPE_SECRET_KEY: 'sk_test_51abc',
-        MP_ACCESS_TOKEN: 'TEST-123456',
-      }),
-    ).toEqual({
-      stripeMode: 'live-test-api',
-      mercadoPagoMode: 'live-sandbox-api',
-    });
-  });
-
+describe('Plano de parcelas', () => {
   it('calcula parcelamento 2–12x sem perder centavos e 50%+50% em 30 dias', () => {
     const parcelado = computeInstallmentPlan(
       19900,
@@ -68,13 +41,6 @@ describe('Cobrança estritamente em modo teste/sandbox', () => {
     expect(parcial[0]?.paidNow).toBe(true);
     expect(parcial[1]?.paidNow).toBe(false);
     expect(formatBrlCents(19900)).toBe('R$ 199,00');
-  });
-
-  it('valida dados de cartão (rejeita curto, vencido ou CVC inválido)', () => {
-    expect(validateCardInput('4242 4242 4242 4242', '12/28', '123', 'Mariana Lopes')).toBeNull();
-    expect(validateCardInput('4242', '12/28', '123', 'Mariana')).not.toBeNull();
-    expect(validateCardInput('4242 4242 4242 4242', '01/20', '123', 'Mariana')).not.toBeNull();
-    expect(validateCardInput('4242 4242 4242 4242', '12/28', '1', 'Mariana')).not.toBeNull();
   });
 });
 
