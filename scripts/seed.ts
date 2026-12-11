@@ -1,11 +1,15 @@
 import { execFileSync } from 'node:child_process';
 import { writeFileSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
-import { hashPassword, sha256Hex } from '../src/auth';
+import { hashPassword, randomHex, sha256Hex } from '../src/auth';
+import { generateTotpSecret } from '../src/iam/mfa';
 import { DEFAULT_ROLES } from '../src/iam/rbac';
 
-const DEMO_TOTP_SECRET = 'JBSWY3DPEHPK3PXP';
-const DEMO_RECOVERY_CODE = 'COFR-DEMO';
+// Nenhuma credencial fica no repositório: vem do ambiente ou é sorteada e mostrada uma vez.
+const password = process.env.SEED_PASSWORD || randomHex(9);
+const totpSecret = process.env.SEED_TOTP_SECRET || generateTotpSecret();
+const recoveryCode = `SEED-${randomHex(4).toUpperCase()}`;
+const persistTo = process.env.SEED_PERSIST_TO;
 
 function sqlStr(value: string | null): string {
   if (value === null) return 'NULL';
@@ -22,11 +26,13 @@ async function main(): Promise<void> {
   const staleDate = new Date('2026-08-12T10:00:00-03:00').toISOString();
   const futureSession = new Date(Date.now() + 7 * 86400 * 1000).toISOString();
   const futureInvite = new Date(Date.now() + 7 * 86400 * 1000).toISOString();
-  const passHash = await hashPassword('cofre-demo');
-  const recHash = await sha256Hex(DEMO_RECOVERY_CODE);
-  const demoClientSecretHash = await sha256Hex('sec_demo_quita_1234567890');
+  const passHash = await hashPassword(password);
+  const recHash = await sha256Hex(recoveryCode);
+  const demoClientSecretHash = await sha256Hex(randomHex(24));
 
   const statements: string[] = [
+    'DELETE FROM payments;',
+    'DELETE FROM webhook_events;',
     'DELETE FROM invoice_installments;',
     'DELETE FROM invoices;',
     'DELETE FROM audit_logs;',
@@ -66,7 +72,7 @@ async function main(): Promise<void> {
       email: 'mariana@demo.cofre.app',
       role: 'Administrador',
       mfa: 1,
-      secret: DEMO_TOTP_SECRET,
+      secret: totpSecret,
     },
     {
       id: 'usr_rafael',
@@ -74,7 +80,7 @@ async function main(): Promise<void> {
       email: 'rafael@demo.cofre.app',
       role: 'Gerente',
       mfa: 1,
-      secret: DEMO_TOTP_SECRET,
+      secret: totpSecret,
     },
     {
       id: 'usr_camila',
@@ -90,7 +96,7 @@ async function main(): Promise<void> {
       email: 'joao@demo.cofre.app',
       role: 'Leitor',
       mfa: 1,
-      secret: DEMO_TOTP_SECRET,
+      secret: totpSecret,
     },
     {
       id: 'usr_beatriz',
@@ -98,7 +104,7 @@ async function main(): Promise<void> {
       email: 'beatriz@demo.cofre.app',
       role: 'Gerente',
       mfa: 1,
-      secret: DEMO_TOTP_SECRET,
+      secret: totpSecret,
     },
   ];
 
@@ -121,18 +127,16 @@ async function main(): Promise<void> {
       name: 'Fernanda Alves',
       email: 'fernanda@demo.cofre.app',
       role: 'Gerente',
-      tok: 'demo-invite-fernanda',
     },
     {
       id: 'inv_lucas',
       name: 'Lucas Mendes',
       email: 'lucas@demo.cofre.app',
       role: 'Operador',
-      tok: 'demo-invite-lucas',
     },
   ];
   for (const inv of demoInvites) {
-    const th = await sha256Hex(inv.tok);
+    const th = await sha256Hex(randomHex(24));
     statements.push(
       `INSERT INTO invitations (id, org_id, name, email, role_id, token_hash, status, expires_at, created_at) VALUES (${sqlStr(inv.id)}, ${sqlStr(orgId)}, ${sqlStr(inv.name)}, ${sqlStr(inv.email)}, ${sqlStr(roleIds[inv.role] ?? 'role_operador_demo')}, ${sqlStr(th)}, 'pendente', ${sqlStr(futureInvite)}, ${sqlStr(now)});`,
     );
@@ -391,13 +395,18 @@ async function main(): Promise<void> {
   const tmpSql = join(process.cwd(), '.seed-local.sql');
   writeFileSync(tmpSql, statements.join('\n') + '\n', 'utf-8');
   try {
-    execFileSync('npx', ['wrangler', 'd1', 'execute', 'cofre-db', '--local', '--file', tmpSql], {
-      stdio: 'inherit',
-    });
+    const args = ['wrangler', 'd1', 'execute', 'cofre-db', '--local', '--file', tmpSql];
+    if (persistTo) args.push('--persist-to', persistTo);
+    execFileSync('npx', args, { stdio: 'inherit' });
   } finally {
     unlinkSync(tmpSql);
   }
-  process.stdout.write('Seed local concluído (Torra Clara Cafés — dados de demonstração).\n');
+  process.stdout.write('Seed local concluído (Torra Clara Cafés, dados fictícios).\n');
+  if (!process.env.SEED_PASSWORD) {
+    process.stdout.write(
+      `Acesso local: mariana@demo.cofre.app\nSenha: ${password}\nSegredo TOTP: ${totpSecret}\nCódigo de recuperação: ${recoveryCode}\n`,
+    );
+  }
 }
 
 main().catch((err) => {

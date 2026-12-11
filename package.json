@@ -1,11 +1,11 @@
 {
   "name": "cofre",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Cofre — IAM com SSO (OAuth 2.0 / OIDC), RBAC, auditoria e cobrança sandbox em Cloudflare Workers + D1",
+  "description": "Cofre — IAM com SSO (OAuth 2.0 / OIDC), RBAC, auditoria e cobrança Stripe/Mercado Pago em Cloudflare Workers + D1",
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --port 8787",
+    "dev": "wrangler dev --port 8787 --var APP_ENV:development",
     "db:migrate:local": "wrangler d1 execute cofre-db --local --file=schema.sql",
     "seed": "tsx scripts/seed.ts",
     "lint": "eslint src test scripts",
@@ -15,8 +15,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "build": "wrangler deploy --dry-run --outdir dist",
-    "screenshots": "node scripts/screenshots.mjs",
-    "preview:gif": "node scripts/record-preview.mjs",
+    "screenshots": "tsx scripts/screenshots.mjs",
+    "preview:gif": "tsx scripts/record-preview.mjs",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run test:e2e && npm run build"
   },
   "dependencies": {

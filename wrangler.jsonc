@@ -12,12 +12,8 @@
     {
       "binding": "DB",
       "database_name": "cofre-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // Antes do deploy: `npx wrangler d1 create cofre-db` e acrescente aqui "database_id": o id gerado.
       "migrations_dir": "drizzle"
     }
-  ],
-  "vars": {
-    "APP_URL": "http://127.0.0.1:8787",
-    "APP_ENV": "development"
-  }
+  ]
 }

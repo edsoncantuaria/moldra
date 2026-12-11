@@ -5,6 +5,7 @@ dist/
 .env
 .env.*
 !.env.example
+.seed-local.sql
 playwright-report/
 test-results/
 tmp/
