@@ -10,8 +10,21 @@
 
 1. **WebCrypto-only cryptography:** PBKDF2-SHA256 (passwords), HMAC-SHA1 (RFC 6238 TOTP), HMAC-SHA256 (Stripe/Mercado Pago webhooks), SHA-256 (session/code/recovery hashes), and ECDSA P-256 / ES256 (OIDC JWTs) all run natively on Cloudflare Workers WebCrypto with zero native binary dependencies.
 2. **Server-rendered HTML + modular vanilla JS:** Reproduces the approved "O Cofre" mockup pixel-for-pixel using self-hosted `.woff2` fonts (`public/css/fonts/`) and zero runtime CDN or heavy client framework.
-3. **Strict sandbox billing guard:** `src/billing/guard.ts` throws `LiveBillingKeyError` if `sk_live_`, `rk_live_`, or `APP_USR-` credentials are detected, guaranteeing no accidental production charge.
-4. **Configurable demo pricing:** Plan prices live in `config/planos.json` with an explicit demo notice until confirmed by the product owner.
+3. **Plan prices in configuration:** `config/planos.json`.
+
+## Production decisions
+
+| Decision | Why | Trade-off |
+| --- | --- | --- |
+| Hosted checkout (Stripe Checkout, Mercado Pago Checkout Pro) | Card data never reaches the Worker; visual stays the same | The buyer, not Cofre, picks the installment count; Cofre sets the ceiling |
+| One invoice installment for card installments | The issuer splits the amount; recording N paid slices would be invented data | `invoice_installments` with 2 rows exists only for the 50/50 split |
+| Invoice state changes only by signed webhook | The browser return URL proves nothing | Needs a public URL; local runs need a tunnel |
+| Payment status written last | A webhook retry rebuilds the projections after a partial failure | Concurrent duplicates can add a second audit line |
+| SMTP client on `cloudflare:sockets`, Resend optional | No new dependency | Only `AUTH PLAIN`; port 25 unavailable |
+| Social login only for existing accounts with verified e-mail | Avoids silent account and organization creation | Sign up first |
+| Test doubles live only in `test/` and are reached through `STRIPE_API_BASE` / `MP_API_BASE` | Production defaults point to the real APIs | Two extra optional variables |
+
+Known gaps: no automatic renewal charging; plan limits (MAU, apps) are displayed but not enforced; SAML/SCIM listed in the Enterprise plan are not implemented.
 
 ## Clean Code Refactoring (`medir_codigo.py`)
 
@@ -29,6 +42,6 @@
 
 ### Post-Prettier Exceptions (>300, <=500)
 
-- `scripts/seed.ts` (407 lines): local-only demo dataset catalog ("Torra Clara Cafés").
+- `scripts/seed.ts` (about 420 lines): local-only demo dataset catalog ("Torra Clara Cafés").
 - `src/views/landing.ts` (329 lines): server-rendered landing page HTML template.
 - `src/routes/auth-routes.ts` (317 lines): 17 lines over 300 due to Prettier line wrapping on Drizzle queries.

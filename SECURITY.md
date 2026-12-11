@@ -12,4 +12,8 @@ If you discover a security issue in **Cofre**, please report it responsibly by c
 - **OIDC tokens:** Signed with ECDSA P-256 (`ES256`) via WebCrypto and verified against `/jwks.json`.
 - **RBAC & tenant isolation (IDOR):** Every console API checks both the authenticated session's organization ID and the server-side permission matrix.
 - **CSRF & rate limiting:** Mutating requests validate the `Origin` header; sensitive endpoints (`/api/auth/login`, `/api/auth/mfa/verify`, `/api/auth/magic-link`, `/api/auth/recovery/request`, `/token`) enforce D1-backed rate limits.
-- **Sandbox billing guard:** The billing module refuses to start if a live Stripe (`sk_live_`/`rk_live_`) or production Mercado Pago (`APP_USR-`) key is provided.
+- **MFA on every entry point:** password, magic link, social login and invitation acceptance all require the second factor when the account has it.
+- **E-mail tokens:** recovery and magic links are delivered only by e-mail, never returned by the API or logged; without a mail provider the request fails with 503.
+- **Webhooks:** Stripe `Stripe-Signature` and Mercado Pago `x-signature` HMAC are verified in constant time; unsigned requests are rejected and the amount is checked against the charge.
+- **Card data:** entered only on the provider's hosted page.
+- **OIDC key:** `OIDC_SIGNING_JWK` is mandatory outside local development.

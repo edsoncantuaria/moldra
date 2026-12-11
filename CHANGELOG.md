@@ -1,5 +1,26 @@
 # Changelog
 
+## [2.0.0] - 2026-12-11
+
+### Security
+- Password recovery no longer returns the token or link to the browser; e-mail is really sent (SMTP, or Resend) and a missing provider fails with 503.
+- Magic link and invitation acceptance no longer skip MFA.
+- OIDC signing requires `OIDC_SIGNING_JWK` outside local development.
+
+### Changed
+- Real billing: Stripe Checkout, Mercado Pago preferences and Pix, installments up to 12×, 50/50 partial payment, provider refunds. Invoices change only through signed, idempotent webhooks.
+- Receipt text describes a real charge. Demo notices and the live-key guard were removed.
+- Demo seed uses random credentials (or `SEED_PASSWORD`), with no credential in the README.
+- E2E uses configurable ports (`E2E_PORT`, default 18787) and local provider stand-ins.
+- `database_id` placeholder removed from `wrangler.jsonc`; deploy steps documented.
+
+### Added
+- Google and GitHub OAuth callbacks.
+- Migration `0001_payments.sql`.
+
+### Removed
+- Sandbox card simulator and card-number fields.
+
 ## [1.0.0] - 2026-12-09
 
 ### Added

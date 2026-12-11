@@ -1,140 +1,133 @@
-<a id="readme-top"></a>
-
 <div align="center">
-  <img src="public/favicon.svg" alt="Logotipo do disco do Cofre" width="128" height="128" />
+  <img src="public/favicon.svg" alt="Cofre" width="128" height="128" />
   <h1>Cofre</h1>
-  <p><strong>Identidade, Single Sign-On OIDC, RBAC, auditoria e cobrança sandbox em Cloudflare Workers + D1.</strong></p>
-  <p>Feito para centralizar o login e a assinatura de múltiplos aplicativos em uma única conta, sem aprisionamento.</p>
+  <p><strong>Identidade, SSO OIDC, RBAC, auditoria e cobrança de assinaturas em Cloudflare Workers + D1.</strong></p>
+  <p>Uma camada de contas para vários apps, na sua própria conta Cloudflare.</p>
   <p>
-    <a href="#inicio-rapido">Início rápido</a> ·
-    <a href="#o-que-e">O que é</a> ·
-    <a href="#instalacao">Instalação</a> ·
-    <a href="#como-testar">Testes</a> ·
-    <a href="#licenca">Licença</a>
+    <a href="#início-rápido">Início rápido</a> ·
+    <a href="#configuração">Configuração</a> ·
+    <a href="#deploy">Deploy</a> ·
+    <a href="#como-testar">Testes</a>
   </p>
   <p>
     <a href="README.md">English</a> ·
     <strong>Português (BR)</strong> ·
     <a href="README.es.md">Español</a>
   </p>
-  <p>
-    <img src="https://img.shields.io/badge/licen%C3%A7a-MIT-173B2C" alt="Licença MIT" />
-    <img src="https://img.shields.io/badge/runtime-Cloudflare%20Workers%20%2B%20D1-B08D3C" alt="Cloudflare Workers e D1" />
-    <img src="https://img.shields.io/badge/cobran%C3%A7a-somente%20sandbox-555F55" alt="Cobrança somente sandbox" />
-  </p>
 </div>
 
-> [!IMPORTANT]
-> **Aviso de demonstração e sandbox:** Os preços dos planos em [`config/planos.json`](config/planos.json) (Grátis R$ 0 / Pro R$ 49 / Empresarial R$ 199) são **valores de demonstração, a confirmar**. Stripe e Mercado Pago operam **estritamente em modo teste/sandbox** — o servidor recusa iniciar cobrança se detectar chave de produção (`sk_live_` ou `APP_USR-`). O seed local ("Torra Clara Cafés") contém apenas dados fictícios.
-
 <div align="center">
-  <img src="docs/assets/preview.gif" alt="Fluxo real do Cofre: cadastro, login com MFA, painel, consentimento OIDC, planos e checkout teste" width="760" />
+  <img src="docs/assets/preview.gif" alt="Fluxo do Cofre: cadastro, login com MFA, painel, consentimento OIDC e telas de pagamento" width="760" />
 </div>
 
 ## O que é
 
-**Cofre** é um servidor próprio de IAM (Identity and Access Management) e SSO OpenID Connect (OIDC) construído em TypeScript, Hono, Drizzle ORM e Cloudflare D1. Centraliza cadastro, login, organizações, convites, matriz RBAC, sessões ativas, trilha de auditoria e cobrança em modo teste.
+Um IAM e provedor OpenID Connect auto-hospedado em TypeScript (Hono, Drizzle ORM, D1): autenticação com MFA e passkeys, organizações, convites, RBAC, sessões revogáveis, auditoria e cobrança de planos por Stripe e Mercado Pago. Dados de cartão nunca passam pelo Cofre: o comprador digita na página do provedor. A fatura só muda de estado por webhook assinado. O console é em português; a landing é PT/EN/ES.
 
-Toda a criptografia (PBKDF2-SHA256 para senhas, TOTP RFC 6238, assinatura ES256 de JWTs OIDC, SHA-256 para sessões/tokens e HMAC-SHA256 para webhooks) roda nativamente em WebCrypto, com fontes `.woff2` auto-hospedadas e zero CDN em runtime.
-
-## O que não é
-
-- Não realiza cobrança real: chaves de produção do Stripe e Mercado Pago são bloqueadas no servidor.
-- Não envia e-mail nem autentica em Google/GitHub sem as variáveis configuradas — sem credenciais, exibe estado honesto "não configurado" / "modo demonstração".
-
-<a id="inicio-rapido"></a>
 ## Início rápido
 
-```bash
-npm ci
-npm run db:migrate:local
-npm run seed
-npm run dev
-```
-
-Saída esperada:
-
-```text
-Seed local concluído (Torra Clara Cafés — dados de demonstração).
-Ready on http://127.0.0.1:8787
-```
-
-Acesse `http://127.0.0.1:8787` (landing) ou `http://127.0.0.1:8787/login`.
-
-- **Conta do seed local (apenas demo):** `mariana@demo.cofre.app` / `cofre-demo`
-- **Segredo TOTP do seed:** `JBSWY3DPEHPK3PXP` (ou código de recuperação único `COFR-DEMO`)
-
-## O que ele valida
-
-| Regra | Autoridade no servidor | Teste automatizado |
-| --- | --- | --- |
-| Hash PBKDF2-SHA256 e mínimo de iterações | `src/auth.ts` | [`test/unit/auth-and-mfa.test.ts`](test/unit/auth-and-mfa.test.ts) |
-| E-mail, slug, domínio e força da senha | `src/auth.ts`, `src/routes/auth-routes.ts` | [`test/unit/auth-and-mfa.test.ts`](test/unit/auth-and-mfa.test.ts) |
-| TOTP RFC 6238 + 10 códigos de recuperação | `src/iam/mfa.ts`, `src/routes/auth-routes.ts` | [`test/unit/auth-and-mfa.test.ts`](test/unit/auth-and-mfa.test.ts) |
-| Assinatura ES256, expiração e filtro de escopos OIDC | `src/iam/oidc.ts`, `src/routes/oidc-token-routes.ts` | [`test/unit/oidc-and-rbac.test.ts`](test/unit/oidc-and-rbac.test.ts) |
-| Matriz RBAC e proteção do Administrador | `src/iam/rbac.ts`, `src/routes/roles-routes.ts` | [`test/unit/oidc-and-rbac.test.ts`](test/unit/oidc-and-rbac.test.ts) |
-| Bloqueio de chaves de produção (`sk_live_` / `APP_USR-`) | `src/billing/guard.ts` | [`test/unit/billing-and-webhooks.test.ts`](test/unit/billing-and-webhooks.test.ts) |
-| Parcelamento 2–12× em centavos e metade 50%+50% | `src/billing/plans.ts` | [`test/unit/billing-and-webhooks.test.ts`](test/unit/billing-and-webhooks.test.ts) |
-| Assinatura de webhooks Stripe e Mercado Pago (fixtures oficiais) | `src/iam/webhooks.ts` | [`test/unit/billing-and-webhooks.test.ts`](test/unit/billing-and-webhooks.test.ts) |
-| Fluxo ponta a ponta, 0 erros de console, 0 overflow, reduced-motion | Todas as rotas | [`test/e2e/cofre.spec.ts`](test/e2e/cofre.spec.ts) |
-
-## Capturas de tela
-
-| Landing (1440×900) | Painel do console |
-| --- | --- |
-| ![Landing do Cofre](docs/screenshots/hero.png) | ![Painel do Cofre](docs/screenshots/painel.png) |
-
-| Consentimento OIDC | Planos e faturas |
-| --- | --- |
-| ![Consentimento SSO](docs/screenshots/consentimento.png) | ![Planos e faturas](docs/screenshots/planos.png) |
-
-| Checkout Stripe (teste) | Checkout Pix Mercado Pago |
-| --- | --- |
-| ![Checkout Stripe teste](docs/screenshots/checkout-stripe.png) | ![Checkout Pix Mercado Pago](docs/screenshots/checkout-mp.png) |
-
-| Auditoria | Mobile (390×844) |
-| --- | --- |
-| ![Log de auditoria](docs/screenshots/auditoria.png) | ![Painel mobile](docs/screenshots/mobile.png) |
-
-<a id="instalacao"></a>
-## Requisitos e Instalação
-
-- Node.js `24.22.3`, npm `11+`, Playwright Chromium.
+Node.js 24 + npm.
 
 ```bash
 git clone https://github.com/edsoncantuaria/cofre.git
 cd cofre
 npm ci
-cp .env.example .dev.vars
 npm run db:migrate:local
 npm run seed
 npm run dev
 ```
 
-<a id="como-testar"></a>
-## Como testar
+O seed de demonstração é opcional e só local. Ele mostra uma vez a senha e o segredo TOTP sorteados; defina `SEED_PASSWORD` / `SEED_TOTP_SECRET` para escolher. **Ele apaga o banco local antes de inserir.** Sem o seed, crie sua conta em `/cadastro`. `http://127.0.0.1:8787`
 
-Mesmo comando executado no GitHub Actions:
+## Configuração
+
+Localmente, copie `.dev.vars.example` para `.dev.vars`. Em produção, defina cada uma com `npx wrangler secret put NOME`. Nada cai em simulação: provedor ausente devolve erro explícito.
+
+| Variável | O que é e onde obter |
+| --- | --- |
+| `APP_URL` | URL pública, ex.: `https://id.exemplo.com`. Usada nos links de e-mail, no retorno dos provedores e no issuer OIDC. **Obrigatória em produção.** |
+| `OIDC_SIGNING_JWK` | Chave privada ES256 (JSON em uma linha). Obrigatória para o SSO; gere com o comando abaixo. |
+| `OIDC_KEY_ID` | Identificador opcional da chave (padrão `cofre-es256-v1`). |
+| `SMTP_HOST`, `SMTP_PORT` | Servidor SMTP do seu provedor de e-mail. Use 587 (STARTTLS) ou 465 (TLS); Workers não usam a porta 25. |
+| `SMTP_USER`, `SMTP_PASS` | Credenciais SMTP (no Gmail, senha de app). A autenticação é `AUTH PLAIN`. |
+| `SMTP_FROM` | Remetente, ex.: `Cofre <nao-responda@exemplo.com>`. |
+| `SMTP_SECURITY` | Opcional: `starttls`, `tls` ou `none`. O padrão segue a porta. |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Alternativa opcional ao SMTP ([resend.com](https://resend.com) → API Keys). Com os dois, vale o SMTP. |
+| `STRIPE_SECRET_KEY` | Painel Stripe → Developers → API keys. |
+| `STRIPE_WEBHOOK_SECRET` | Stripe → Developers → Webhooks → adicione `APP_URL/api/webhooks/stripe` com os eventos `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`; copie o signing secret. |
+| `MP_ACCESS_TOKEN` | [Mercado Pago Developers](https://www.mercadopago.com.br/developers) → sua aplicação → credenciais. Obrigatório para Pix; a conta precisa de chave Pix. |
+| `MP_WEBHOOK_SECRET` | Mesma aplicação → Webhooks → URL `APP_URL/api/webhooks/mercadopago`, tópico Pagamentos; copie a assinatura secreta. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Opcional. Google Cloud → Credenciais → cliente OAuth; redirect URI `APP_URL/auth/social/google/callback`. |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Opcional. GitHub → Settings → Developer settings → OAuth Apps; callback `APP_URL/auth/social/github/callback`. |
+
+O login social entra em contas já existentes cujo e-mail o provedor verificou; não cria contas.
+
+Gere a chave OIDC:
 
 ```bash
+node -e "crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']).then(k=>crypto.subtle.exportKey('jwk',k.privateKey)).then(j=>console.log(JSON.stringify(j)))"
+```
+
+## Pagamentos
+
+- **Meios:** cartão por Stripe Checkout ou Mercado Pago Checkout Pro; Pix pelo Mercado Pago.
+- **Parcelamento (2–12×):** o comprador escolhe o número na página do provedor, até o teto escolhido no Cofre (Mercado Pago). No Stripe, as parcelas só aparecem quando a sua conta e o cartão suportam; o Stripe não garante parcelamento em BRL, então use o Mercado Pago se isso for importante.
+- **Pagamento parcial:** 50% agora e 50% depois; a segunda parte é paga na tela de Planos.
+- **Estornos** chamam a API do provedor. A renovação não é cobrada automaticamente: cada ciclo é um novo checkout.
+- Os preços ficam em [`config/planos.json`](config/planos.json). Revise preços **e listas de recursos** antes de vender: SAML/SCIM, SLA e limites de uso citados lá não estão implementados nem são aplicados.
+- O recibo `.txt` registra uma cobrança; não é nota fiscal.
+
+## Deploy
+
+```bash
+npx wrangler login
+npx wrangler d1 create cofre-db
+```
+
+Copie o `database_id` impresso pelo `d1 create` para o `wrangler.jsonc`, dentro de `d1_databases`, como `"database_id": "<id>"`. Não defina `APP_ENV` em produção (`development` libera uma chave OIDC descartável).
+
+```bash
+npx wrangler d1 migrations apply cofre-db --remote
+npx wrangler secret put APP_URL
+npx wrangler secret put OIDC_SIGNING_JWK
+npx wrangler secret put SMTP_HOST
+npx wrangler deploy
+```
+
+Repita o `secret put` para as demais variáveis usadas. Para atualizar, rode as migrations de novo e depois `deploy`.
+
+## Como testar
+
+O mesmo portão do CI (lint, formato, typecheck, Vitest, Playwright, build em dry run):
+
+```bash
+npm ci
+npx playwright install chromium
 npm run check
 ```
 
-## Decisões e Roadmap
+O e2e sobe dublês locais de Stripe, Mercado Pago e SMTP (`test/e2e/doubles/`), usados só nos testes. Portas: `E2E_PORT` (18787), `E2E_DOUBLES_PORT` (18788), `E2E_SMTP_PORT` (18789). Os testes não exercitam credenciais reais de provedor.
 
-Consulte [`docs/decisions.md`](docs/decisions.md) para a tabela de referência (`cloudflare/workers-sdk`) e métricas de código limpo.
+## O que é validado
 
-- [x] Fundação Workers + D1 + Hono + Drizzle + CI
-- [x] Autenticação completa (PBKDF2, link mágico, recuperação em 4 passos, MFA TOTP + 10 códigos)
-- [x] Provedor OIDC (`/authorize`, `/token`, `/userinfo`, `/jwks.json` ES256)
-- [x] Organizações, convites, RBAC 4 papéis + customizados, sessões, auditoria CSV/JSON
-- [x] Cobrança sandbox Stripe + Mercado Pago (à vista, 2–12×, 50%+50%, Pix, estorno, webhooks)
-- [ ] Teste E2E automatizado de autenticador WebAuthn virtual para Passkeys
-- [ ] Conectores SAML 2.0 e SCIM
+| Regra | Teste |
+| --- | --- |
+| Assinatura de webhooks, idempotência, estados pago/parcial/falhou/estornado, parcelas 2–12 | [`test/unit/payments-flow.test.ts`](test/unit/payments-flow.test.ts) |
+| Recuperação de senha e link mágico: envio real, sem token no navegador, falha visível | [`test/unit/mail-and-access.test.ts`](test/unit/mail-and-access.test.ts) |
+| Chave OIDC obrigatória fora do desenvolvimento; state e e-mail verificado no login social | [`test/unit/mail-and-access.test.ts`](test/unit/mail-and-access.test.ts) |
+| Senhas, TOTP, códigos de recuperação | [`test/unit/auth-and-mfa.test.ts`](test/unit/auth-and-mfa.test.ts) |
+| Tokens ES256, escopos, RBAC | [`test/unit/oidc-and-rbac.test.ts`](test/unit/oidc-and-rbac.test.ts) |
+| Fluxos no navegador, isolamento entre organizações, CSRF, passkeys | [`test/e2e/cofre.spec.ts`](test/e2e/cofre.spec.ts) |
 
-<a id="licenca"></a>
-## Contribuição, Licença e Privacidade
+## Capturas
 
-Consulte [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md) e [`LICENSE`](LICENSE) (MIT). Todos os dados permanecem no seu próprio banco D1.
+| | |
+| --- | --- |
+| ![hero](docs/screenshots/hero.png) | ![painel](docs/screenshots/painel.png) |
+| ![consentimento](docs/screenshots/consentimento.png) | ![planos](docs/screenshots/planos.png) |
+| ![checkout-stripe](docs/screenshots/checkout-stripe.png) | ![checkout-mp](docs/screenshots/checkout-mp.png) |
+| ![auditoria](docs/screenshots/auditoria.png) | ![mobile](docs/screenshots/mobile.png) |
 
-Desenvolvido por [Edson Cantuária](https://edsondev.com.br).
+Decisões em [`docs/decisions.md`](docs/decisions.md). Contribuição: [`CONTRIBUTING.md`](CONTRIBUTING.md). Segurança: [`SECURITY.md`](SECURITY.md). Licença: [MIT](LICENSE).
+
+Feito por [Edson Cantuária](https://edsondev.com.br).
