@@ -79,7 +79,7 @@ export function renderConsolePage(
     title: `${title} — Cofre`,
     pageAttr: pageId,
     content: `<div id="console-header" data-active-nav="${escapeHtml(pageId)}"></div>
-  <main class="console-main">
+  <main class="console-main" inert>
     <div class="container">
       ${mainHtml}
     </div>

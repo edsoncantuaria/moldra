@@ -3,11 +3,12 @@
   if (!C) return;
   const page = document.body.dataset.page;
   if (!['checkout-stripe', 'checkout-mp'].includes(page)) return;
+  // Nada de await entre mountConsole e os addEventListener abaixo (ver core.js).
+  const plansRes = await C.api('/api/billing/plans');
   const me = await C.mountConsole();
   if (!me) return;
 
   const planId = new URLSearchParams(window.location.search).get('plan') || 'empresarial';
-  const plansRes = await C.api('/api/billing/plans');
   const plan = (plansRes.data.plans || []).find((p) => p.id === planId && p.priceCents > 0)
     || (plansRes.data.plans || []).find((p) => p.id === 'empresarial');
   const price = `${plan.priceLabel},00`;

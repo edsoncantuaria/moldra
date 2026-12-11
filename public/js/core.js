@@ -312,7 +312,15 @@
     const lo = document.getElementById('btn-logout');
     if (lo) lo.addEventListener('click', async () => { await api('/api/auth/logout', { method: 'POST' }); window.location.href = '/login'; });
     bindStaticControls();
+    enableMainAfterBinding();
     return res.data;
+  }
+
+  // O <main> nasce inerte. O timeout só dispara depois que o script da página, que
+  // continua do await de mountConsole, ligou seus controles de forma síncrona.
+  function enableMainAfterBinding() {
+    const main = document.querySelector('.console-main');
+    if (main) setTimeout(() => main.removeAttribute('inert'), 0);
   }
 
   function bindStaticControls() {

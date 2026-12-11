@@ -72,6 +72,37 @@ test('login -> MFA -> painel sem animação bloqueante + invariantes visuais Neo
   expect(guards.failedRequests).toEqual([]);
 });
 
+test('console só aceita interação depois de os controles estarem ligados', async ({ page }) => {
+  const guards = attachGuards(page);
+  await page.goto('/login');
+  await page.fill('#login-email', 'mariana@demo.cofre.app');
+  await page.fill('#login-password', PASSWORD);
+  await page.click('#btn-submit-login');
+  await expect(page.locator('#step-mfa')).toBeVisible();
+  await page.fill('#mfa-code', await generateTotpCode(DEMO_TOTP_SECRET));
+  await page.click('#form-mfa button[type="submit"]');
+  await page.waitForURL('**/painel');
+
+  // Segura /api/me para clicar antes de o script da página ligar os botões
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/api/me', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/seguranca');
+  await expect(page.locator('main.console-main')).toHaveAttribute('inert', '');
+
+  const earlyClick = page.click('#btn-reconfig-mfa');
+  await page.waitForTimeout(300);
+  release();
+  await earlyClick;
+  await expect(page.locator('#totp-code')).toBeVisible();
+
+  expect(guards.consoleErrors).toEqual([]);
+  expect(guards.failedRequests).toEqual([]);
+});
+
 test('passkeys client-side completo: registro e login com autenticador virtual WebAuthn', async ({
   page,
 }) => {
@@ -140,6 +171,8 @@ test('upload de logo em Configurações persiste no D1, aparece no seletor e val
   await page.waitForURL('**/painel');
 
   await page.goto('/configuracoes');
+  // setInputFiles não respeita inert: espera a página liberar, como um usuário faria
+  await expect(page.locator('main.console-main')).not.toHaveAttribute('inert');
   const pngBuffer = Buffer.from(TINY_PNG_B64, 'base64');
   await page.setInputFiles('#cfg-logo', {
     name: 'logo.png',
