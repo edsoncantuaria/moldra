@@ -1,4 +1,5 @@
 import type { Context, MiddlewareHandler } from 'hono';
+import { EmailDeliveryError } from '../mail';
 import { getDb } from '../db/client';
 import { assertOrgPermission } from '../iam/rbac';
 import { resolveSession } from '../iam/sessoes';
@@ -21,7 +22,7 @@ export function getRequestIp(c: Context<AppEnv>): string {
 export function jsonError(c: Context<AppEnv>, message: string, status = 400, field?: string) {
   return c.json(
     { ok: false, error: message, field },
-    status as 400 | 401 | 403 | 404 | 409 | 429 | 500,
+    status as 400 | 401 | 403 | 404 | 409 | 429 | 500 | 501 | 502 | 503,
   );
 }
 
@@ -88,4 +89,17 @@ export async function requirePermission(
     };
   }
   return { session };
+}
+
+export function emailFailureResponse(c: Context<AppEnv>, err: unknown): Response {
+  if (!(err instanceof EmailDeliveryError)) throw err;
+  console.error(err.message);
+  if (err.kind === 'not_configured') {
+    return jsonError(
+      c,
+      'O envio de e-mail não está configurado neste ambiente. Avise o administrador.',
+      503,
+    );
+  }
+  return jsonError(c, 'Não foi possível enviar o e-mail agora. Tente novamente em instantes.', 502);
 }

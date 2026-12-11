@@ -204,3 +204,7 @@ export async function switchSessionOrganization(
   await db.update(sessions).set({ orgId: targetOrgId }).where(eq(sessions.id, sessionId));
   return true;
 }
+
+export function requiresMfa(user: { mfaEnabled: number; mfaSecret: string | null }): boolean {
+  return user.mfaEnabled === 1 && Boolean(user.mfaSecret);
+}

@@ -1,11 +1,13 @@
 import { and, eq, isNull } from 'drizzle-orm';
 import { Hono } from 'hono';
-import { createId, randomHex, sendTransactionalEmail, sha256Hex } from '../auth';
+import { createId, randomHex, sha256Hex } from '../auth';
 import { getDb } from '../db/client';
 import { authTokens, invitations, memberships, roles, sessions, users } from '../db/schema';
 import { formatAuditTime, recordAudit } from '../iam/auditoria';
+import { sendEmail } from '../mail';
+import { actionEmail } from '../mail/templates';
 import type { AppEnv } from '../types';
-import { getAppUrl, jsonError, requirePermission } from './helpers';
+import { emailFailureResponse, getAppUrl, jsonError, requirePermission } from './helpers';
 
 export const usersRoutes = new Hono<AppEnv>();
 
@@ -203,13 +205,20 @@ usersRoutes.post('/api/users/:id/reset-password', async (c) => {
     createdAt: now.toISOString(),
   });
   const resetUrl = `${getAppUrl(c)}/recuperacao?token=${rawToken}`;
-  const mail = await sendTransactionalEmail(
-    c.env,
-    row.email,
-    'Redefinição de senha — Cofre',
-    `<p>Redefina sua senha: <a href="${resetUrl}">${resetUrl}</a></p>`,
-    resetUrl,
-  );
+  try {
+    await sendEmail(
+      c.env,
+      actionEmail({
+        to: row.email,
+        subject: 'Redefinição de senha — Cofre',
+        intro: `${session.userName} iniciou a redefinição da sua senha. Use o link abaixo (válido por 30 minutos).`,
+        url: resetUrl,
+        footer: 'Se você não esperava esta mensagem, avise o administrador da sua organização.',
+      }),
+    );
+  } catch (err) {
+    return emailFailureResponse(c, err);
+  }
   await recordAudit(db, {
     orgId: session.orgId,
     actorName: session.userName,
@@ -219,7 +228,7 @@ usersRoutes.post('/api/users/:id/reset-password', async (c) => {
     target: row.email,
     ip: c.get('requestIp'),
   });
-  return c.json({ ok: true, mode: mail.mode, demoLink: mail.demoLink });
+  return c.json({ ok: true });
 });
 
 usersRoutes.delete('/api/users/:id', async (c) => {

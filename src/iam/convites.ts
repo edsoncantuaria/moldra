@@ -2,6 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import { createId, hashPassword, randomHex, sha256Hex } from '../auth';
 import type { AppDb } from '../db/client';
 import { invitations, memberships, roles, users } from '../db/schema';
+import { requiresMfa } from './sessoes';
 
 const INVITE_TTL_DAYS = 7;
 
@@ -62,7 +63,14 @@ export async function findPendingInvitationByToken(db: AppDb, rawToken: string) 
 export async function acceptInvitation(
   db: AppDb,
   params: { rawToken: string; name: string; password: string },
-): Promise<{ ok: boolean; error?: string; userId?: string; orgId?: string; email?: string }> {
+): Promise<{
+  ok: boolean;
+  error?: string;
+  userId?: string;
+  orgId?: string;
+  email?: string;
+  mfaRequired?: boolean;
+}> {
   const invite = await findPendingInvitationByToken(db, params.rawToken);
   if (!invite) {
     return { ok: false, error: 'Convite inválido ou expirado.' };
@@ -70,7 +78,7 @@ export async function acceptInvitation(
 
   const nowIso = new Date().toISOString();
   const existingUsers = await db
-    .select({ id: users.id })
+    .select({ id: users.id, mfaEnabled: users.mfaEnabled, mfaSecret: users.mfaSecret })
     .from(users)
     .where(eq(users.email, invite.email))
     .limit(1);
@@ -113,5 +121,7 @@ export async function acceptInvitation(
     .set({ status: 'aceito', acceptedAt: nowIso })
     .where(eq(invitations.id, invite.id));
 
-  return { ok: true, userId, orgId: invite.orgId, email: invite.email };
+  const existing = existingUsers[0];
+  const mfaRequired = existing ? requiresMfa(existing) : false;
+  return { ok: true, userId, orgId: invite.orgId, email: invite.email, mfaRequired };
 }

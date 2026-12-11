@@ -19,10 +19,11 @@ import {
   clearSessionCookie,
   createSession,
   markSessionMfaVerified,
+  requiresMfa,
   setSessionCookie,
 } from '../iam/sessoes';
 import type { AppEnv } from '../types';
-import { getAppUrl, jsonError } from './helpers';
+import { jsonError } from './helpers';
 
 export const authRoutes = new Hono<AppEnv>();
 
@@ -195,11 +196,11 @@ authRoutes.post('/api/auth/login', async (c) => {
     return jsonError(c, 'E-mail ou senha não conferem.', 401, 'password');
   }
 
-  const requiresMfa = user.mfaEnabled === 1 && Boolean(user.mfaSecret);
+  const mfaPending = requiresMfa(user);
   const created = await createSession(db, {
     userId: user.id,
     orgId: mem.orgId,
-    mfaVerified: !requiresMfa,
+    mfaVerified: !mfaPending,
     userAgent: c.req.header('user-agent') ?? '',
     ip,
     durationDays: mem.durationDays,
@@ -210,7 +211,7 @@ authRoutes.post('/api/auth/login', async (c) => {
     .set({ lastAccessAt: new Date().toISOString() })
     .where(eq(users.id, user.id));
 
-  if (!requiresMfa) {
+  if (!mfaPending) {
     await recordAudit(db, {
       orgId: mem.orgId,
       actorName: user.name,
@@ -222,7 +223,7 @@ authRoutes.post('/api/auth/login', async (c) => {
     });
   }
 
-  return c.json({ ok: true, requiresMfa, email: user.email, redirectTo: '/painel' });
+  return c.json({ ok: true, requiresMfa: mfaPending, email: user.email, redirectTo: '/painel' });
 });
 
 authRoutes.post('/api/auth/mfa/verify', async (c) => {
@@ -292,28 +293,4 @@ authRoutes.post('/api/auth/logout', async (c) => {
   }
   clearSessionCookie(c);
   return c.json({ ok: true });
-});
-
-authRoutes.get('/auth/social/:provider', (c) => {
-  const provider = c.req.param('provider');
-  const status = getSocialProvidersStatus(c.env);
-  const appUrl = getAppUrl(c);
-  if (provider === 'google' && status.google) {
-    const params = new URLSearchParams({
-      client_id: c.env.GOOGLE_CLIENT_ID ?? '',
-      redirect_uri: `${appUrl}/auth/social/google/callback`,
-      response_type: 'code',
-      scope: 'openid email profile',
-    });
-    return c.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
-  }
-  if (provider === 'github' && status.github) {
-    const params = new URLSearchParams({
-      client_id: c.env.GITHUB_CLIENT_ID ?? '',
-      redirect_uri: `${appUrl}/auth/social/github/callback`,
-      scope: 'read:user user:email',
-    });
-    return c.redirect(`https://github.com/login/oauth/authorize?${params.toString()}`);
-  }
-  return jsonError(c, `Provedor ${provider} não configurado neste ambiente.`, 501);
 });

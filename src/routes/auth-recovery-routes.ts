@@ -1,20 +1,15 @@
 import { and, eq, ne } from 'drizzle-orm';
 import { Hono } from 'hono';
-import {
-  createId,
-  hashPassword,
-  isValidEmail,
-  randomHex,
-  sendTransactionalEmail,
-  sha256Hex,
-} from '../auth';
+import { createId, hashPassword, isValidEmail, randomHex, sha256Hex } from '../auth';
 import { getDb } from '../db/client';
 import { authTokens, memberships, organizations, sessions, users } from '../db/schema';
 import { recordAudit } from '../iam/auditoria';
 import { checkRateLimit } from '../iam/rate-limit';
-import { createSession, setSessionCookie } from '../iam/sessoes';
+import { createSession, requiresMfa, setSessionCookie } from '../iam/sessoes';
 import type { AppEnv } from '../types';
-import { getAppUrl, jsonError } from './helpers';
+import { EmailDeliveryError, isEmailConfigured, sendEmail } from '../mail';
+import { actionEmail } from '../mail/templates';
+import { emailFailureResponse, getAppUrl, jsonError } from './helpers';
 
 export const authRecoveryRoutes = new Hono<AppEnv>();
 
@@ -29,9 +24,13 @@ authRecoveryRoutes.post('/api/auth/magic-link', async (c) => {
   if (!isValidEmail(email))
     return jsonError(c, 'Digite um endereço de e-mail válido.', 400, 'email');
 
+  if (!isEmailConfigured(c.env)) {
+    return emailFailureResponse(c, new EmailDeliveryError('SMTP ausente.', 'not_configured'));
+  }
+
   const user = (await db.select().from(users).where(eq(users.email, email)).limit(1))[0];
   if (!user || user.status === 'bloqueado') {
-    return c.json({ ok: true, mode: 'demo', message: 'Se o e-mail existir, o link foi gerado.' });
+    return c.json({ ok: true });
   }
 
   const rawToken = randomHex(24);
@@ -47,14 +46,22 @@ authRecoveryRoutes.post('/api/auth/magic-link', async (c) => {
   });
 
   const magicUrl = `${getAppUrl(c)}/api/auth/magic-link/consume?token=${rawToken}`;
-  const mail = await sendTransactionalEmail(
-    c.env,
-    user.email,
-    'Seu link mágico — Cofre',
-    `<p>Clique para entrar no Cofre (válido por 15 minutos): <a href="${magicUrl}">${magicUrl}</a></p>`,
-    magicUrl,
-  );
-  return c.json({ ok: true, mode: mail.mode, demoLink: mail.demoLink });
+  try {
+    await sendEmail(
+      c.env,
+      actionEmail({
+        to: user.email,
+        subject: 'Seu link mágico — Cofre',
+        intro:
+          'Use o link abaixo para entrar no Cofre. Ele vale por 15 minutos e só pode ser usado uma vez.',
+        url: magicUrl,
+        footer: 'Se você não pediu este acesso, ignore esta mensagem.',
+      }),
+    );
+  } catch (err) {
+    return emailFailureResponse(c, err);
+  }
+  return c.json({ ok: true });
 });
 
 authRecoveryRoutes.get('/api/auth/magic-link/consume', async (c) => {
@@ -91,7 +98,7 @@ authRecoveryRoutes.get('/api/auth/magic-link/consume', async (c) => {
   const created = await createSession(db, {
     userId: tok.userId,
     orgId: mem.orgId,
-    mfaVerified: true,
+    mfaVerified: !requiresMfa(user),
     userAgent: c.req.header('user-agent') ?? '',
     ip: c.get('requestIp'),
     durationDays: mem.durationDays,
@@ -106,7 +113,7 @@ authRecoveryRoutes.get('/api/auth/magic-link/consume', async (c) => {
     target: 'Console Cofre',
     ip: c.get('requestIp'),
   });
-  return c.redirect('/painel');
+  return c.redirect(requiresMfa(user) ? '/login?mfa=1' : '/painel');
 });
 
 authRecoveryRoutes.post('/api/auth/recovery/request', async (c) => {
@@ -119,8 +126,12 @@ authRecoveryRoutes.post('/api/auth/recovery/request', async (c) => {
   const email = (body.email ?? '').trim().toLowerCase();
   if (!isValidEmail(email)) return jsonError(c, 'Digite um e-mail válido.', 400, 'email');
 
+  if (!isEmailConfigured(c.env)) {
+    return emailFailureResponse(c, new EmailDeliveryError('SMTP ausente.', 'not_configured'));
+  }
+
   const user = (await db.select().from(users).where(eq(users.email, email)).limit(1))[0];
-  if (!user) return c.json({ ok: true, mode: 'demo' });
+  if (!user) return c.json({ ok: true });
 
   const rawToken = randomHex(24);
   const now = new Date();
@@ -135,19 +146,23 @@ authRecoveryRoutes.post('/api/auth/recovery/request', async (c) => {
   });
 
   const resetUrl = `${getAppUrl(c)}/recuperacao?token=${rawToken}`;
-  const mail = await sendTransactionalEmail(
-    c.env,
-    user.email,
-    'Redefinir senha — Cofre',
-    `<p>Use o link válido por 30 minutos para redefinir sua senha: <a href="${resetUrl}">${resetUrl}</a></p>`,
-    resetUrl,
-  );
-  return c.json({
-    ok: true,
-    mode: mail.mode,
-    demoLink: mail.demoLink,
-    demoToken: mail.mode === 'demo' ? rawToken : undefined,
-  });
+  try {
+    await sendEmail(
+      c.env,
+      actionEmail({
+        to: user.email,
+        subject: 'Redefinir senha — Cofre',
+        intro:
+          'Use o link abaixo para redefinir sua senha. Ele vale por 30 minutos e só pode ser usado uma vez.',
+        url: resetUrl,
+        footer:
+          'Se você não pediu a redefinição, ignore esta mensagem: sua senha continua a mesma.',
+      }),
+    );
+  } catch (err) {
+    return emailFailureResponse(c, err);
+  }
+  return c.json({ ok: true });
 });
 
 authRecoveryRoutes.post('/api/auth/recovery/confirm', async (c) => {

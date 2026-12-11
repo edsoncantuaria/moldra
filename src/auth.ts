@@ -131,41 +131,6 @@ export function getInitials(name: string): string {
   return `${first}${last}`.toUpperCase();
 }
 
-export interface EmailSendResult {
-  sent: boolean;
-  mode: 'resend' | 'demo';
-  demoLink?: string;
-}
-
-export async function sendTransactionalEmail(
-  env: Env,
-  to: string,
-  subject: string,
-  html: string,
-  actionLink: string,
-): Promise<EmailSendResult> {
-  if (!env.RESEND_API_KEY) {
-    return { sent: false, mode: 'demo', demoLink: actionLink };
-  }
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${env.RESEND_API_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      from: env.EMAIL_FROM ?? 'Cofre <noreply@cofre.local>',
-      to: [to],
-      subject,
-      html,
-    }),
-  });
-  if (!res.ok) {
-    return { sent: false, mode: 'demo', demoLink: actionLink };
-  }
-  return { sent: true, mode: 'resend' };
-}
-
 export function getSocialProvidersStatus(env: Env): { google: boolean; github: boolean } {
   return {
     google: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),

@@ -8,6 +8,13 @@ export interface OidcKeyPair {
 
 let cachedEphemeral: OidcKeyPair | null = null;
 
+export class OidcNotConfiguredError extends Error {
+  constructor() {
+    super('OIDC_SIGNING_JWK não configurado neste ambiente.');
+    this.name = 'OidcNotConfiguredError';
+  }
+}
+
 function base64UrlEncodeBytes(bytes: Uint8Array): string {
   let binary = '';
   for (const b of bytes) binary += String.fromCharCode(b);
@@ -29,7 +36,7 @@ function base64UrlDecodeBytes(input: string): Uint8Array<ArrayBuffer> {
 }
 
 export async function getOidcSigningKey(
-  env?: Pick<Env, 'OIDC_SIGNING_JWK' | 'OIDC_KEY_ID'>,
+  env?: Pick<Env, 'OIDC_SIGNING_JWK' | 'OIDC_KEY_ID' | 'APP_ENV'>,
 ): Promise<OidcKeyPair> {
   const kid = env?.OIDC_KEY_ID || 'cofre-es256-v1';
   if (env?.OIDC_SIGNING_JWK) {
@@ -51,6 +58,8 @@ export async function getOidcSigningKey(
     };
   }
 
+  // Chave efêmera só no desenvolvimento local: em produção cada isolate geraria uma diferente.
+  if (env && env.APP_ENV !== 'development') throw new OidcNotConfiguredError();
   if (cachedEphemeral) return cachedEphemeral;
   const generated = (await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, [
     'sign',

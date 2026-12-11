@@ -19,6 +19,14 @@
     const toggleBtn = document.getElementById('btn-toggle-magic');
     let magicMode = false;
 
+    const query = new URLSearchParams(window.location.search);
+    if (query.get('mfa') === '1') {
+      document.getElementById('mfa-email-label').textContent = 'sua conta';
+      stepCreds.classList.add('hidden'); stepMfa.classList.remove('hidden');
+    }
+    if (query.get('error') === 'social') C.toast('Não foi possível entrar com esse provedor. Use uma conta já cadastrada com o mesmo e-mail verificado.', 'error');
+    if (query.get('error') === 'token') C.toast('Link inválido ou expirado. Peça um novo.', 'error');
+
     toggleBtn.addEventListener('click', () => {
       magicMode = !magicMode;
       passGroup.classList.toggle('hidden', magicMode);
@@ -36,13 +44,7 @@
       if (magicMode) {
         const res = await C.api('/api/auth/magic-link', { method: 'POST', body: JSON.stringify({ email }) });
         if (!res.ok) { C.setFieldError(emailEl, res.data.error); return; }
-        document.getElementById('magic-sent-desc').textContent = `Link de uso único gerado para ${email} (válido por 15 minutos).`;
-        if (res.data.demoLink) {
-          document.getElementById('magic-demo-box').classList.remove('hidden');
-          const linkBtn = document.getElementById('btn-open-magic');
-          linkBtn.href = res.data.demoLink;
-          linkBtn.classList.remove('hidden');
-        }
+        document.getElementById('magic-sent-desc').textContent = `Se ${email} tiver conta, enviamos um link de uso único (válido por 15 minutos). Verifique sua caixa de entrada.`;
         stepCreds.classList.add('hidden'); stepMagic.classList.remove('hidden');
         return;
       }
@@ -189,7 +191,7 @@
   if (page === 'recuperacao') {
     const [s1, s2, s3, s4] = [1, 2, 3, 4].map((n) => document.getElementById('rec-step-' + n));
     const passForm = document.getElementById('form-rec-pass');
-    let activeToken = passForm.dataset.token || '';
+    const activeToken = passForm.dataset.token || '';
 
     document.getElementById('form-rec-email').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -197,17 +199,11 @@
       const res = await C.api('/api/auth/recovery/request', { method: 'POST', body: JSON.stringify({ email: emailEl.value.trim() }) });
       if (!res.ok) { C.setFieldError(emailEl, res.data.error); return; }
       C.setFieldError(emailEl, '');
-      document.getElementById('rec-sent-text').textContent = `Solicitação registrada para ${emailEl.value.trim()} (válida por 30 minutos).`;
-      if (res.data.demoToken) {
-        activeToken = res.data.demoToken;
-        document.getElementById('rec-demo-hint').classList.remove('hidden');
-        document.getElementById('btn-open-rec-link').classList.remove('hidden');
-      }
+      document.getElementById('rec-sent-text').textContent = `Se ${emailEl.value.trim()} tiver conta, enviamos um link de uso único (válido por 30 minutos). Abra o link recebido para definir a nova senha.`;
       s1.classList.add('hidden'); s2.classList.remove('hidden');
     });
 
     document.getElementById('btn-rec-back').addEventListener('click', () => { s2.classList.add('hidden'); s1.classList.remove('hidden'); });
-    document.getElementById('btn-open-rec-link').addEventListener('click', () => { s2.classList.add('hidden'); s3.classList.remove('hidden'); document.getElementById('rec-pass').focus(); });
 
     passForm.addEventListener('submit', async (e) => {
       e.preventDefault();

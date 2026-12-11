@@ -63,13 +63,9 @@ export function renderLoginPage(social: { google: boolean; github: boolean }): s
 
       <section class="auth-card hidden" id="step-magic-sent">
         <div class="flex items-center gap-2 mb-1"><span class="badge badge-ativo">✓ Enviado</span></div>
-        <h2 style="margin-bottom:0.4rem;">Link mágico gerado</h2>
+        <h2 style="margin-bottom:0.4rem;">Link mágico enviado</h2>
         <p class="muted" id="magic-sent-desc">Verifique sua caixa de entrada e clique no link válido por 15 minutos.</p>
-        <div class="demo-hint mt-2 hidden" id="magic-demo-box">
-          <strong>Modo demonstração — sem SMTP configurado:</strong> abra o link de uso único abaixo para concluir o login.
-        </div>
         <div class="flex gap-2 wrap mt-2">
-          <a href="#" class="btn btn-primary hidden" id="btn-open-magic">Abrir link mágico</a>
           <button type="button" class="btn btn-soft" id="btn-back-login">Voltar</button>
         </div>
       </section>
@@ -155,7 +151,7 @@ export function renderCadastroPage(): string {
               </label>
               <button type="button" class="info-btn" aria-label="Resumo dos termos de uso" aria-expanded="false"
                 data-popover-title="Termos em português claro"
-                data-popover-body="Você continua dono dos dados dos seus usuários e pode exportar tudo em JSON ou CSV quando quiser. Cobranças operam apenas em modo teste/sandbox.">i</button>
+                data-popover-body="Você continua dono dos dados dos seus usuários e pode exportar tudo em JSON ou CSV quando quiser.">i</button>
             </div>
             <span class="field-error" id="err-su-terms"></span>
           </div>

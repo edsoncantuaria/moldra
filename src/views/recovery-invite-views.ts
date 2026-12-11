@@ -23,11 +23,7 @@ export function renderRecuperacaoPage(initialToken: string): string {
         <span class="badge badge-ativo mb-1">✓ Passo 2 de 4</span>
         <h2>E-mail enviado</h2>
         <p class="lead" id="rec-sent-text">Link de uso único válido por 30 minutos.</p>
-        <div class="demo-hint mt-2 hidden" id="rec-demo-hint">
-          <strong>Modo demonstração — sem SMTP configurado:</strong> clique abaixo para abrir o link real gerado pelo servidor.
-        </div>
         <div class="flex gap-2 wrap mt-3">
-          <button type="button" class="btn btn-primary hidden" id="btn-open-rec-link">Abrir link de redefinição</button>
           <button type="button" class="btn btn-soft" id="btn-rec-back">Trocar e-mail</button>
         </div>
       </section>

@@ -1,13 +1,15 @@
 import { and, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
-import { isValidEmail, sendTransactionalEmail } from '../auth';
+import { isValidEmail } from '../auth';
 import { getDb } from '../db/client';
 import { invitations, roles } from '../db/schema';
 import { recordAudit } from '../iam/auditoria';
 import { acceptInvitation, createInvitation } from '../iam/convites';
 import { createSession, setSessionCookie } from '../iam/sessoes';
+import { sendEmail } from '../mail';
+import { actionEmail } from '../mail/templates';
 import type { AppEnv } from '../types';
-import { getAppUrl, jsonError, requirePermission } from './helpers';
+import { emailFailureResponse, getAppUrl, jsonError, requirePermission } from './helpers';
 
 export const invitesRoutes = new Hono<AppEnv>();
 
@@ -53,13 +55,21 @@ invitesRoutes.post('/api/users/invite', async (c) => {
   });
 
   const acceptUrl = `${getAppUrl(c)}/convite/${inv.rawToken}`;
-  const mail = await sendTransactionalEmail(
-    c.env,
-    email,
-    'Você foi convidado para o Cofre',
-    `<p>Aceite seu convite: <a href="${acceptUrl}">${acceptUrl}</a></p>`,
-    acceptUrl,
-  );
+  try {
+    await sendEmail(
+      c.env,
+      actionEmail({
+        to: email,
+        subject: 'Você foi convidado para o Cofre',
+        intro: `${session.userName} convidou você para a organização no Cofre. Aceite o convite pelo link abaixo (válido por 7 dias).`,
+        url: acceptUrl,
+        footer: 'Se você não esperava este convite, ignore esta mensagem.',
+      }),
+    );
+  } catch (err) {
+    await db.delete(invitations).where(eq(invitations.id, inv.inviteId));
+    return emailFailureResponse(c, err);
+  }
 
   await recordAudit(db, {
     orgId: session.orgId,
@@ -71,10 +81,7 @@ invitesRoutes.post('/api/users/invite', async (c) => {
     ip: c.get('requestIp'),
   });
 
-  return c.json(
-    { ok: true, inviteId: inv.inviteId, mode: mail.mode, demoLink: mail.demoLink },
-    201,
-  );
+  return c.json({ ok: true, inviteId: inv.inviteId }, 201);
 });
 
 invitesRoutes.post('/api/invites/accept', async (c) => {
@@ -95,7 +102,7 @@ invitesRoutes.post('/api/invites/accept', async (c) => {
   const created = await createSession(db, {
     userId: res.userId,
     orgId: res.orgId,
-    mfaVerified: true,
+    mfaVerified: !res.mfaRequired,
     userAgent: c.req.header('user-agent') ?? '',
     ip: c.get('requestIp'),
     durationDays: 7,
@@ -110,5 +117,5 @@ invitesRoutes.post('/api/invites/accept', async (c) => {
     target: res.email ?? res.userId,
     ip: c.get('requestIp'),
   });
-  return c.json({ ok: true, redirectTo: '/painel' });
+  return c.json({ ok: true, redirectTo: res.mfaRequired ? '/login?mfa=1' : '/painel' });
 });

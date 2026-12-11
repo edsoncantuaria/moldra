@@ -7,6 +7,12 @@ export interface Env {
   APP_ENV?: string;
   OIDC_SIGNING_JWK?: string;
   OIDC_KEY_ID?: string;
+  SMTP_HOST?: string;
+  SMTP_PORT?: string;
+  SMTP_USER?: string;
+  SMTP_PASS?: string;
+  SMTP_FROM?: string;
+  SMTP_SECURITY?: string;
   RESEND_API_KEY?: string;
   EMAIL_FROM?: string;
   GOOGLE_CLIENT_ID?: string;
@@ -17,6 +23,8 @@ export interface Env {
   STRIPE_WEBHOOK_SECRET?: string;
   MP_ACCESS_TOKEN?: string;
   MP_WEBHOOK_SECRET?: string;
+  STRIPE_API_BASE?: string;
+  MP_API_BASE?: string;
 }
 
 export interface SessionContext {

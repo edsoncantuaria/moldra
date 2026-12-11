@@ -173,7 +173,7 @@
             const rst = bd.querySelector('#dr-rst');
             if (rst) rst.addEventListener('click', async () => {
               const r = await C.api(`/api/users/${u.id}/reset-password`, { method: 'POST' });
-              if (r.ok) C.toast(r.data.demoLink ? 'Link de redefinição gerado (sem SMTP)' : 'E-mail de redefinição enviado');
+              if (r.ok) C.toast('E-mail de redefinição enviado'); else C.toast(r.data.error, 'error');
             });
             const blk = bd.querySelector('#dr-blk');
             if (blk) blk.addEventListener('click', async () => {
@@ -214,9 +214,7 @@
           const r = await C.api('/api/users/invite', { method: 'POST', body: JSON.stringify({ name: bd.querySelector('#inv-name').value, email: emailEl.value, roleId: bd.querySelector('#inv-role').value }) });
           if (!r.ok) { C.setFieldError(emailEl, r.data.error); return; }
           C.closeModal(); await loadUsers();
-          if (r.data.demoLink) {
-            C.openModal({ title: 'Link do convite (sem SMTP)', bodyHtml: `<div class="secret-box"><span class="mono" style="font-size:0.78rem;word-break:break-all;">${C.esc(r.data.demoLink)}</span><button type="button" class="btn btn-soft btn-sm" id="cp-inv">Copiar</button></div>`, footHtml: `<button type="button" class="btn btn-primary" data-modal-close>Fechar</button>`, onMount(mb) { mb.querySelector('#cp-inv').addEventListener('click', () => C.copyText(r.data.demoLink, 'Link de convite')); } });
-          } else C.toast('Convite enviado');
+          C.toast('Convite enviado');
         });
       },
     });
