@@ -24,7 +24,7 @@ export function renderPageShell(opts: PageShellOptions): string {
     'Moldra é a base para construir um SaaS: SSO OIDC, papéis, auditoria, passkeys, MFA e cobrança em Cloudflare Workers e D1.';
   const canonical = opts.canonicalUrl ?? 'https://moldra.edsondev.com.br/';
   const ogImg = opts.ogImage ?? '/og.png';
-  const scriptsHtml = ['/js/core.js', ...(opts.scripts ?? [])]
+  const scriptsHtml = ['/js/ui-select.js', '/js/core.js', ...(opts.scripts ?? [])]
     .map((src) => `<script src="${escapeHtml(src)}" defer></script>`)
     .join('\n  ');
 

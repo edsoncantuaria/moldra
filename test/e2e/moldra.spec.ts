@@ -204,7 +204,8 @@ test('fluxo completo autenticado: MFA, painel, apps, OIDC token/userinfo, billin
   await expect(page.locator('#invoices-tbody tr').first()).toContainText('Falhou');
 
   await page.goto('/checkout-stripe?plan=empresarial');
-  await page.selectOption('#st-pay-mode', 'parcial');
+  await page.locator('.field:has(#st-pay-mode) .ui-select-btn').click();
+  await page.getByRole('option', { name: /Metade agora/ }).click();
   await page.click('#btn-pay-stripe');
   await page.click('button[value="approve"]');
   await page.waitForURL('**/planos?checkout=ok**');
@@ -218,8 +219,10 @@ test('fluxo completo autenticado: MFA, painel, apps, OIDC token/userinfo, billin
   // Cartão parcelado no Mercado Pago
   await page.goto('/checkout-mp?plan=empresarial');
   await page.click('#tab-card');
-  await page.selectOption('#mp-card-mode', 'parcelado');
-  await page.selectOption('#mp-inst', '12');
+  await page.locator('.field:has(#mp-card-mode) .ui-select-btn').click();
+  await page.getByRole('option', { name: /Parcelado \(2 a 12/ }).click();
+  await page.locator('.field:has(#mp-inst) .ui-select-btn').click();
+  await page.getByRole('option', { name: '12×' }).click();
   await page.click('#btn-pay-mp');
   await page.click('button[value="approve"]');
   await page.waitForURL('**/planos?checkout=ok**');
@@ -247,7 +250,8 @@ test('fluxo completo autenticado: MFA, painel, apps, OIDC token/userinfo, billin
   expect(receiptRes.status()).toBe(200);
   expect(await receiptRes.text()).toContain('MOLDRA');
   await page.click('#btn-cancel-sub');
-  await page.selectOption('#c-reason', 'Projeto pausado temporariamente');
+  await page.locator('.field:has(#c-reason) .ui-select-btn').click();
+  await page.getByRole('option', { name: 'Projeto pausado temporariamente' }).click();
   await page.click('#form-csub button[type="submit"]');
   await expect(page.locator('#cancel-banner')).toBeVisible();
   await page.click('#btn-react');
