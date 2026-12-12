@@ -118,7 +118,7 @@ sessionsAuditRoutes.get('/api/audit', async (c) => {
     return new Response(csv, {
       headers: {
         'Content-Type': 'text/csv; charset=utf-8',
-        'Content-Disposition': 'attachment; filename="cofre-auditoria.csv"',
+        'Content-Disposition': 'attachment; filename="moldra-auditoria.csv"',
       },
     });
   }
@@ -136,7 +136,7 @@ sessionsAuditRoutes.get('/api/audit', async (c) => {
     return new Response(JSON.stringify(rows, null, 2), {
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
-        'Content-Disposition': 'attachment; filename="cofre-auditoria.json"',
+        'Content-Disposition': 'attachment; filename="moldra-auditoria.json"',
       },
     });
   }

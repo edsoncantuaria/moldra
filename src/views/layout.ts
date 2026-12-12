@@ -21,8 +21,8 @@ export interface PageShellOptions {
 export function renderPageShell(opts: PageShellOptions): string {
   const desc =
     opts.description ??
-    'Cofre centraliza autenticação, SSO OIDC, papéis, auditoria e cobrança em Cloudflare Workers e D1.';
-  const canonical = opts.canonicalUrl ?? 'https://cofre.edsondev.com.br/';
+    'Moldra centraliza autenticação, SSO OIDC, papéis, auditoria e cobrança em Cloudflare Workers e D1.';
+  const canonical = opts.canonicalUrl ?? 'https://moldra.edsondev.com.br/';
   const ogImg = opts.ogImage ?? '/og.png';
   const scriptsHtml = ['/js/core.js', ...(opts.scripts ?? [])]
     .map((src) => `<script src="${escapeHtml(src)}" defer></script>`)
@@ -57,7 +57,7 @@ export function renderAuthTopbar(rightLinkHref: string, rightLinkLabel: string):
   return `<header class="auth-topbar">
     <a class="brand-mark" href="/">
       <span class="dial-mini" data-dial-slot="28"></span>
-      <span>Cofre</span>
+      <span>Moldra</span>
     </a>
     <div class="flex items-center gap-2">
       <button type="button" class="btn btn-soft btn-sm" data-theme-toggle aria-pressed="false">
@@ -76,7 +76,7 @@ export function renderConsolePage(
   scripts: string[],
 ): string {
   return renderPageShell({
-    title: `${title} — Cofre`,
+    title: `${title} — Moldra`,
     pageAttr: pageId,
     content: `<div id="console-header" data-active-nav="${escapeHtml(pageId)}"></div>
   <main class="console-main" inert>
@@ -90,15 +90,15 @@ export function renderConsolePage(
 
 export function renderNotFoundPage(): string {
   return renderPageShell({
-    title: 'Página não encontrada — Cofre',
+    title: 'Página não encontrada — Moldra',
     bodyClass: 'auth-page',
     content: `${renderAuthTopbar('/', 'Voltar ao início')}
     <main class="auth-center">
       <section class="auth-card" style="text-align:center;">
         <div style="display:flex;justify-content:center;margin-bottom:1rem;" data-dial-slot="84"></div>
         <span class="badge badge-pendente mb-1">○ Erro 404</span>
-        <h1>Compartimento não encontrado</h1>
-        <p class="lead mt-1">O endereço solicitado não existe neste cofre ou foi movido.</p>
+        <h1>Rota não encontrada</h1>
+        <p class="lead mt-1">O endereço solicitado não existe neste projeto ou foi movido.</p>
         <div class="flex gap-2 wrap mt-3" style="justify-content:center;">
           <a href="/" class="btn btn-primary">Ir para a página inicial</a>
           <a href="/login" class="btn btn-soft">Entrar no console</a>

@@ -9,14 +9,14 @@
 ## Key Technical Decisions
 
 1. **WebCrypto-only cryptography:** PBKDF2-SHA256 (passwords), HMAC-SHA1 (RFC 6238 TOTP), HMAC-SHA256 (Stripe/Mercado Pago webhooks), SHA-256 (session/code/recovery hashes), and ECDSA P-256 / ES256 (OIDC JWTs) all run natively on Cloudflare Workers WebCrypto with zero native binary dependencies.
-2. **Server-rendered HTML + modular vanilla JS:** Reproduces the approved "O Cofre" mockup pixel-for-pixel using self-hosted `.woff2` fonts (`public/css/fonts/`) and zero runtime CDN or heavy client framework.
+2. **Server-rendered HTML + modular vanilla JS:** Reproduces the approved "O Moldra" mockup pixel-for-pixel using self-hosted `.woff2` fonts (`public/css/fonts/`) and zero runtime CDN or heavy client framework.
 3. **Plan prices in configuration:** `config/planos.json`.
 
 ## Production decisions
 
 | Decision | Why | Trade-off |
 | --- | --- | --- |
-| Hosted checkout (Stripe Checkout, Mercado Pago Checkout Pro) | Card data never reaches the Worker; visual stays the same | The buyer, not Cofre, picks the installment count; Cofre sets the ceiling |
+| Hosted checkout (Stripe Checkout, Mercado Pago Checkout Pro) | Card data never reaches the Worker; visual stays the same | The buyer, not Moldra, picks the installment count; Moldra sets the ceiling |
 | One invoice installment for card installments | The issuer splits the amount; recording N paid slices would be invented data | `invoice_installments` with 2 rows exists only for the 50/50 split |
 | Invoice state changes only by signed webhook | The browser return URL proves nothing | Needs a public URL; local runs need a tunnel |
 | Payment status written last | A webhook retry rebuilds the projections after a partial failure | Concurrent duplicates can add a second audit line |

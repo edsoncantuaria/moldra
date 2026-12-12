@@ -12,7 +12,7 @@ import { getAppUrl, jsonError } from './helpers';
 
 export const socialRoutes = new Hono<AppEnv>();
 
-const STATE_COOKIE = 'cofre_oauth_state';
+const STATE_COOKIE = 'moldra_oauth_state';
 
 function callbackUrl(c: Context<AppEnv>, provider: string): string {
   return `${getAppUrl(c)}/auth/social/${provider}/callback`;
@@ -84,7 +84,7 @@ socialRoutes.get('/auth/social/:provider/callback', async (c) => {
     actorEmail: user.email,
     type: 'autenticacao',
     action: `Login social (${provider})`,
-    target: 'Console Cofre',
+    target: 'Console Moldra',
     ip: c.get('requestIp'),
   });
   return c.redirect(requiresMfa(user) ? '/login?mfa=1' : '/painel');

@@ -186,7 +186,7 @@ export async function startCardCheckout(
   const req: ChargeRequest = {
     paymentId,
     amountCents: chargeCents,
-    title: `Cofre — plano ${plan.name}`,
+    title: `Moldra — plano ${plan.name}`,
     ctx,
     invoiceId: invoice.invoiceId,
   };
@@ -267,7 +267,7 @@ export async function startPixCheckout(
       ctx,
       paymentId,
       chargeCents,
-      `Cofre — plano ${plan.name}`,
+      `Moldra — plano ${plan.name}`,
     );
     await auditStart(db, ctx, 'mercadopago', invoice.code, plan.priceCents, methodLabel);
     return { invoiceId: invoice.invoiceId, invoiceCode: invoice.code, pix };
@@ -302,7 +302,7 @@ export async function startInstallmentPayment(
     method: usesPix ? 'pix' : 'card',
     amountCents: inst.amountCents,
   });
-  const title = `Cofre — plano ${inv.planName} (parcela ${inst.number}/${inst.total})`;
+  const title = `Moldra — plano ${inv.planName} (parcela ${inst.number}/${inst.total})`;
   const req: ChargeRequest = {
     paymentId,
     amountCents: inst.amountCents,

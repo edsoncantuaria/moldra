@@ -6,7 +6,7 @@ import type { AppDb } from '../db/client';
 import { memberships, organizations, roles, sessions, users } from '../db/schema';
 import type { AppEnv, SessionContext } from '../types';
 
-export const SESSION_COOKIE_NAME = 'cofre_session';
+export const SESSION_COOKIE_NAME = 'moldra_session';
 
 export function parseUserAgent(ua: string): { device: string; os: string; browser: string } {
   const lower = ua.toLowerCase();

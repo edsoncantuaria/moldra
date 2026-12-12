@@ -1,5 +1,5 @@
 (async function () {
-  const C = window.Cofre;
+  const C = window.Moldra;
   if (!C) return;
   const page = document.body.dataset.page;
   if (!['sessoes', 'auditoria', 'seguranca'].includes(page)) return;
@@ -146,8 +146,8 @@
               onMount(mb) {
                 mb.querySelector('#cp-rec').addEventListener('click', () => C.copyText(codes.join('\n'), 'Códigos'));
                 mb.querySelector('#dl-rec').addEventListener('click', () => {
-                  const blob = new Blob(['Cofre — Códigos de recuperação\n\n' + codes.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' });
-                  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cofre-codigos-recuperacao.txt'; a.click();
+                  const blob = new Blob(['Moldra — Códigos de recuperação\n\n' + codes.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' });
+                  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'moldra-codigos-recuperacao.txt'; a.click();
                 });
               },
             });

@@ -1,4 +1,4 @@
-# Cofre: variáveis do `npm run dev`. Copie para .dev.vars e preencha (nunca versione).
+# Moldra: variáveis do `npm run dev`. Copie para .dev.vars e preencha (nunca versione).
 # Descrição de cada uma no README, seção "Configuration" / "Configuração".
 APP_URL=
 OIDC_SIGNING_JWK=

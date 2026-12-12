@@ -87,7 +87,7 @@ authRoutes.post('/api/auth/register', async (c) => {
     id: orgId,
     name: orgName,
     slug: orgSlug,
-    domain: `${orgSlug}.cofre.local`,
+    domain: `${orgSlug}.moldra.local`,
     planId: 'gratis',
     subscriptionStatus: 'ativo',
     loginMethodsJson: JSON.stringify({
@@ -218,7 +218,7 @@ authRoutes.post('/api/auth/login', async (c) => {
       actorEmail: user.email,
       type: 'autenticacao',
       action: 'Login realizado',
-      target: 'Console Cofre (senha)',
+      target: 'Console Moldra (senha)',
       ip,
     });
   }
@@ -277,7 +277,7 @@ authRoutes.post('/api/auth/mfa/verify', async (c) => {
     actorEmail: session.userEmail,
     type: 'autenticacao',
     action: 'Login realizado',
-    target: 'Console Cofre (MFA)',
+    target: 'Console Moldra (MFA)',
     ip,
   });
   return c.json({ ok: true, redirectTo: '/painel' });

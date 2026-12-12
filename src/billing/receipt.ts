@@ -25,7 +25,7 @@ export async function buildReceiptText(
   const ordered = [...instRows].sort((a, b) => a.number - b.number);
 
   const lines = [
-    'COFRE — RECIBO DE COBRANÇA',
+    'MOLDRA — RECIBO DE COBRANÇA',
     '===========================',
     `Fatura: ${inv.code}`,
     `Organizacao: ${orgName}`,
@@ -48,7 +48,7 @@ export async function buildReceiptText(
   }
   lines.push(
     '',
-    'Comprovante de cobrança do serviço Cofre. Não substitui a nota fiscal de serviço.',
+    'Comprovante de cobrança do serviço Moldra. Não substitui a nota fiscal de serviço.',
   );
   return lines.join('\n') + '\n';
 }

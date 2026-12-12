@@ -21,7 +21,7 @@ function attachGuards(page: Page) {
 async function loginAsMariana(page: Page) {
   await page.goto('/login');
   await expect(page.locator('body')).not.toContainText(PASSWORD);
-  await page.fill('#login-email', 'mariana@demo.cofre.app');
+  await page.fill('#login-email', 'mariana@demo.moldra.app');
   await page.fill('#login-password', PASSWORD);
   await page.click('#btn-submit-login');
   await expect(page.locator('#step-mfa')).toBeVisible();
@@ -99,7 +99,7 @@ test('cadastro completo de nova conta e organização com validação', async ({
   await page.goto('/cadastro');
 
   await page.fill('#su-name', 'Ana Paula Teste');
-  await page.fill('#su-email', `ana.${Date.now()}@teste.cofre.local`);
+  await page.fill('#su-email', `ana.${Date.now()}@teste.moldra.local`);
   await page.fill('#su-pass', 'SenhaForte2026!');
   await page.fill('#su-pass2', 'SenhaForte2026!');
   await page.check('#su-terms');
@@ -132,7 +132,7 @@ test('fluxo completo autenticado: MFA, painel, apps, OIDC token/userinfo, billin
   await expect(page.locator('#apps-tbody')).toContainText('Quita');
   await page.click('#btn-new-app');
   await page.fill('#na-name', 'App E2E');
-  await page.fill('#na-uri', 'https://e2e.cofre.local/callback');
+  await page.fill('#na-uri', 'https://e2e.moldra.local/callback');
   await page.click('#form-new-app button[type="submit"]');
   await expect(page.locator('.modal-box')).toContainText('client_secret');
   const clientId =
@@ -145,7 +145,7 @@ test('fluxo completo autenticado: MFA, painel, apps, OIDC token/userinfo, billin
   await page.click('#btn-allow');
   await expect(page.locator('#consent-done')).toBeVisible();
   const oidcCode = (await page.locator('#done-code').textContent())?.trim() ?? '';
-  expect(oidcCode.startsWith('cofre_code_')).toBe(true);
+  expect(oidcCode.startsWith('moldra_code_')).toBe(true);
 
   const tokenNoUri = await request.post('/token', {
     data: {
@@ -163,7 +163,7 @@ test('fluxo completo autenticado: MFA, painel, apps, OIDC token/userinfo, billin
       code: oidcCode,
       client_id: clientId,
       client_secret: clientSecret,
-      redirect_uri: 'https://e2e.cofre.local/callback',
+      redirect_uri: 'https://e2e.moldra.local/callback',
     },
   });
   expect(tokenRes.status()).toBe(200);
@@ -177,7 +177,7 @@ test('fluxo completo autenticado: MFA, painel, apps, OIDC token/userinfo, billin
       code: oidcCode,
       client_id: clientId,
       client_secret: clientSecret,
-      redirect_uri: 'https://e2e.cofre.local/callback',
+      redirect_uri: 'https://e2e.moldra.local/callback',
     },
   });
   expect(replayCodeRes.status()).toBe(400);
@@ -187,7 +187,7 @@ test('fluxo completo autenticado: MFA, painel, apps, OIDC token/userinfo, billin
   });
   expect(userinfoRes.status()).toBe(200);
   const userinfo = (await userinfoRes.json()) as { email: string };
-  expect(userinfo.email).toBe('mariana@demo.cofre.app');
+  expect(userinfo.email).toBe('mariana@demo.moldra.app');
 
   // Girar chave (client_secret) no drawer do app
   await page.goto('/apps');
@@ -245,7 +245,7 @@ test('fluxo completo autenticado: MFA, painel, apps, OIDC token/userinfo, billin
   expect(receiptHref).toBeTruthy();
   const receiptRes = await page.request.get(receiptHref!);
   expect(receiptRes.status()).toBe(200);
-  expect(await receiptRes.text()).toContain('COFRE');
+  expect(await receiptRes.text()).toContain('MOLDRA');
   await page.click('#btn-cancel-sub');
   await page.selectOption('#c-reason', 'Projeto pausado temporariamente');
   await page.click('#form-csub button[type="submit"]');
@@ -314,7 +314,7 @@ test('segurança: isolamento multi-org (IDOR), CSRF Origin e validação de MFA 
   const regRes = await pageB.request.post('/api/auth/register', {
     data: {
       name: 'Carlos Isolado',
-      email: `carlos.${ts}@orgb.cofre.local`,
+      email: `carlos.${ts}@orgb.moldra.local`,
       password: 'SenhaForte2026!',
       orgName: 'Org B Isolada',
       orgSlug: `org-b-${ts.toString().slice(-6)}`,
@@ -361,7 +361,7 @@ test('recuperação de senha envia link por SMTP e nunca devolve token ao navega
   page,
   request,
 }) => {
-  const email = `rec.${Date.now()}@teste.cofre.local`;
+  const email = `rec.${Date.now()}@teste.moldra.local`;
   const registered = await request.post('/api/auth/register', {
     data: {
       name: 'Rita Recupera',
@@ -397,14 +397,14 @@ test('recuperação de senha envia link por SMTP e nunca devolve token ao navega
 
 test('link mágico não pula o MFA', async ({ page, request }) => {
   const asked = await page.request.post('/api/auth/magic-link', {
-    data: { email: 'mariana@demo.cofre.app' },
+    data: { email: 'mariana@demo.moldra.app' },
   });
   expect(await asked.json()).toEqual({ ok: true });
   const mails = (await (await request.get(`${DOUBLES_URL}/mails`)).json()) as Array<{
     to: string;
     text: string;
   }>;
-  const mine = mails.filter((m) => m.to === 'mariana@demo.cofre.app');
+  const mine = mails.filter((m) => m.to === 'mariana@demo.moldra.app');
   const link = mine[mine.length - 1]?.text.match(/https?:\/\/\S+/);
   await page.goto(link![0]);
   await page.waitForURL('**/login?mfa=1');

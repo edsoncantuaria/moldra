@@ -121,7 +121,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
     <div class="landing-header-inner">
       <a class="brand-mark" href="/">
         <span class="dial-mini" data-dial-slot="28"></span>
-        <span>Cofre</span>
+        <span>Moldra</span>
       </a>
       <nav class="landing-nav" aria-label="Navegação principal">
         <a href="#como-funciona" data-i18n="navHow">Como funciona</a>
@@ -151,7 +151,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
         <div>
           <span class="badge badge-atual" style="margin-bottom:0.9rem;">IAM · Single Sign-On · Cloudflare Workers + D1</span>
           <h1 data-i18n="heroTitle">Um login para todos os seus apps</h1>
-          <p class="hero-sub" data-i18n="heroSub">Cofre centraliza autenticação, SSO OIDC, papéis, auditoria e cobrança em Cloudflare Workers e D1 — feito para servir todos os seus produtos com uma única conta.</p>
+          <p class="hero-sub" data-i18n="heroSub">Moldra centraliza autenticação, SSO OIDC, papéis, auditoria e cobrança em Cloudflare Workers e D1 — feito para servir todos os seus produtos com uma única conta.</p>
           <div class="flex items-center gap-2 wrap mt-3">
             <a class="btn btn-primary btn-lg" href="/cadastro" data-i18n="heroCtaPrimary">Criar conta grátis</a>
             <a class="btn btn-soft btn-lg" href="/login" style="background:rgba(244,241,232,0.12);color:#F4F1E8;" data-i18n="heroCtaSecondary">Entrar no console</a>
@@ -161,7 +161,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
             <a href="/consentimento" style="color:var(--latao-claro);text-decoration:underline;white-space:nowrap;" data-i18n="heroSsoLink">Testar o consentimento SSO →</a>
           </p>
         </div>
-        <div class="hero-orbit" aria-label="Disco do cofre conectado às aplicações">
+        <div class="hero-orbit" aria-label="Disco do moldra conectado às aplicações">
           <div id="hero-dial" class="dial-spinning" data-hero-dial-slot="172"></div>
           <div style="font-size:0.84rem;color:#CBD5C8;text-align:center;" data-i18n="heroDialCaption">
             Uma sessão verificada autoriza cada aplicação em sequência
@@ -184,7 +184,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
             <div class="flex items-center justify-between mb-1"><h3>1. Cadastre</h3><span class="badge badge-ativo">✓ Organização</span></div>
             <p class="muted" style="font-size:0.88rem;margin-bottom:0.9rem;">Crie a organização, convide a equipe e defina papéis sem repetir cadastro por sistema.</p>
             <div class="frame-preview">
-              <div class="frame-bar"><span>Cofre · Usuários</span><span class="mono">torra-clara</span></div>
+              <div class="frame-bar"><span>Moldra · Usuários</span><span class="mono">torra-clara</span></div>
               <div class="frame-body" style="font-size:0.8rem;display:flex;flex-direction:column;gap:0.45rem;">
                 <div class="flex items-center justify-between"><span><strong>Mariana Lopes</strong> · Administrador</span><span class="badge badge-ativo">✓ Ativo</span></div>
                 <div class="flex items-center justify-between"><span><strong>Rafael Torres</strong> · Gerente</span><span class="badge badge-ativo">✓ Ativo</span></div>
@@ -196,7 +196,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
             <div class="flex items-center justify-between mb-1"><h3>2. Entre</h3><span class="badge badge-ativo">✓ MFA + Passkey</span></div>
             <p class="muted" style="font-size:0.88rem;margin-bottom:0.9rem;">Senha, link mágico, Google ou GitHub protegidos por TOTP, passkeys e sessões controladas.</p>
             <div class="frame-preview">
-              <div class="frame-bar"><span>Cofre · Verificação</span><span class="mono">TOTP</span></div>
+              <div class="frame-bar"><span>Moldra · Verificação</span><span class="mono">TOTP</span></div>
               <div class="frame-body" style="font-size:0.8rem;display:flex;flex-direction:column;gap:0.5rem;">
                 <div class="muted">Sessão HttpOnly + RFC 6238</div>
                 <div style="padding:0.45rem 0.65rem;border-radius:8px;background:var(--surface-soft);border:1px solid var(--linha);text-align:center;" class="mono">• • • • • •</div>
@@ -208,7 +208,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
             <div class="flex items-center justify-between mb-1"><h3>3. Conecte</h3><span class="badge badge-ativo">✓ OIDC</span></div>
             <p class="muted" style="font-size:0.88rem;margin-bottom:0.9rem;">Cada app pede só os escopos necessários em uma tela clara de consentimento.</p>
             <div class="frame-preview">
-              <div class="frame-bar"><span>Cofre · Consentimento</span><span class="mono">Quita</span></div>
+              <div class="frame-bar"><span>Moldra · Consentimento</span><span class="mono">Quita</span></div>
               <div class="frame-body" style="font-size:0.8rem;display:flex;flex-direction:column;gap:0.55rem;">
                 <div><strong>Quita</strong> solicita acesso à sua conta</div>
                 <div class="scope-list"><span class="scope-tag">openid</span><span class="scope-tag">profile</span><span class="scope-tag">email</span></div>
@@ -227,7 +227,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
             <h2>Um login, todos os apps</h2>
             <button type="button" class="info-btn" aria-label="Sobre o consentimento OIDC" aria-expanded="false"
               data-popover-title="Como o consentimento OIDC funciona"
-              data-popover-body="Quando você abre um app conectado, ele redireciona para /authorize com client_id e escopos. O Cofre confirma sua sessão, exibe o consentimento e emite um código de uso único trocado em /token por JWT ES256.">i</button>
+              data-popover-body="Quando você abre um app conectado, ele redireciona para /authorize com client_id e escopos. O Moldra confirma sua sessão, exibe o consentimento e emite um código de uso único trocado em /token por JWT ES256.">i</button>
           </div>
           <a href="/consentimento" class="btn btn-outline btn-sm">Abrir tela de consentimento →</a>
         </div>
@@ -293,7 +293,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
         <div class="card" style="background:var(--verde-cofre);color:#F4F1E8;border-color:var(--verde-profundo);padding:2rem;">
           <div class="flex items-center justify-between wrap gap-3">
             <div>
-              <h2 style="color:#F4F1E8;" data-i18n="ctaFinalTitle">Abra o seu cofre</h2>
+              <h2 style="color:#F4F1E8;" data-i18n="ctaFinalTitle">Abra o seu moldra</h2>
               <p style="color:#CBD5C8;margin-top:0.45rem;max-width:56ch;" data-i18n="ctaFinalSub">Explore o console da organização, teste o consentimento SSO e cobre assinaturas em cartão ou Pix.</p>
             </div>
             <div class="flex gap-2 wrap">
@@ -308,7 +308,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
 
   <footer class="landing-footer">
     <div class="container flex items-center justify-between wrap gap-2">
-      <div><strong>Cofre</strong> — IAM com SSO por Edson Cantuária · <a href="https://edsondev.com.br" target="_blank" rel="noopener noreferrer">edsondev.com.br</a></div>
+      <div><strong>Moldra</strong> — IAM com SSO por Edson Cantuária · <a href="https://edsondev.com.br" target="_blank" rel="noopener noreferrer">edsondev.com.br</a></div>
       <div class="flex items-center gap-2 wrap">
         <span>Pagamentos por Stripe e Mercado Pago.</span>
         <a href="https://github.com/edsoncantuaria/edsoncantuaria/issues/11" target="_blank" rel="noopener noreferrer">Issue #11</a>
@@ -317,7 +317,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
   </footer>`;
 
   return renderPageShell({
-    title: 'Cofre — Um login para todos os seus apps',
+    title: 'Moldra — Um login para todos os seus apps',
     canonicalUrl: `${appUrl}/`,
     pageAttr: 'landing',
     content,

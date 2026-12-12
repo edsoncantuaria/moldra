@@ -28,7 +28,7 @@ export function renderLoginPage(social: { google: boolean; github: boolean }): s
     <div class="auth-stack">
       <section class="auth-card" id="step-credentials">
         <div class="flex items-center justify-between mb-1">
-          <h1 style="font-size:1.7rem;">Entrar no Cofre</h1>
+          <h1 style="font-size:1.7rem;">Entrar no Moldra</h1>
           <button type="button" class="info-btn" aria-label="Sobre os métodos de acesso" aria-expanded="false"
             data-popover-title="Autenticação protegida"
             data-popover-body="Suas senhas são verificadas com PBKDF2-SHA256 e sessões usam token opaco em cookie HttpOnly. Contas com MFA ativo solicitam código TOTP de 6 dígitos ou código de recuperação.">i</button>
@@ -81,7 +81,7 @@ export function renderLoginPage(social: { google: boolean; github: boolean }): s
             <span class="field-error" id="err-mfa-code"></span>
           </div>
           <div class="flex gap-2 wrap">
-            <button type="submit" class="btn btn-primary" style="flex:1;">Confirmar e destravar</button>
+            <button type="submit" class="btn btn-primary" style="flex:1;">Confirmar e entrar</button>
             <button type="button" class="btn btn-soft" id="btn-mfa-back">Voltar</button>
           </div>
         </form>
@@ -100,7 +100,7 @@ export function renderLoginPage(social: { google: boolean; github: boolean }): s
   </main>`;
 
   return renderPageShell({
-    title: 'Entrar — Cofre',
+    title: 'Entrar — Moldra',
     bodyClass: 'auth-page',
     pageAttr: 'login',
     content,
@@ -147,7 +147,7 @@ export function renderCadastroPage(): string {
             <div class="flex items-center gap-1">
               <label class="check-row" for="su-terms">
                 <input type="checkbox" id="su-terms">
-                <span>Li e aceito os termos de uso do Cofre</span>
+                <span>Li e aceito os termos de uso do Moldra</span>
               </label>
               <button type="button" class="info-btn" aria-label="Resumo dos termos de uso" aria-expanded="false"
                 data-popover-title="Termos em português claro"
@@ -185,7 +185,7 @@ export function renderCadastroPage(): string {
   </main>`;
 
   return renderPageShell({
-    title: 'Criar conta — Cofre',
+    title: 'Criar conta — Moldra',
     bodyClass: 'auth-page',
     pageAttr: 'cadastro',
     content,

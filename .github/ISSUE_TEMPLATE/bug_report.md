@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a reproducible bug in Cofre
+about: Report a reproducible bug in Moldra
 title: "[bug] "
 labels: bug
 ---

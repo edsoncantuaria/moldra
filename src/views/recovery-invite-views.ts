@@ -58,7 +58,7 @@ export function renderRecuperacaoPage(initialToken: string): string {
   </main>`;
 
   return renderPageShell({
-    title: 'Recuperar senha — Cofre',
+    title: 'Recuperar senha — Moldra',
     bodyClass: 'auth-page',
     pageAttr: 'recuperacao',
     content,
@@ -101,7 +101,7 @@ export function renderConvitePage(
       </section>`;
 
   return renderPageShell({
-    title: 'Aceitar convite — Cofre',
+    title: 'Aceitar convite — Moldra',
     bodyClass: 'auth-page',
     pageAttr: 'convite',
     content: `${renderAuthTopbar('/login', 'Entrar')}<main class="auth-center"><div class="auth-stack">${body}</div></main>`,

@@ -95,7 +95,7 @@ appsRoutes.post('/api/apps', async (c) => {
       .replace(/[^a-z0-9]+/g, '')
       .slice(0, 10) || 'app';
   const clientId = `cli_${slug}_${randomHex(4)}`;
-  const rawSecret = `sec_cofre_${randomHex(20)}`;
+  const rawSecret = `sec_moldra_${randomHex(20)}`;
   const nowIso = new Date().toISOString();
   const appId = createId('app');
 
@@ -143,7 +143,7 @@ appsRoutes.post('/api/apps/:id/rotate', async (c) => {
   const app = rows[0];
   if (!app) return jsonError(c, 'Aplicação não encontrada.', 404);
 
-  const rawSecret = `sec_cofre_${randomHex(20)}`;
+  const rawSecret = `sec_moldra_${randomHex(20)}`;
   const nowIso = new Date().toISOString();
   await db
     .update(oauthClients)

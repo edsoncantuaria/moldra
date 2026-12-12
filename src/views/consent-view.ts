@@ -49,7 +49,7 @@ export function renderConsentimentoPage(data: ConsentViewData): string {
         <a href="/login" class="btn btn-soft btn-sm">Trocar de conta</a>
       </div>`
     : `<div class="demo-hint mt-2">
-        Você ainda não está autenticado. <a href="/login?next=${encodeURIComponent(`/consentimento?app=${data.app.id}`)}" style="text-decoration:underline;font-weight:600;">Entre no Cofre</a> para autorizar esta aplicação.
+        Você ainda não está autenticado. <a href="/login?next=${encodeURIComponent(`/consentimento?app=${data.app.id}`)}" style="text-decoration:underline;font-weight:600;">Entre no Moldra</a> para autorizar esta aplicação.
       </div>`;
 
   const content = `${renderAuthTopbar('/painel', 'Painel')}
@@ -66,10 +66,10 @@ export function renderConsentimentoPage(data: ConsentViewData): string {
           <span class="badge badge-atual">● Single Sign-On (OIDC)</span>
           <button type="button" class="info-btn" aria-label="Sobre o consentimento" aria-expanded="false"
             data-popover-title="O que significa permitir?"
-            data-popover-body="Você autoriza esta aplicação a receber um código OIDC de uso único, trocado por um token JWT assinado em ES256 pelo Cofre. Sua senha nunca é enviada à aplicação.">i</button>
+            data-popover-body="Você autoriza esta aplicação a receber um código OIDC de uso único, trocado por um token JWT assinado em ES256 pelo Moldra. Sua senha nunca é enviada à aplicação.">i</button>
         </div>
 
-        <div class="consent-lockup mt-1" aria-label="Aplicação solicitante e Cofre">
+        <div class="consent-lockup mt-1" aria-label="Aplicação solicitante e Moldra">
           <span class="consent-brand-badge">
             <span class="app-monogram" aria-hidden="true">${escapeHtml(getAppMonogram(data.app.name))}</span>
             <span>${escapeHtml(data.app.name)}</span>
@@ -77,11 +77,11 @@ export function renderConsentimentoPage(data: ConsentViewData): string {
           <span class="consent-link-arrow" aria-hidden="true">⇄</span>
           <span class="consent-brand-badge">
             <span style="display:inline-flex;" data-dial-slot="22"></span>
-            <span>Cofre</span>
+            <span>Moldra</span>
           </span>
         </div>
 
-        <h1 class="consent-title"><strong>${escapeHtml(data.app.name)}</strong> quer acessar sua conta Cofre</h1>
+        <h1 class="consent-title"><strong>${escapeHtml(data.app.name)}</strong> quer acessar sua conta Moldra</h1>
         <p class="lead">${escapeHtml(data.app.description)}</p>
 
         <div class="card-soft mt-2">
@@ -117,7 +117,7 @@ export function renderConsentimentoPage(data: ConsentViewData): string {
         </div>
         <p class="muted mt-2" style="font-size:0.83rem;">Destino verificado: <span class="mono" id="done-uri"></span></p>
         <div class="flex gap-2 mt-3 wrap" style="justify-content:center;">
-          <a href="/painel" class="btn btn-primary">Ir para o painel do Cofre</a>
+          <a href="/painel" class="btn btn-primary">Ir para o painel do Moldra</a>
           <a href="/apps" class="btn btn-soft">Ver aplicações</a>
         </div>
       </section>
@@ -130,7 +130,7 @@ export function renderConsentimentoPage(data: ConsentViewData): string {
   </main>`;
 
   return renderPageShell({
-    title: 'Autorizar acesso SSO — Cofre',
+    title: 'Autorizar acesso SSO — Moldra',
     bodyClass: 'auth-page',
     pageAttr: 'consentimento',
     content,

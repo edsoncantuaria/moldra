@@ -137,7 +137,7 @@ export function renderCheckoutStripePage(): string {
               </select>
             </div>
           </div>
-          <p class="muted mb-2" style="font-size:0.86rem;">Você será levado ao ambiente seguro do Stripe para informar os dados do cartão. Nenhum dado de cartão passa pelo Cofre.</p>
+          <p class="muted mb-2" style="font-size:0.86rem;">Você será levado ao ambiente seguro do Stripe para informar os dados do cartão. Nenhum dado de cartão passa pelo Moldra.</p>
           <button type="submit" class="btn btn-primary btn-lg btn-block" id="btn-pay-stripe">Pagar R$ 199,00</button>
         </form>
       </div>

@@ -47,7 +47,7 @@ export function buildMimeMessage(
   date: Date,
 ): string {
   const to = assertSafeHeader(msg.to, 'To');
-  const boundary = `cofre-${messageId}`;
+  const boundary = `moldra-${messageId}`;
   const part = (type: string, body: string) =>
     [
       `--${boundary}`,
@@ -61,7 +61,7 @@ export function buildMimeMessage(
     `To: ${to}`,
     `Subject: ${encodeSubject(msg.subject)}`,
     `Date: ${date.toUTCString()}`,
-    `Message-ID: <${messageId}@${envelope.fromAddress.split('@')[1] ?? 'cofre'}>`,
+    `Message-ID: <${messageId}@${envelope.fromAddress.split('@')[1] ?? 'moldra'}>`,
     'MIME-Version: 1.0',
     `Content-Type: multipart/alternative; boundary="${boundary}"`,
     '',

@@ -37,7 +37,7 @@ async function getJson<T>(url: string, accessToken: string): Promise<T | null> {
     headers: {
       Authorization: `Bearer ${accessToken}`,
       Accept: 'application/json',
-      'User-Agent': 'Cofre',
+      'User-Agent': 'Moldra',
     },
   });
   return res.ok ? ((await res.json()) as T) : null;

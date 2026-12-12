@@ -210,7 +210,7 @@ usersRoutes.post('/api/users/:id/reset-password', async (c) => {
       c.env,
       actionEmail({
         to: row.email,
-        subject: 'Redefinição de senha — Cofre',
+        subject: 'Redefinição de senha — Moldra',
         intro: `${session.userName} iniciou a redefinição da sua senha. Use o link abaixo (válido por 30 minutos).`,
         url: resetUrl,
         footer: 'Se você não esperava esta mensagem, avise o administrador da sua organização.',

@@ -1,6 +1,6 @@
-# Contributing to Cofre
+# Contributing to Moldra
 
-Thank you for your interest in contributing to **Cofre**.
+Thank you for your interest in contributing to **Moldra**.
 
 ## Requirements
 
@@ -11,8 +11,8 @@ Thank you for your interest in contributing to **Cofre**.
 ## Local setup
 
 ```bash
-git clone https://github.com/edsoncantuaria/cofre.git
-cd cofre
+git clone https://github.com/edsoncantuaria/moldra.git
+cd moldra
 npm ci
 npm run db:migrate:local
 npm run seed

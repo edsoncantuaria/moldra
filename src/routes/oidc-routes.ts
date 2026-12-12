@@ -106,7 +106,7 @@ oidcRoutes.post('/api/oidc/consent', async (c) => {
 
   const allowedScopes = JSON.parse(client.scopesJson) as string[];
   const grantedScopes = parseRequestedScopes(body.scope ?? allowedScopes.join(' '), allowedScopes);
-  const rawCode = `cofre_code_${randomHex(20)}`;
+  const rawCode = `moldra_code_${randomHex(20)}`;
   const now = new Date();
   const expiresAt = new Date(now.getTime() + 5 * 60 * 1000).toISOString();
 

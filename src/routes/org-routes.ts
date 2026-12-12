@@ -42,7 +42,7 @@ orgRoutes.post('/api/orgs', async (c) => {
     id: orgId,
     name,
     slug,
-    domain: `${slug}.cofre.local`,
+    domain: `${slug}.moldra.local`,
     planId: 'gratis',
     subscriptionStatus: 'ativo',
     loginMethodsJson: JSON.stringify({
@@ -216,7 +216,7 @@ orgRoutes.get('/api/org/export', async (c) => {
   return new Response(JSON.stringify(payload, null, 2), {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
-      'Content-Disposition': `attachment; filename="cofre-${org[0]?.slug ?? 'org'}-export.json"`,
+      'Content-Disposition': `attachment; filename="moldra-${org[0]?.slug ?? 'org'}-export.json"`,
     },
   });
 });

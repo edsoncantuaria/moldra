@@ -49,7 +49,7 @@ export function generateTotpSecret(): string {
   return base32Encode(bytes);
 }
 
-export function buildOtpAuthUri(email: string, secret: string, issuer = 'Cofre'): string {
+export function buildOtpAuthUri(email: string, secret: string, issuer = 'Moldra'): string {
   const label = encodeURIComponent(`${issuer}:${email}`);
   const params = new URLSearchParams({
     secret,

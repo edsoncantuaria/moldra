@@ -27,7 +27,7 @@ export interface NewInvoiceParams {
   paymentMode: 'avista' | 'parcelado' | 'parcial' | 'pix';
   methodLabel: string;
   slices: InstallmentSlice[];
-  /** Teto de parcelas do cartão; as parcelas são cobradas pelo emissor, não pelo Cofre. */
+  /** Teto de parcelas do cartão; as parcelas são cobradas pelo emissor, não pelo Moldra. */
   cardInstallments?: number;
 }
 

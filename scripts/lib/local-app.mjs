@@ -42,7 +42,7 @@ export async function startLocalApp() {
   };
 
   const login = async (page) => {
-    await page.fill('#login-email', 'mariana@demo.cofre.app');
+    await page.fill('#login-email', 'mariana@demo.moldra.app');
     await page.fill('#login-password', password);
     await page.click('#btn-submit-login');
     await page.waitForSelector('#step-mfa', { state: 'visible' });

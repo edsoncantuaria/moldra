@@ -16,7 +16,7 @@ const CHALLENGE_TTL_MS = 5 * 60 * 1000;
 function getRpConfig(appUrl: string): { rpName: string; rpID: string; origin: string } {
   const url = new URL(appUrl);
   return {
-    rpName: 'Cofre IAM',
+    rpName: 'Moldra',
     rpID: url.hostname,
     origin: url.origin,
   };

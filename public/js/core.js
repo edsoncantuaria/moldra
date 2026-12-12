@@ -1,5 +1,5 @@
 (function () {
-  const THEME_KEY = 'cofre_theme_v1';
+  const THEME_KEY = 'moldra_theme_v1';
   const CONSOLE_NAV = [
     { id: 'painel', label: 'Painel', href: '/painel' },
     { id: 'apps', label: 'Aplicações', href: '/apps' },
@@ -205,8 +205,8 @@
       modalBd.addEventListener('click', (e) => { if (e.target === modalBd) closeModal(); });
       document.body.appendChild(modalBd);
     }
-    modalBd.innerHTML = `<div class="modal-box" role="alertdialog" aria-modal="true" aria-labelledby="cofre-modal-title">
-      <div class="modal-head"><div><h2 id="cofre-modal-title">${esc(opts.title || '')}</h2>${opts.subtitle ? `<p class="lead">${esc(opts.subtitle)}</p>` : ''}</div>
+    modalBd.innerHTML = `<div class="modal-box" role="alertdialog" aria-modal="true" aria-labelledby="moldra-modal-title">
+      <div class="modal-head"><div><h2 id="moldra-modal-title">${esc(opts.title || '')}</h2>${opts.subtitle ? `<p class="lead">${esc(opts.subtitle)}</p>` : ''}</div>
       <button type="button" class="popover-close" data-modal-close aria-label="Fechar janela">×</button></div>
       <div class="modal-body">${opts.bodyHtml || ''}</div>${opts.footHtml ? `<div class="modal-foot">${opts.footHtml}</div>` : ''}</div>`;
     modalBd.querySelectorAll('[data-modal-close]').forEach((el) => el.addEventListener('click', closeModal));
@@ -222,8 +222,8 @@
       drawerBd.addEventListener('click', (e) => { if (e.target === drawerBd) closeDrawer(); });
       document.body.appendChild(drawerBd);
     }
-    drawerBd.innerHTML = `<div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="cofre-drawer-title">
-      <div class="modal-head" style="margin-bottom:0;"><div><h2 id="cofre-drawer-title">${esc(opts.title || '')}</h2>${opts.subtitle ? `<p class="lead">${esc(opts.subtitle)}</p>` : ''}</div>
+    drawerBd.innerHTML = `<div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="moldra-drawer-title">
+      <div class="modal-head" style="margin-bottom:0;"><div><h2 id="moldra-drawer-title">${esc(opts.title || '')}</h2>${opts.subtitle ? `<p class="lead">${esc(opts.subtitle)}</p>` : ''}</div>
       <button type="button" class="popover-close" data-drawer-close aria-label="Fechar gaveta">×</button></div>
       <div class="drawer-body" style="display:flex;flex-direction:column;gap:0.95rem;">${opts.bodyHtml || ''}</div></div>`;
     drawerBd.querySelectorAll('[data-drawer-close]').forEach((el) => el.addEventListener('click', closeDrawer));
@@ -234,10 +234,10 @@
   function unlockAndGo(url, title, subtitle) {
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) { if (url) window.location.href = url; return; }
-    let ov = document.getElementById('cofre-unlock-overlay');
-    if (!ov) { ov = document.createElement('div'); ov.id = 'cofre-unlock-overlay'; ov.className = 'vault-unlock-overlay'; document.body.appendChild(ov); }
+    let ov = document.getElementById('moldra-unlock-overlay');
+    if (!ov) { ov = document.createElement('div'); ov.id = 'moldra-unlock-overlay'; ov.className = 'vault-unlock-overlay'; document.body.appendChild(ov); }
     ov.innerHTML = `<div class="dial-clicking">${dialSVG(96, { stroke: '#D9BC6A', fill: '#173B2C', pointer: '#D9BC6A' })}</div>
-      <div class="unlock-drawer"><div style="font-family:var(--font-display);font-size:1.3rem;font-weight:600;">${esc(title || 'Cofre destravado')}</div>
+      <div class="unlock-drawer"><div style="font-family:var(--font-display);font-size:1.3rem;font-weight:600;">${esc(title || 'Acesso liberado')}</div>
       <div style="font-size:0.88rem;color:#CBD5C8;margin-top:0.2rem;">${esc(subtitle || 'Abrindo console...')}</div></div>`;
     ov.classList.add('open');
     setTimeout(() => { if (url) window.location.href = url; else ov.classList.remove('open'); }, 750);
@@ -287,7 +287,7 @@
       : '<span class="org-dot" aria-hidden="true"></span>';
     const orgSwitchItems = (orgs || []).map((o) => `<button type="button" class="dropdown-item" data-switch-org="${esc(o.id)}" role="menuitem"><span class="flex items-center gap-1">${orgIcon(o)}<span>${esc(o.name)}</span></span><span>${o.id === org.id ? '✓' : ''}</span></button>`).join('');
     host.innerHTML = `<header class="topbar"><div class="topbar-inner"><div class="topbar-left">
-      <a class="brand-mark" href="/painel"><span class="dial-mini">${dialSVG(28)}</span><span>Cofre</span></a>
+      <a class="brand-mark" href="/painel"><span class="dial-mini">${dialSVG(28)}</span><span>Moldra</span></a>
       <div class="org-switcher"><button type="button" class="org-btn" id="org-menu-btn" aria-haspopup="menu" aria-expanded="false">
       ${orgIcon(org)}<span class="org-label">${esc(org.name)}</span><span aria-hidden="true" style="font-size:0.7rem;">▾</span></button>
       <div class="dropdown-menu left" id="org-menu" role="menu"><div class="dropdown-header"><strong>${esc(org.name)}</strong><span>Plano ${esc(org.planName)}</span></div>
@@ -348,5 +348,5 @@
   applyTheme(getTheme());
   document.addEventListener('DOMContentLoaded', bindStaticControls);
 
-  window.Cofre = { esc, norm, dialSVG, heroDialSVG, ringDecorSVG, b64uToBuf, bufToB64u, badge, scopeTags, toast, openModal, closeModal, openDrawer, closeDrawer, unlockAndGo, setFieldError, api, copyText, mountConsole, getTheme };
+  window.Moldra = { esc, norm, dialSVG, heroDialSVG, ringDecorSVG, b64uToBuf, bufToB64u, badge, scopeTags, toast, openModal, closeModal, openDrawer, closeDrawer, unlockAndGo, setFieldError, api, copyText, mountConsole, getTheme };
 })();

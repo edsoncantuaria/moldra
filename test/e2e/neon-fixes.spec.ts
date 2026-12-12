@@ -39,17 +39,17 @@ test('login -> MFA -> painel sem animação bloqueante + invariantes visuais Neo
   expect(btnStyle.color).toBe('rgb(15, 38, 28)');
 
   // Login -> MFA -> Painel sem overlay bloqueante do disco de 6 cliques
-  await page.fill('#login-email', 'mariana@demo.cofre.app');
+  await page.fill('#login-email', 'mariana@demo.moldra.app');
   await page.fill('#login-password', PASSWORD);
   await page.click('#btn-submit-login');
   await expect(page.locator('#step-mfa')).toBeVisible();
-  expect(await page.locator('#cofre-unlock-overlay').count()).toBe(0);
+  expect(await page.locator('#moldra-unlock-overlay').count()).toBe(0);
 
   const code = await generateTotpCode(DEMO_TOTP_SECRET);
   await page.fill('#mfa-code', code);
   await page.click('#form-mfa button[type="submit"]');
   await page.waitForURL('**/painel');
-  expect(await page.locator('#cofre-unlock-overlay').count()).toBe(0);
+  expect(await page.locator('#moldra-unlock-overlay').count()).toBe(0);
 
   // Painel: sem marca d'água nos KPIs, apenas no card-âncora de pontuação
   await expect(page.locator('.card-dial-ring')).toHaveCount(1);
@@ -75,7 +75,7 @@ test('login -> MFA -> painel sem animação bloqueante + invariantes visuais Neo
 test('console só aceita interação depois de os controles estarem ligados', async ({ page }) => {
   const guards = attachGuards(page);
   await page.goto('/login');
-  await page.fill('#login-email', 'mariana@demo.cofre.app');
+  await page.fill('#login-email', 'mariana@demo.moldra.app');
   await page.fill('#login-password', PASSWORD);
   await page.click('#btn-submit-login');
   await expect(page.locator('#step-mfa')).toBeVisible();
@@ -125,7 +125,7 @@ test('passkeys client-side completo: registro e login com autenticador virtual W
 
   // Login inicial para registrar passkey
   await page.goto(`${localOrigin}/login`);
-  await page.fill('#login-email', 'mariana@demo.cofre.app');
+  await page.fill('#login-email', 'mariana@demo.moldra.app');
   await page.fill('#login-password', PASSWORD);
   await page.click('#btn-submit-login');
   await expect(page.locator('#step-mfa')).toBeVisible();
@@ -142,7 +142,7 @@ test('passkeys client-side completo: registro e login com autenticador virtual W
   // Sair e entrar usando a passkey registrada
   await page.request.post(`${localOrigin}/api/auth/logout`);
   await page.goto(`${localOrigin}/login`);
-  await page.fill('#login-email', 'mariana@demo.cofre.app');
+  await page.fill('#login-email', 'mariana@demo.moldra.app');
   await page.click('#btn-passkey-login');
   await page.waitForURL('**/painel');
   await expect(page.locator('#greeting')).toContainText('Mariana');
@@ -162,7 +162,7 @@ test('upload de logo em Configurações persiste no D1, aparece no seletor e val
 }) => {
   const guards = attachGuards(page);
   await page.goto('/login');
-  await page.fill('#login-email', 'mariana@demo.cofre.app');
+  await page.fill('#login-email', 'mariana@demo.moldra.app');
   await page.fill('#login-password', PASSWORD);
   await page.click('#btn-submit-login');
   await expect(page.locator('#step-mfa')).toBeVisible();

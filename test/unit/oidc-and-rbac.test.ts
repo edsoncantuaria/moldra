@@ -14,7 +14,7 @@ describe('Provedor OIDC (ES256 e discovery)', () => {
     const kp = await getOidcSigningKey();
     const now = Math.floor(Date.now() / 1000);
     const jwt = await signJwtEs256(
-      { sub: 'usr_1', iss: 'https://cofre.local', aud: 'cli_quita', iat: now, exp: now + 300 },
+      { sub: 'usr_1', iss: 'https://moldra.local', aud: 'cli_quita', iat: now, exp: now + 300 },
       kp,
     );
     const claims = await verifyJwtEs256(jwt, kp.publicJwk);
@@ -32,11 +32,11 @@ describe('Provedor OIDC (ES256 e discovery)', () => {
   });
 
   it('publica discovery OpenID Connect com endpoints padrão e ES256', () => {
-    const cfg = buildOpenIdConfiguration('https://cofre.edsondev.com.br/');
-    expect(cfg.issuer).toBe('https://cofre.edsondev.com.br');
-    expect(cfg.authorization_endpoint).toBe('https://cofre.edsondev.com.br/authorize');
-    expect(cfg.token_endpoint).toBe('https://cofre.edsondev.com.br/token');
-    expect(cfg.jwks_uri).toBe('https://cofre.edsondev.com.br/jwks.json');
+    const cfg = buildOpenIdConfiguration('https://moldra.edsondev.com.br/');
+    expect(cfg.issuer).toBe('https://moldra.edsondev.com.br');
+    expect(cfg.authorization_endpoint).toBe('https://moldra.edsondev.com.br/authorize');
+    expect(cfg.token_endpoint).toBe('https://moldra.edsondev.com.br/token');
+    expect(cfg.jwks_uri).toBe('https://moldra.edsondev.com.br/jwks.json');
     expect(cfg.id_token_signing_alg_values_supported).toEqual(['ES256']);
   });
 
@@ -77,7 +77,7 @@ describe('RBAC e Auditoria', () => {
         id: 'a1',
         orgId: 'o1',
         actorName: 'João Pedro',
-        actorEmail: 'joao@demo.cofre.app',
+        actorEmail: 'joao@demo.moldra.app',
         type: 'aplicacao',
         action: 'Aplicação criada',
         target: 'Quita',

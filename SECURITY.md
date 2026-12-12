@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-If you discover a security issue in **Cofre**, please report it responsibly by contacting Edson Cantuária via [edsondev.com.br](https://edsondev.com.br) instead of opening a public issue.
+If you discover a security issue in **Moldra**, please report it responsibly by contacting Edson Cantuária via [edsondev.com.br](https://edsondev.com.br) instead of opening a public issue.
 
 ## Security model and controls
 

@@ -10,7 +10,7 @@ export function renderPapeisPage(): string {
           <h1>Papéis e permissões (RBAC)</h1>
           <button type="button" class="info-btn" aria-label="Sobre o papel Administrador" aria-expanded="false"
             data-popover-title="Por que Administrador não é editável?"
-            data-popover-body="O papel Administrador mantém sempre acesso total para impedir que a organização fique trancada fora do próprio cofre. Todas as permissões são verificadas no servidor a cada requisição.">i</button>
+            data-popover-body="O papel Administrador mantém sempre acesso total para impedir que a organização fique sem acesso a si mesma. Todas as permissões são verificadas no servidor a cada requisição.">i</button>
         </div>
         <p class="lead">Defina o que cada função pode ver, criar, editar ou excluir na organização.</p>
       </div>

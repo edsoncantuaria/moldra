@@ -1,5 +1,5 @@
 (function () {
-  const C = window.Cofre;
+  const C = window.Moldra;
   if (!C) return;
   const page = document.body.dataset.page;
 
@@ -184,7 +184,7 @@
         else C.setFieldError(res.data.field === 'orgSlug' ? orgSlug : orgName, res.data.error);
         return;
       }
-      C.unlockAndGo(res.data.redirectTo || '/painel', 'Organização pronta', 'Abrindo seu cofre...');
+      C.unlockAndGo(res.data.redirectTo || '/painel', 'Organização pronta', 'Preparando seu painel...');
     });
   }
 

@@ -134,7 +134,7 @@ async function deliver(
 ): Promise<void> {
   const envelope = parseFromAddress(settings.from);
   await session.expect([220], 'a saudação');
-  const ehloName = 'cofre';
+  const ehloName = 'moldra';
   let ehlo = await session.command(`EHLO ${ehloName}`, [250]);
   if (settings.security === 'starttls') {
     await session.command('STARTTLS', [220]);

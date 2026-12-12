@@ -1,12 +1,12 @@
 (function () {
-  const C = window.Cofre;
+  const C = window.Moldra;
   if (!C || document.body.dataset.page !== 'landing') return;
 
   const I18N = {
     pt: {
       navHow: 'Como funciona', navSso: 'SSO', navFeatures: 'Recursos', navPlans: 'Planos', navFaq: 'Perguntas', navEnter: 'Entrar',
       heroTitle: 'Um login para todos os seus apps',
-      heroSub: 'Cofre centraliza autenticação, SSO OIDC, papéis, auditoria e cobrança em Cloudflare Workers e D1 — feito para servir todos os seus produtos com uma única conta.',
+      heroSub: 'Moldra centraliza autenticação, SSO OIDC, papéis, auditoria e cobrança em Cloudflare Workers e D1 — feito para servir todos os seus produtos com uma única conta.',
       heroCtaPrimary: 'Criar conta grátis', heroCtaSecondary: 'Entrar no console',
       heroDemoLead: 'Provedor OAuth 2.0 / OpenID Connect para os seus produtos.', heroSsoLink: 'Testar o consentimento SSO →',
       heroDialCaption: 'Uma sessão verificada autoriza cada aplicação em sequência',
@@ -15,11 +15,11 @@
       plansTitle: 'Planos',
       plansNote: 'Preços mensais em reais, pagos no cartão ou Pix.',
       faqTitle: 'Perguntas diretas',
-      ctaFinalTitle: 'Abra o seu cofre',
+      ctaFinalTitle: 'Abra o seu moldra',
       ctaFinalSub: 'Explore o console da organização, teste o consentimento SSO e cobre assinaturas em cartão ou Pix.',
       faq: [
         { q: 'Meus dados ficam onde?', a: 'No banco Cloudflare D1 da sua própria infraestrutura, com schema Drizzle versionado e exportação livre.' },
-        { q: 'E se eu quiser sair do Cofre?', a: 'Você exporta organização, usuários, papéis, faturas e auditoria em JSON ou CSV a qualquer momento.' },
+        { q: 'E se eu quiser sair do Moldra?', a: 'Você exporta organização, usuários, papéis, faturas e auditoria em JSON ou CSV a qualquer momento.' },
         { q: 'Funciona com os apps que eu já tenho?', a: 'Sim. Qualquer app OAuth 2.0 / OpenID Connect integra via /.well-known/openid-configuration, /authorize, /token e /userinfo.' },
         { q: 'Como funciona o pagamento?', a: 'Cartão pelo Stripe ou Mercado Pago, à vista, parcelado ou 50% + 50%, e Pix pelo Mercado Pago. Os dados do cartão ficam no provedor.' },
       ],
@@ -27,7 +27,7 @@
     en: {
       navHow: 'How it works', navSso: 'SSO', navFeatures: 'Features', navPlans: 'Plans', navFaq: 'FAQ', navEnter: 'Sign in',
       heroTitle: 'One login for all your apps',
-      heroSub: 'Cofre centralizes authentication, OIDC SSO, roles, audit logs, and billing on Cloudflare Workers and D1.',
+      heroSub: 'Moldra centralizes authentication, OIDC SSO, roles, audit logs, and billing on Cloudflare Workers and D1.',
       heroCtaPrimary: 'Create free account', heroCtaSecondary: 'Open console',
       heroDemoLead: 'OAuth 2.0 / OpenID Connect provider for your own products.', heroSsoLink: 'Test SSO consent →',
       heroDialCaption: 'One verified session authorizes each application in sequence',
@@ -48,7 +48,7 @@
     es: {
       navHow: 'Cómo funciona', navSso: 'SSO', navFeatures: 'Recursos', navPlans: 'Planes', navFaq: 'Preguntas', navEnter: 'Entrar',
       heroTitle: 'Un inicio de sesión para todas tus apps',
-      heroSub: 'Cofre centraliza autenticación, SSO OIDC, roles, auditoría y cobros en Cloudflare Workers y D1.',
+      heroSub: 'Moldra centraliza autenticación, SSO OIDC, roles, auditoría y cobros en Cloudflare Workers y D1.',
       heroCtaPrimary: 'Crear cuenta gratis', heroCtaSecondary: 'Abrir consola',
       heroDemoLead: 'Proveedor OAuth 2.0 / OpenID Connect para tus productos.', heroSsoLink: 'Probar el consentimiento SSO →',
       heroDialCaption: 'Una sesión verificada autoriza cada aplicación en secuencia',
@@ -57,7 +57,7 @@
       plansTitle: 'Planes',
       plansNote: 'Precios mensuales en reales brasileños, con tarjeta o Pix.',
       faqTitle: 'Preguntas directas',
-      ctaFinalTitle: 'Abre tu cofre',
+      ctaFinalTitle: 'Abre tu moldra',
       ctaFinalSub: 'Explora la consola, prueba el consentimiento OIDC y cobra suscripciones con tarjeta o Pix.',
       faq: [
         { q: '¿Dónde quedan mis datos?', a: 'En tu propia base Cloudflare D1 con migraciones Drizzle versionadas.' },

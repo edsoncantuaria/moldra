@@ -4,7 +4,7 @@ import type { SmtpSocket } from '../../src/mail/smtp';
 import { createTestApp, registerOwner, type TestApp } from './helpers/app';
 
 const EMAIL = 'dona@empresa.test';
-const RESEND = { RESEND_API_KEY: 're_unit', EMAIL_FROM: 'Cofre <nao-responda@cofre.test>' };
+const RESEND = { RESEND_API_KEY: 're_unit', EMAIL_FROM: 'Moldra <nao-responda@moldra.test>' };
 
 let testApp: TestApp;
 
@@ -51,7 +51,7 @@ describe('E-mail por SMTP', () => {
     SMTP_SECURITY: 'none',
     SMTP_USER: 'u',
     SMTP_PASS: 'p',
-    SMTP_FROM: 'Cofre <nao-responda@cofre.test>',
+    SMTP_FROM: 'Moldra <nao-responda@moldra.test>',
   };
   const message = { to: EMAIL, subject: 'Olá', text: 'corpo', html: '<p>corpo</p>' };
 
@@ -122,7 +122,7 @@ describe('SSO e login social em produção', () => {
   async function callback(state: string, sentState = state): Promise<Response> {
     return testApp.request(
       `/auth/social/google/callback?code=c&state=${sentState}`,
-      { headers: { cookie: `cofre_oauth_state=${state}` } },
+      { headers: { cookie: `moldra_oauth_state=${state}` } },
       google,
     );
   }

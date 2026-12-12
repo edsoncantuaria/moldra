@@ -16,7 +16,7 @@ export const appVars: Record<string, string> = {
   SMTP_SECURITY: 'none',
   SMTP_USER: '',
   SMTP_PASS: '',
-  SMTP_FROM: 'Cofre <nao-responda@cofre.test>',
+  SMTP_FROM: 'Moldra <nao-responda@moldra.test>',
   RESEND_API_KEY: '',
   STRIPE_SECRET_KEY: 'sk_e2e_only',
   STRIPE_API_BASE: `${DOUBLES_URL}/stripe`,

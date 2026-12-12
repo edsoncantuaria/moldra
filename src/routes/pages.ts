@@ -126,7 +126,7 @@ pageRoutes.get('/consentimento', async (c) => {
         redirectUri:
           c.req.query('redirect_uri') ||
           ((JSON.parse(selected.redirectUrisJson) as string[])[0] ??
-            'https://app.cofre.local/callback'),
+            'https://app.moldra.local/callback'),
         scopes:
           c.req.query('scope')?.split(/\s+/).filter(Boolean) ??
           (JSON.parse(selected.scopesJson) as string[]),
@@ -136,7 +136,7 @@ pageRoutes.get('/consentimento', async (c) => {
         name: 'Aplicação OIDC',
         description: 'Cadastre uma aplicação em Aplicações para testar o fluxo OIDC.',
         clientId: 'cli_demo',
-        redirectUri: 'https://app.cofre.local/callback',
+        redirectUri: 'https://app.moldra.local/callback',
         scopes: ['openid', 'profile', 'email'],
       };
 
@@ -144,7 +144,7 @@ pageRoutes.get('/consentimento', async (c) => {
     renderConsentimentoPage({
       app: appData,
       allApps: allApps.map((a) => ({ id: a.id, name: a.name, clientId: a.clientId })),
-      orgName: org?.name ?? 'Cofre',
+      orgName: org?.name ?? 'Moldra',
       user: session ? { name: session.userName, email: session.userEmail } : null,
       state: c.req.query('state') ?? '',
       nonce: c.req.query('nonce') ?? '',

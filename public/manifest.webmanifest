@@ -1,6 +1,6 @@
 {
-  "name": "Cofre — IAM com SSO",
-  "short_name": "Cofre",
+  "name": "Moldra — IAM com SSO",
+  "short_name": "Moldra",
   "description": "Autenticação, SSO OIDC, RBAC, auditoria e cobrança em Cloudflare Workers e D1.",
   "start_url": "/",
   "display": "standalone",

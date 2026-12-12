@@ -84,7 +84,7 @@ passkeyAuthRoutes.post('/api/auth/passkey/verify', async (c) => {
     actorEmail: user.email,
     type: 'autenticacao',
     action: 'Login com passkey (WebAuthn)',
-    target: 'Console Cofre',
+    target: 'Console Moldra',
     ip,
   });
 

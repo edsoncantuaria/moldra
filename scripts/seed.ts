@@ -53,7 +53,7 @@ async function main(): Promise<void> {
 
   const orgId = 'org_torra_clara';
   statements.push(
-    `INSERT INTO organizations (id, name, slug, domain, plan_id, subscription_status, cancel_reason, next_billing_date, payment_method, login_methods_json, session_duration_days, session_idle_minutes, is_demo, created_at) VALUES (${sqlStr(orgId)}, 'Torra Clara Cafés', 'torra-clara', 'demo.cofre.app', 'pro', 'ativo', '', '09/01/2027', 'Visa •••• 4242', ${sqlStr(JSON.stringify({ password: true, magicLink: true, google: true, github: true }))}, 7, 30, 1, ${sqlStr(staleDate)});`,
+    `INSERT INTO organizations (id, name, slug, domain, plan_id, subscription_status, cancel_reason, next_billing_date, payment_method, login_methods_json, session_duration_days, session_idle_minutes, is_demo, created_at) VALUES (${sqlStr(orgId)}, 'Torra Clara Cafés', 'torra-clara', 'demo.moldra.app', 'pro', 'ativo', '', '09/01/2027', 'Visa •••• 4242', ${sqlStr(JSON.stringify({ password: true, magicLink: true, google: true, github: true }))}, 7, 30, 1, ${sqlStr(staleDate)});`,
   );
 
   const roleIds: Record<string, string> = {};
@@ -69,7 +69,7 @@ async function main(): Promise<void> {
     {
       id: 'usr_mariana',
       name: 'Mariana Lopes',
-      email: 'mariana@demo.cofre.app',
+      email: 'mariana@demo.moldra.app',
       role: 'Administrador',
       mfa: 1,
       secret: totpSecret,
@@ -77,7 +77,7 @@ async function main(): Promise<void> {
     {
       id: 'usr_rafael',
       name: 'Rafael Torres',
-      email: 'rafael@demo.cofre.app',
+      email: 'rafael@demo.moldra.app',
       role: 'Gerente',
       mfa: 1,
       secret: totpSecret,
@@ -85,7 +85,7 @@ async function main(): Promise<void> {
     {
       id: 'usr_camila',
       name: 'Camila Duarte',
-      email: 'camila@demo.cofre.app',
+      email: 'camila@demo.moldra.app',
       role: 'Operador',
       mfa: 0,
       secret: null,
@@ -93,7 +93,7 @@ async function main(): Promise<void> {
     {
       id: 'usr_joao',
       name: 'João Pedro Almeida',
-      email: 'joao@demo.cofre.app',
+      email: 'joao@demo.moldra.app',
       role: 'Leitor',
       mfa: 1,
       secret: totpSecret,
@@ -101,7 +101,7 @@ async function main(): Promise<void> {
     {
       id: 'usr_beatriz',
       name: 'Beatriz Nogueira',
-      email: 'beatriz@demo.cofre.app',
+      email: 'beatriz@demo.moldra.app',
       role: 'Gerente',
       mfa: 1,
       secret: totpSecret,
@@ -125,13 +125,13 @@ async function main(): Promise<void> {
     {
       id: 'inv_fernanda',
       name: 'Fernanda Alves',
-      email: 'fernanda@demo.cofre.app',
+      email: 'fernanda@demo.moldra.app',
       role: 'Gerente',
     },
     {
       id: 'inv_lucas',
       name: 'Lucas Mendes',
-      email: 'lucas@demo.cofre.app',
+      email: 'lucas@demo.moldra.app',
       role: 'Operador',
     },
   ];
@@ -148,7 +148,7 @@ async function main(): Promise<void> {
       name: 'Quita',
       desc: 'Gestão financeira e conciliação de parcelas.',
       cid: 'cli_quita_9f3a2c8e',
-      uri: 'https://quita.demo.cofre.app/auth/callback',
+      uri: 'https://quita.demo.moldra.app/auth/callback',
       logins: 342,
       rot: now,
     },
@@ -157,7 +157,7 @@ async function main(): Promise<void> {
       name: 'Dia 20',
       desc: 'Fechamento recorrente e controle de vencimentos.',
       cid: 'cli_dia20_4d7b1e5a',
-      uri: 'https://dia20.demo.cofre.app/auth/callback',
+      uri: 'https://dia20.demo.moldra.app/auth/callback',
       logins: 218,
       rot: now,
     },
@@ -166,7 +166,7 @@ async function main(): Promise<void> {
       name: 'Bancada',
       desc: 'Ordem de serviço e acompanhamento técnico.',
       cid: 'cli_bancada_8c2e6f10',
-      uri: 'https://bancada.demo.cofre.app/auth/callback',
+      uri: 'https://bancada.demo.moldra.app/auth/callback',
       logins: 156,
       rot: now,
     },
@@ -175,7 +175,7 @@ async function main(): Promise<void> {
       name: 'Zelo',
       desc: 'Atendimento e histórico de chamados.',
       cid: 'cli_zelo_2a9d5b44',
-      uri: 'https://zelo.demo.cofre.app/auth/callback',
+      uri: 'https://zelo.demo.moldra.app/auth/callback',
       logins: 98,
       rot: now,
     },
@@ -184,7 +184,7 @@ async function main(): Promise<void> {
       name: 'POS',
       desc: 'Frente de caixa das lojas físicas.',
       cid: 'cli_pos_7e1c3a99',
-      uri: 'https://pos.demo.cofre.app/auth/callback',
+      uri: 'https://pos.demo.moldra.app/auth/callback',
       logins: 401,
       rot: staleDate,
     },
@@ -246,7 +246,7 @@ async function main(): Promise<void> {
       'Mariana Lopes',
       'autenticacao',
       'Login realizado',
-      'Console Cofre (MFA)',
+      'Console Moldra (MFA)',
       '187.44.12.90',
       'normal',
     ],
@@ -309,7 +309,7 @@ async function main(): Promise<void> {
       'Mariana Lopes',
       'usuario',
       'Convite enviado',
-      'fernanda@demo.cofre.app (Gerente)',
+      'fernanda@demo.moldra.app (Gerente)',
       '187.44.12.90',
       'normal',
     ],
@@ -404,7 +404,7 @@ async function main(): Promise<void> {
   process.stdout.write('Seed local concluído (Torra Clara Cafés, dados fictícios).\n');
   if (!process.env.SEED_PASSWORD) {
     process.stdout.write(
-      `Acesso local: mariana@demo.cofre.app\nSenha: ${password}\nSegredo TOTP: ${totpSecret}\nCódigo de recuperação: ${recoveryCode}\n`,
+      `Acesso local: mariana@demo.moldra.app\nSenha: ${password}\nSegredo TOTP: ${totpSecret}\nCódigo de recuperação: ${recoveryCode}\n`,
     );
   }
 }

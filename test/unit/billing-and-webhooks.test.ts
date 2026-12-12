@@ -47,7 +47,7 @@ describe('Plano de parcelas', () => {
 describe('Verificação de webhooks com fixtures oficiais (Stripe + Mercado Pago)', () => {
   it('valida assinatura Stripe (t=...,v1=...) com fixture oficial e rejeita adulteração', async () => {
     const rawBody = readFileSync(join(process.cwd(), 'test/fixtures/stripe-webhook.json'), 'utf-8');
-    const secret = 'whsec_test_cofre_fixture_secret';
+    const secret = 'whsec_test_moldra_fixture_secret';
     const ts = 1765285200;
     const v1 = await signHmac(secret, `${ts}.${rawBody}`);
     const header = `t=${ts},v1=${v1}`;
@@ -64,7 +64,7 @@ describe('Verificação de webhooks com fixtures oficiais (Stripe + Mercado Pago
     );
     const payload = JSON.parse(rawBody) as { data: { id: string } };
     const secret = 'mp_test_webhook_secret';
-    const reqId = 'req-cofre-001';
+    const reqId = 'req-moldra-001';
     const ts = '1765285200';
     const manifest = `id:${payload.data.id};request-id:${reqId};ts:${ts};`;
     const v1 = await signHmac(secret, manifest);

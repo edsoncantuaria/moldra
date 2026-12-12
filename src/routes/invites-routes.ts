@@ -60,8 +60,8 @@ invitesRoutes.post('/api/users/invite', async (c) => {
       c.env,
       actionEmail({
         to: email,
-        subject: 'Você foi convidado para o Cofre',
-        intro: `${session.userName} convidou você para a organização no Cofre. Aceite o convite pelo link abaixo (válido por 7 dias).`,
+        subject: 'Você foi convidado para o Moldra',
+        intro: `${session.userName} convidou você para a organização no Moldra. Aceite o convite pelo link abaixo (válido por 7 dias).`,
         url: acceptUrl,
         footer: 'Se você não esperava este convite, ignore esta mensagem.',
       }),

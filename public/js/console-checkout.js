@@ -1,5 +1,5 @@
 (async function () {
-  const C = window.Cofre;
+  const C = window.Moldra;
   if (!C) return;
   const page = document.body.dataset.page;
   if (!['checkout-stripe', 'checkout-mp'].includes(page)) return;

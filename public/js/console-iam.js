@@ -1,5 +1,5 @@
 (async function () {
-  const C = window.Cofre;
+  const C = window.Moldra;
   if (!C) return;
   const page = document.body.dataset.page;
   if (!['painel', 'apps', 'usuarios', 'papeis'].includes(page)) return;
@@ -106,7 +106,7 @@
     }
 
     const openNewApp = () => C.openModal({
-      title: 'Nova aplicação OAuth', subtitle: 'Crie um cliente para conectar um novo app ao Cofre.',
+      title: 'Nova aplicação OAuth', subtitle: 'Crie um cliente para conectar um novo app ao Moldra.',
       bodyHtml: `<form id="form-new-app" novalidate>
         <div class="field"><label for="na-name">Nome da aplicação</label><input class="input" id="na-name" required><span class="field-error"></span></div>
         <div class="field"><label for="na-uri">URI de redirecionamento</label><input class="input mono" id="na-uri" placeholder="https://app.exemplo.com/callback" required><span class="field-error"></span></div>

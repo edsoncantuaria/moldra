@@ -38,7 +38,7 @@ function base64UrlDecodeBytes(input: string): Uint8Array<ArrayBuffer> {
 export async function getOidcSigningKey(
   env?: Pick<Env, 'OIDC_SIGNING_JWK' | 'OIDC_KEY_ID' | 'APP_ENV'>,
 ): Promise<OidcKeyPair> {
-  const kid = env?.OIDC_KEY_ID || 'cofre-es256-v1';
+  const kid = env?.OIDC_KEY_ID || 'moldra-es256-v1';
   if (env?.OIDC_SIGNING_JWK) {
     const parsed = JSON.parse(env.OIDC_SIGNING_JWK) as JsonWebKey;
     const privateKey = await crypto.subtle.importKey(

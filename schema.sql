@@ -1,4 +1,4 @@
--- Cofre — Schema SQLite / Cloudflare D1
+-- Moldra — Schema SQLite / Cloudflare D1
 CREATE TABLE IF NOT EXISTS organizations (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,

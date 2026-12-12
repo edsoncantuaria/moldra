@@ -143,7 +143,7 @@ oidcTokenRoutes.post('/token', async (c) => {
 
   const accessToken = await signJwtEs256(baseClaims, keyPair);
   const idToken = await signJwtEs256({ ...baseClaims, token_use: 'id' }, keyPair);
-  const rawRefresh = `cofre_ref_${randomHex(24)}`;
+  const rawRefresh = `moldra_ref_${randomHex(24)}`;
   await db.insert(oauthRefreshTokens).values({
     id: createId('ort'),
     tokenHash: await sha256Hex(rawRefresh),

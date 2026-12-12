@@ -40,15 +40,15 @@ describe('Autenticação e senhas (PBKDF2-SHA256)', () => {
     expect(evaluatePasswordStrength('').score).toBe(0);
     expect(evaluatePasswordStrength('abc').score).toBe(1);
     expect(evaluatePasswordStrength('Abcdefgh').score).toBe(2);
-    expect(evaluatePasswordStrength('CofreSeguro2026!').score).toBe(3);
+    expect(evaluatePasswordStrength('MoldraSeguro2026!').score).toBe(3);
   });
 
   it('valida formatos de e-mail, slug e domínio', () => {
-    expect(isValidEmail('mariana@demo.cofre.app')).toBe(true);
+    expect(isValidEmail('mariana@demo.moldra.app')).toBe(true);
     expect(isValidEmail('invalido@')).toBe(false);
     expect(isValidSlug('torra-clara')).toBe(true);
     expect(isValidSlug('Torra Clara!')).toBe(false);
-    expect(isValidDomain('demo.cofre.app')).toBe(true);
+    expect(isValidDomain('demo.moldra.app')).toBe(true);
     expect(isValidDomain('localhost')).toBe(false);
   });
 });
@@ -70,7 +70,7 @@ describe('MFA TOTP (RFC 6238) e códigos de recuperação', () => {
 
   it('gera URI otpauth:// e QR Code em SVG sem dependência externa', () => {
     const secret = generateTotpSecret();
-    const uri = buildOtpAuthUri('mariana@demo.cofre.app', secret);
+    const uri = buildOtpAuthUri('mariana@demo.moldra.app', secret);
     expect(uri).toContain('otpauth://totp/');
     expect(uri).toContain(`secret=${secret}`);
     const svg = renderQrSvg(uri, 160);

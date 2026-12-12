@@ -51,9 +51,9 @@ authRecoveryRoutes.post('/api/auth/magic-link', async (c) => {
       c.env,
       actionEmail({
         to: user.email,
-        subject: 'Seu link mágico — Cofre',
+        subject: 'Seu link mágico — Moldra',
         intro:
-          'Use o link abaixo para entrar no Cofre. Ele vale por 15 minutos e só pode ser usado uma vez.',
+          'Use o link abaixo para entrar no Moldra. Ele vale por 15 minutos e só pode ser usado uma vez.',
         url: magicUrl,
         footer: 'Se você não pediu este acesso, ignore esta mensagem.',
       }),
@@ -110,7 +110,7 @@ authRecoveryRoutes.get('/api/auth/magic-link/consume', async (c) => {
     actorEmail: tok.email,
     type: 'autenticacao',
     action: 'Login por link mágico',
-    target: 'Console Cofre',
+    target: 'Console Moldra',
     ip: c.get('requestIp'),
   });
   return c.redirect(requiresMfa(user) ? '/login?mfa=1' : '/painel');
@@ -151,7 +151,7 @@ authRecoveryRoutes.post('/api/auth/recovery/request', async (c) => {
       c.env,
       actionEmail({
         to: user.email,
-        subject: 'Redefinir senha — Cofre',
+        subject: 'Redefinir senha — Moldra',
         intro:
           'Use o link abaixo para redefinir sua senha. Ele vale por 30 minutos e só pode ser usado uma vez.',
         url: resetUrl,
