@@ -1,8 +1,8 @@
 <div align="center">
-  <img src="public/favicon.svg" alt="Cofre" width="128" height="128" />
-  <h1>Cofre</h1>
-  <p><strong>Identidade, SSO OIDC, RBAC, auditoria e cobrança de assinaturas em Cloudflare Workers + D1.</strong></p>
-  <p>Uma camada de contas para vários apps, na sua própria conta Cloudflare.</p>
+  <img src="public/favicon.svg" alt="Moldra" width="128" height="128" />
+  <h1>Moldra</h1>
+  <p><strong>Base para construir um SaaS: SSO OIDC, RBAC, auditoria, passkeys, MFA e cobrança de assinaturas em Cloudflare Workers + D1.</strong></p>
+  <p>Identidade e cobrança já vêm prontas; você constrói o produto por cima, na sua própria conta Cloudflare.</p>
   <p>
     <a href="#início-rápido">Início rápido</a> ·
     <a href="#configuração">Configuração</a> ·
@@ -17,12 +17,12 @@
 </div>
 
 <div align="center">
-  <img src="docs/assets/preview.gif" alt="Fluxo do Cofre: cadastro, login com MFA, painel, consentimento OIDC e telas de pagamento" width="760" />
+  <img src="docs/assets/preview.gif" alt="Fluxo do Moldra: cadastro, login com MFA, painel, consentimento OIDC e telas de pagamento" width="760" />
 </div>
 
 ## O que é
 
-Um IAM e provedor OpenID Connect auto-hospedado em TypeScript (Hono, Drizzle ORM, D1): autenticação com MFA e passkeys, organizações, convites, RBAC, sessões revogáveis, auditoria e cobrança de planos por Stripe e Mercado Pago. Dados de cartão nunca passam pelo Cofre: o comprador digita na página do provedor. A fatura só muda de estado por webhook assinado. O console é em português; a landing é PT/EN/ES.
+Moldra é uma base para construir um SaaS: a camada de identidade e cobrança que você escreveria primeiro. Um IAM e provedor OpenID Connect auto-hospedado em TypeScript (Hono, Drizzle ORM, D1): autenticação com MFA e passkeys, organizações, convites, RBAC, sessões revogáveis, auditoria e cobrança de planos por Stripe e Mercado Pago. Dados de cartão nunca passam pelo Moldra: o comprador digita na página do provedor. A fatura só muda de estado por webhook assinado. O console é em português; a landing é PT/EN/ES.
 
 ## Início rápido
 
@@ -47,10 +47,10 @@ Localmente, copie `.dev.vars.example` para `.dev.vars`. Em produção, defina ca
 | --- | --- |
 | `APP_URL` | URL pública, ex.: `https://id.exemplo.com`. Usada nos links de e-mail, no retorno dos provedores e no issuer OIDC. **Obrigatória em produção.** |
 | `OIDC_SIGNING_JWK` | Chave privada ES256 (JSON em uma linha). Obrigatória para o SSO; gere com o comando abaixo. |
-| `OIDC_KEY_ID` | Identificador opcional da chave (padrão `cofre-es256-v1`). |
+| `OIDC_KEY_ID` | Identificador opcional da chave (padrão `moldra-es256-v1`). |
 | `SMTP_HOST`, `SMTP_PORT` | Servidor SMTP do seu provedor de e-mail. Use 587 (STARTTLS) ou 465 (TLS); Workers não usam a porta 25. |
 | `SMTP_USER`, `SMTP_PASS` | Credenciais SMTP (no Gmail, senha de app). A autenticação é `AUTH PLAIN`. |
-| `SMTP_FROM` | Remetente, ex.: `Cofre <nao-responda@exemplo.com>`. |
+| `SMTP_FROM` | Remetente, ex.: `Moldra <nao-responda@exemplo.com>`. |
 | `SMTP_SECURITY` | Opcional: `starttls`, `tls` ou `none`. O padrão segue a porta. |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Alternativa opcional ao SMTP ([resend.com](https://resend.com) → API Keys). Com os dois, vale o SMTP. |
 | `STRIPE_SECRET_KEY` | Painel Stripe → Developers → API keys. |
@@ -71,7 +71,7 @@ node -e "crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign
 ## Pagamentos
 
 - **Meios:** cartão por Stripe Checkout ou Mercado Pago Checkout Pro; Pix pelo Mercado Pago.
-- **Parcelamento (2–12×):** o comprador escolhe o número na página do provedor, até o teto escolhido no Cofre (Mercado Pago). No Stripe, as parcelas só aparecem quando a sua conta e o cartão suportam; o Stripe não garante parcelamento em BRL, então use o Mercado Pago se isso for importante.
+- **Parcelamento (2–12×):** o comprador escolhe o número na página do provedor, até o teto escolhido no Moldra (Mercado Pago). No Stripe, as parcelas só aparecem quando a sua conta e o cartão suportam; o Stripe não garante parcelamento em BRL, então use o Mercado Pago se isso for importante.
 - **Pagamento parcial:** 50% agora e 50% depois; a segunda parte é paga na tela de Planos.
 - **Estornos** chamam a API do provedor. A renovação não é cobrada automaticamente: cada ciclo é um novo checkout.
 - Os preços ficam em [`config/planos.json`](config/planos.json). Revise preços **e listas de recursos** antes de vender: SAML/SCIM, SLA e limites de uso citados lá não estão implementados nem são aplicados.
@@ -117,7 +117,7 @@ O e2e sobe dublês locais de Stripe, Mercado Pago e SMTP (`test/e2e/doubles/`), 
 | Chave OIDC obrigatória fora do desenvolvimento; state e e-mail verificado no login social | [`test/unit/mail-and-access.test.ts`](test/unit/mail-and-access.test.ts) |
 | Senhas, TOTP, códigos de recuperação | [`test/unit/auth-and-mfa.test.ts`](test/unit/auth-and-mfa.test.ts) |
 | Tokens ES256, escopos, RBAC | [`test/unit/oidc-and-rbac.test.ts`](test/unit/oidc-and-rbac.test.ts) |
-| Fluxos no navegador, isolamento entre organizações, CSRF, passkeys | [`test/e2e/cofre.spec.ts`](test/e2e/cofre.spec.ts) |
+| Fluxos no navegador, isolamento entre organizações, CSRF, passkeys | [`test/e2e/moldra.spec.ts`](test/e2e/moldra.spec.ts) |
 
 ## Capturas
 
@@ -128,6 +128,6 @@ O e2e sobe dublês locais de Stripe, Mercado Pago e SMTP (`test/e2e/doubles/`), 
 | ![checkout-stripe](docs/screenshots/checkout-stripe.png) | ![checkout-mp](docs/screenshots/checkout-mp.png) |
 | ![auditoria](docs/screenshots/auditoria.png) | ![mobile](docs/screenshots/mobile.png) |
 
-Decisões em [`docs/decisions.md`](docs/decisions.md). Contribuição: [`CONTRIBUTING.md`](CONTRIBUTING.md). Segurança: [`SECURITY.md`](SECURITY.md). Licença: [MIT](LICENSE).
+Renomeado de Cofre: o repositório no GitHub e o banco D1 (`cofre-db`) mantêm o nome antigo, porque renomear o banco exige migração destrutiva. Decisões em [`docs/decisions.md`](docs/decisions.md). Contribuição: [`CONTRIBUTING.md`](CONTRIBUTING.md). Segurança: [`SECURITY.md`](SECURITY.md). Licença: [MIT](LICENSE).
 
 Feito por [Edson Cantuária](https://edsondev.com.br).

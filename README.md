@@ -1,8 +1,8 @@
 <div align="center">
-  <img src="public/favicon.svg" alt="Cofre" width="128" height="128" />
-  <h1>Cofre</h1>
-  <p><strong>Identity, OIDC Single Sign-On, RBAC, audit trails and subscription billing on Cloudflare Workers + D1.</strong></p>
-  <p>One account layer for several apps, running in your own Cloudflare account.</p>
+  <img src="public/favicon.svg" alt="Moldra" width="128" height="128" />
+  <h1>Moldra</h1>
+  <p><strong>A starter to build a SaaS on: OIDC Single Sign-On, RBAC, audit trails, passkeys, MFA and subscription billing on Cloudflare Workers + D1.</strong></p>
+  <p>Identity and billing come ready; you build the product on top, in your own Cloudflare account.</p>
   <p>
     <a href="#quickstart">Quickstart</a> ·
     <a href="#configuration">Configuration</a> ·
@@ -17,12 +17,12 @@
 </div>
 
 <div align="center">
-  <img src="docs/assets/preview.gif" alt="Cofre flow: signup, login with MFA, dashboard, OIDC consent and checkout pages" width="760" />
+  <img src="docs/assets/preview.gif" alt="Moldra flow: signup, login with MFA, dashboard, OIDC consent and checkout pages" width="760" />
 </div>
 
 ## What it is
 
-A self-hosted IAM and OpenID Connect provider written in TypeScript (Hono, Drizzle ORM, D1): authentication with MFA and passkeys, organizations, invitations, RBAC, revocable sessions, audit log, and plan billing through Stripe and Mercado Pago. Card data never touches Cofre: the buyer types it on the provider page. Invoices change state only through signed provider webhooks. The console UI is in Brazilian Portuguese; the landing page is PT/EN/ES.
+Moldra is a base to build a SaaS from: the identity and billing layer you would otherwise write first. A self-hosted IAM and OpenID Connect provider written in TypeScript (Hono, Drizzle ORM, D1): authentication with MFA and passkeys, organizations, invitations, RBAC, revocable sessions, audit log, and plan billing through Stripe and Mercado Pago. Card data never touches Moldra: the buyer types it on the provider page. Invoices change state only through signed provider webhooks. The console UI is in Brazilian Portuguese; the landing page is PT/EN/ES.
 
 ## Quickstart
 
@@ -47,10 +47,10 @@ Locally, copy `.dev.vars.example` to `.dev.vars`. In production, set each one wi
 | --- | --- |
 | `APP_URL` | Public URL, e.g. `https://id.example.com`. Used in e-mail links, provider return URLs and the OIDC issuer. **Required in production.** |
 | `OIDC_SIGNING_JWK` | ES256 private key (JSON, one line). Required for SSO; generate with the command below. |
-| `OIDC_KEY_ID` | Optional key id (default `cofre-es256-v1`). |
+| `OIDC_KEY_ID` | Optional key id (default `moldra-es256-v1`). |
 | `SMTP_HOST`, `SMTP_PORT` | Your mail provider's SMTP server. Use 587 (STARTTLS) or 465 (TLS); Workers cannot use port 25. |
 | `SMTP_USER`, `SMTP_PASS` | SMTP credentials (for Gmail, an app password). `AUTH PLAIN` is used. |
-| `SMTP_FROM` | Sender, e.g. `Cofre <no-reply@example.com>`. |
+| `SMTP_FROM` | Sender, e.g. `Moldra <no-reply@example.com>`. |
 | `SMTP_SECURITY` | Optional: `starttls`, `tls` or `none`. Defaults by port. |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Optional alternative to SMTP ([resend.com](https://resend.com) → API Keys). SMTP wins if both are set. |
 | `STRIPE_SECRET_KEY` | Stripe Dashboard → Developers → API keys. |
@@ -71,7 +71,7 @@ node -e "crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign
 ## Payments
 
 - **Methods:** card via Stripe Checkout or Mercado Pago Checkout Pro; Pix via Mercado Pago.
-- **Installments (2–12×):** the buyer picks the number on the provider page, up to the ceiling chosen in Cofre (Mercado Pago). On Stripe, installments only appear where your Stripe account and the buyer's card support them; Stripe does not guarantee them for BRL, so use Mercado Pago if installments matter.
+- **Installments (2–12×):** the buyer picks the number on the provider page, up to the ceiling chosen in Moldra (Mercado Pago). On Stripe, installments only appear where your Stripe account and the buyer's card support them; Stripe does not guarantee them for BRL, so use Mercado Pago if installments matter.
 - **Partial payment:** 50% now and 50% later; the second part is paid from the Plans page.
 - **Refunds** call the provider API. Renewals are not charged automatically: each cycle is a new checkout.
 - Plan prices live in [`config/planos.json`](config/planos.json). Review prices **and feature lists** before selling: SAML/SCIM, SLA and usage limits listed there are not implemented or enforced.
@@ -117,7 +117,7 @@ E2E starts local stand-ins for Stripe, Mercado Pago and SMTP (`test/e2e/doubles/
 | OIDC key required outside development; social login state and verified e-mail | [`test/unit/mail-and-access.test.ts`](test/unit/mail-and-access.test.ts) |
 | Passwords, TOTP, recovery codes | [`test/unit/auth-and-mfa.test.ts`](test/unit/auth-and-mfa.test.ts) |
 | ES256 tokens, scopes, RBAC | [`test/unit/oidc-and-rbac.test.ts`](test/unit/oidc-and-rbac.test.ts) |
-| Full browser flows, tenant isolation, CSRF, passkeys | [`test/e2e/cofre.spec.ts`](test/e2e/cofre.spec.ts) |
+| Full browser flows, tenant isolation, CSRF, passkeys | [`test/e2e/moldra.spec.ts`](test/e2e/moldra.spec.ts) |
 
 ## Screenshots
 
@@ -128,6 +128,6 @@ E2E starts local stand-ins for Stripe, Mercado Pago and SMTP (`test/e2e/doubles/
 | ![checkout-stripe](docs/screenshots/checkout-stripe.png) | ![checkout-mp](docs/screenshots/checkout-mp.png) |
 | ![auditoria](docs/screenshots/auditoria.png) | ![mobile](docs/screenshots/mobile.png) |
 
-Decisions are in [`docs/decisions.md`](docs/decisions.md). Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md). Security: [`SECURITY.md`](SECURITY.md). License: [MIT](LICENSE).
+Decisions are in [`docs/decisions.md`](docs/decisions.md). Renamed from Cofre: the GitHub repository and the D1 database (`cofre-db`) keep the old name, because renaming a database needs a destructive migration. Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md). Security: [`SECURITY.md`](SECURITY.md). License: [MIT](LICENSE).
 
 Built by [Edson Cantuária](https://edsondev.com.br).

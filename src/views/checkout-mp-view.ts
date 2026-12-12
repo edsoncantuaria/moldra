@@ -101,9 +101,9 @@ export function renderCheckoutMpPage(): string {
           <div class="muted mt-1" style="font-size:0.83rem;">Cobrança em reais, confirmada pelo provedor</div>
         </div>
         <ul class="plan-features mt-2">
-          <li><span style="color:var(--latao);">✓</span><span>Confirmação via webhook idempotente</span></li>
-          <li><span style="color:var(--latao);">✓</span><span>Pix, 50%+50% ou cartão em até 12×</span></li>
-          <li><span style="color:var(--latao);">✓</span><span>Recibo salvo no histórico de faturas</span></li>
+          <li><span style="color:var(--ouro);">✓</span><span>Confirmação via webhook idempotente</span></li>
+          <li><span style="color:var(--ouro);">✓</span><span>Pix, 50%+50% ou cartão em até 12×</span></li>
+          <li><span style="color:var(--ouro);">✓</span><span>Recibo salvo no histórico de faturas</span></li>
         </ul>
       </aside>
     </section>`,

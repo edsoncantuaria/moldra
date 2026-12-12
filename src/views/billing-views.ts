@@ -152,9 +152,9 @@ export function renderCheckoutStripePage(): string {
           <div class="muted mt-1" style="font-size:0.83rem;" id="sum-sub">Cobrança em reais, confirmada pelo provedor</div>
         </div>
         <ul class="plan-features mt-2">
-          <li><span style="color:var(--latao);">✓</span><span>Recibo .txt salvo no histórico da organização</span></li>
-          <li><span style="color:var(--latao);">✓</span><span>Webhook idempotente e trilha de auditoria</span></li>
-          <li><span style="color:var(--latao);">✓</span><span>Cancelamento com reativação a qualquer momento</span></li>
+          <li><span style="color:var(--ouro);">✓</span><span>Recibo .txt salvo no histórico da organização</span></li>
+          <li><span style="color:var(--ouro);">✓</span><span>Webhook idempotente e trilha de auditoria</span></li>
+          <li><span style="color:var(--ouro);">✓</span><span>Cancelamento com reativação a qualquer momento</span></li>
         </ul>
       </aside>
     </section>`,

@@ -44,7 +44,7 @@ export function renderLoginPage(social: { google: boolean; github: boolean }): s
           <div class="field" id="password-group">
             <div class="flex items-center justify-between">
               <label for="login-password">Senha</label>
-              <a href="/recuperacao" style="font-size:0.82rem;color:var(--latao);font-weight:600;">Esqueci a senha</a>
+              <a href="/recuperacao" style="font-size:0.82rem;color:var(--ouro);font-weight:600;">Esqueci a senha</a>
             </div>
             <input class="input" id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Sua senha" required>
             <span class="field-error" id="err-login-password"></span>

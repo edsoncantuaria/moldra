@@ -11,8 +11,8 @@ Thank you for your interest in contributing to **Moldra**.
 ## Local setup
 
 ```bash
-git clone https://github.com/edsoncantuaria/moldra.git
-cd moldra
+git clone https://github.com/edsoncantuaria/cofre.git
+cd cofre
 npm ci
 npm run db:migrate:local
 npm run seed

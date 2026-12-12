@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- Rebrand from Cofre to Moldra: UI, e-mails, manifest, cookies (`moldra_session`), OIDC key id and token prefixes. Dark verde-cofre field, concentric-ring identity and a new landing. The repository and the D1 database keep the name `cofre`/`cofre-db`; sessions issued before this change are invalidated.
+
 ## [2.0.0] - 2026-12-11
 
 ### Security

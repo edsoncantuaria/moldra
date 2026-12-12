@@ -21,7 +21,7 @@ export interface PageShellOptions {
 export function renderPageShell(opts: PageShellOptions): string {
   const desc =
     opts.description ??
-    'Moldra centraliza autenticação, SSO OIDC, papéis, auditoria e cobrança em Cloudflare Workers e D1.';
+    'Moldra é a base para construir um SaaS: SSO OIDC, papéis, auditoria, passkeys, MFA e cobrança em Cloudflare Workers e D1.';
   const canonical = opts.canonicalUrl ?? 'https://moldra.edsondev.com.br/';
   const ogImg = opts.ogImage ?? '/og.png';
   const scriptsHtml = ['/js/core.js', ...(opts.scripts ?? [])]
@@ -60,10 +60,6 @@ export function renderAuthTopbar(rightLinkHref: string, rightLinkLabel: string):
       <span>Moldra</span>
     </a>
     <div class="flex items-center gap-2">
-      <button type="button" class="btn btn-soft btn-sm" data-theme-toggle aria-pressed="false">
-        <span aria-hidden="true">◐</span>
-        <span data-theme-label>Escuro</span>
-      </button>
       <a class="btn btn-ghost btn-sm" href="${escapeHtml(rightLinkHref)}">${escapeHtml(rightLinkLabel)}</a>
     </div>
   </header>`;

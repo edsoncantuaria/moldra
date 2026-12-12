@@ -77,7 +77,7 @@
         return `<div class="col-4 card plan-card ${isCur ? 'current' : ''}"><div><div class="flex items-center justify-between gap-2"><h3>${C.esc(p.name)}</h3>${isCur ? '<span class="badge badge-atual">● Atual</span>' : ''}</div>
           <div class="mt-1"><span class="plan-price">${C.esc(p.priceLabel)}</span><span class="muted">${C.esc(p.period)}</span></div>
           <p class="muted mt-1" style="font-size:0.86rem;">${C.esc(p.summary)}</p>
-          <ul class="plan-features">${p.features.map((f) => `<li><span style="color:var(--latao);">✓</span><span>${C.esc(f)}</span></li>`).join('')}</ul></div><div class="mt-2">${action}</div></div>`;
+          <ul class="plan-features">${p.features.map((f) => `<li><span style="color:var(--ouro);">✓</span><span>${C.esc(f)}</span></li>`).join('')}</ul></div><div class="mt-2">${action}</div></div>`;
       }).join('');
 
       const downBtn = document.getElementById('btn-down-free');

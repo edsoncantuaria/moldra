@@ -2,7 +2,7 @@
   "name": "moldra",
   "version": "2.0.0",
   "private": true,
-  "description": "Moldra — IAM com SSO (OAuth 2.0 / OIDC), RBAC, auditoria e cobrança Stripe/Mercado Pago em Cloudflare Workers + D1",
+  "description": "Moldra — base de IAM/SSO e cobrança para construir um SaaS (OAuth 2.0 / OIDC, RBAC, auditoria, passkeys, MFA, Stripe/Mercado Pago) em Cloudflare Workers + D1",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --port 8787 --var APP_ENV:development",

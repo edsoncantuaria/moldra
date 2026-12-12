@@ -1,5 +1,4 @@
 (function () {
-  const THEME_KEY = 'moldra_theme_v1';
   const CONSOLE_NAV = [
     { id: 'painel', label: 'Painel', href: '/painel' },
     { id: 'apps', label: 'Aplicações', href: '/apps' },
@@ -22,87 +21,29 @@
     return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   }
 
-  function getTheme() {
-    try {
-      const s = localStorage.getItem(THEME_KEY);
-      if (s === 'dark' || s === 'light') return s;
-    } catch { /* ignore */ }
-    return 'light';
-  }
-
-  function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
-    try { localStorage.setItem(THEME_KEY, theme); } catch { /* ignore */ }
-    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
-      const dark = theme === 'dark';
-      btn.setAttribute('aria-pressed', String(dark));
-      const lbl = btn.querySelector('[data-theme-label]');
-      if (lbl) lbl.textContent = dark ? 'Claro' : 'Escuro';
-    });
-  }
-
+  // Marca: disco do cofre como anéis concêntricos; os dois anéis internos giram (cliques do disco).
   function dialSVG(size, opts) {
     const o = opts || {};
     const s = size || 32;
     const stroke = o.stroke || '#D9BC6A';
-    const fill = o.fill || '#0F2A1F';
+    const fill = o.fill || '#0C2018';
     const pointer = o.pointer || '#D9BC6A';
-    let ticks = '';
-    for (let i = 0; i < 12; i++) {
-      const major = i % 3 === 0;
-      ticks += `<line x1="50" y1="${major ? 8 : 11}" x2="50" y2="17" stroke="${stroke}" stroke-width="${major ? 2.4 : 1.5}" stroke-linecap="round" transform="rotate(${i * 30} 50 50)"/>`;
-    }
     return `<svg class="vault-dial" width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true">
       <circle cx="50" cy="50" r="46" fill="${fill}" stroke="${stroke}" stroke-width="3.2"/>
-      <circle cx="50" cy="50" r="34" fill="none" stroke="${stroke}" stroke-opacity="0.35" stroke-width="1.5"/>
-      <g class="dial-rotor">${ticks}<polygon points="50,20 55,44 45,44" fill="${pointer}"/>
-      <circle cx="50" cy="50" r="9" fill="${fill}" stroke="${stroke}" stroke-width="2.8"/>
-      <circle cx="50" cy="50" r="3" fill="${pointer}"/></g></svg>`;
+      <g class="dial-rotor" fill="none" stroke="${stroke}" stroke-linecap="round">
+        <circle cx="50" cy="50" r="34" stroke-width="2.4" stroke-dasharray="190 24"/>
+        <circle cx="50" cy="50" r="22" stroke-width="2.4" stroke-opacity="0.7" stroke-dasharray="108 30"/>
+      </g>
+      <circle cx="50" cy="50" r="8" fill="${pointer}"/></svg>`;
   }
 
-  function heroDialSVG(size, opts) {
-    const o = opts || {};
-    const s = size || 172;
-    const stroke = o.stroke || '#D9BC6A';
-    const brass = '#B08D3C';
-    const fill = o.fill || '#0F2A1F';
-    const ringFill = '#173B2C';
-    let fineTicks = '';
-    for (let i = 0; i < 60; i++) {
-      const major = i % 5 === 0;
-      fineTicks += `<line x1="100" y1="${major ? 24 : 26.5}" x2="100" y2="${major ? 33 : 30.5}" stroke="${stroke}" stroke-opacity="${major ? 0.95 : 0.45}" stroke-width="${major ? 1.8 : 0.85}" stroke-linecap="round" transform="rotate(${i * 6} 100 100)"/>`;
-    }
-    const labels = ['00', '10', '20', '30', '40', '50'];
-    let nums = '';
-    for (let i = 0; i < 6; i++) {
-      const rad = ((i * 60 - 90) * Math.PI) / 180;
-      const x = (100 + 54 * Math.cos(rad)).toFixed(1);
-      const y = (100 + 54 * Math.sin(rad) + 3.2).toFixed(1);
-      nums += `<text x="${x}" y="${y}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600" fill="${stroke}" fill-opacity="0.92">${labels[i]}</text>`;
-    }
-    let detents = '';
-    for (let i = 0; i < 12; i++) {
-      detents += `<circle cx="100" cy="14" r="1.4" fill="${brass}" fill-opacity="${i % 2 === 0 ? 0.85 : 0.4}" transform="rotate(${i * 30} 100 100)"/>`;
-    }
-    const screws = [[26, 26, 35], [174, 26, 125], [174, 174, 42], [26, 174, 140]].map(([cx, cy, a]) =>
-      `<g transform="rotate(${a} ${cx} ${cy})"><circle cx="${cx}" cy="${cy}" r="5.5" fill="${ringFill}" stroke="${brass}" stroke-width="1.4"/><line x1="${cx - 3.6}" y1="${cy}" x2="${cx + 3.6}" y2="${cy}" stroke="${stroke}" stroke-width="1.2" stroke-linecap="round"/></g>`,
-    ).join('');
-    return `<svg class="vault-dial vault-dial-hero" width="${s}" height="${s}" viewBox="0 0 200 200" aria-hidden="true">
-      <rect x="6" y="6" width="188" height="188" rx="34" fill="${fill}" stroke="${brass}" stroke-opacity="0.45" stroke-width="1.5"/>${screws}
-      <circle cx="100" cy="100" r="88" fill="${ringFill}" stroke="${stroke}" stroke-width="2.6"/>
-      <circle cx="100" cy="100" r="81" fill="none" stroke="${brass}" stroke-opacity="0.4" stroke-width="1" stroke-dasharray="2 3"/>${detents}
-      <polygon points="100,6 105,15 95,15" fill="${stroke}"/>
-      <g class="dial-rotor">
-        <circle cx="100" cy="100" r="76" fill="${fill}" stroke="${brass}" stroke-width="1.8"/>
-        <circle cx="100" cy="100" r="66" fill="none" stroke="${stroke}" stroke-opacity="0.22" stroke-width="1"/>
-        <circle cx="100" cy="100" r="42" fill="${ringFill}" stroke="${brass}" stroke-opacity="0.55" stroke-width="1.4"/>
-        <circle cx="100" cy="100" r="36" fill="none" stroke="${stroke}" stroke-opacity="0.25" stroke-width="1" stroke-dasharray="3 3"/>
-        ${fineTicks}${nums}
-        <polygon points="100,36 106,68 94,68" fill="${stroke}"/>
-        <circle cx="100" cy="100" r="18" fill="${fill}" stroke="${stroke}" stroke-width="2.6"/>
-        <circle cx="100" cy="100" r="11" fill="${ringFill}" stroke="${brass}" stroke-width="1.2"/>
-        <line x1="94" y1="100" x2="106" y2="100" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/>
-      </g></svg>`;
+  // Fundo do hero: sistema de anéis concêntricos (o anel de 400 abriga as aplicações).
+  function heroDialSVG(size) {
+    const s = size || 1000;
+    const line = (r, w, op, dash) => `<circle cx="500" cy="500" r="${r}" fill="none" style="stroke:var(--ouro);stroke-opacity:${op}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+    return `<svg class="hero-rings-svg" width="${s}" height="${s}" viewBox="0 0 1000 1000" aria-hidden="true">
+      ${line(500, 1, 0.1)}${line(400, 1.5, 0.34)}${line(300, 1, 0.16)}${line(200, 1, 0.12)}${line(110, 1, 0.1)}
+      <g class="dial-rotor">${line(450, 2, 0.26, '280 90 40 90')}${line(160, 2, 0.14, '90 40 20 40')}</g></svg>`;
   }
 
   function b64uToBuf(b64u) {
@@ -122,11 +63,7 @@
   }
 
   function ringDecorSVG() {
-    let ticks = '';
-    for (let i = 0; i < 12; i++) {
-      ticks += `<line x1="50" y1="6" x2="50" y2="16" stroke="currentColor" stroke-width="${i % 3 === 0 ? 3 : 1.6}" transform="rotate(${i * 30} 50 50)"/>`;
-    }
-    return `<svg class="card-dial-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="2"/>${ticks}</svg>`;
+    return '<svg class="card-dial-ring" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="44" stroke-width="2"/><circle cx="50" cy="50" r="32" stroke-width="1.6"/><circle cx="50" cy="50" r="20" stroke-width="1.2"/><circle cx="50" cy="50" r="7" fill="currentColor" stroke="none"/></svg>';
   }
 
   function badge(status, customText) {
@@ -236,7 +173,7 @@
     if (reduced) { if (url) window.location.href = url; return; }
     let ov = document.getElementById('moldra-unlock-overlay');
     if (!ov) { ov = document.createElement('div'); ov.id = 'moldra-unlock-overlay'; ov.className = 'vault-unlock-overlay'; document.body.appendChild(ov); }
-    ov.innerHTML = `<div class="dial-clicking">${dialSVG(96, { stroke: '#D9BC6A', fill: '#173B2C', pointer: '#D9BC6A' })}</div>
+    ov.innerHTML = `<div class="dial-clicking">${dialSVG(96)}</div>
       <div class="unlock-drawer"><div style="font-family:var(--font-display);font-size:1.3rem;font-weight:600;">${esc(title || 'Acesso liberado')}</div>
       <div style="font-size:0.88rem;color:#CBD5C8;margin-top:0.2rem;">${esc(subtitle || 'Abrindo console...')}</div></div>`;
     ov.classList.add('open');
@@ -292,7 +229,7 @@
       ${orgIcon(org)}<span class="org-label">${esc(org.name)}</span><span aria-hidden="true" style="font-size:0.7rem;">▾</span></button>
       <div class="dropdown-menu left" id="org-menu" role="menu"><div class="dropdown-header"><strong>${esc(org.name)}</strong><span>Plano ${esc(org.planName)}</span></div>
       ${orgSwitchItems}<a class="dropdown-item" href="/configuracoes" role="menuitem">Configurações</a><a class="dropdown-item" href="/" role="menuitem">Página inicial</a></div></div></div>
-      <div class="topbar-right"><button type="button" class="icon-pill" data-theme-toggle aria-pressed="false" aria-label="Alternar tema"><span aria-hidden="true">◐</span><span data-theme-label>Escuro</span></button>
+      <div class="topbar-right">
       <div class="avatar-wrap"><button type="button" class="avatar-btn" id="avatar-menu-btn" aria-haspopup="menu" aria-expanded="false">${esc(user.initials)}</button>
       <div class="dropdown-menu" id="avatar-menu" role="menu"><div class="dropdown-header"><strong>${esc(user.name)}</strong><span>${esc(user.email)}</span></div>
       <a class="dropdown-item" href="/seguranca" role="menuitem">Meu perfil e segurança</a><a class="dropdown-item" href="/consentimento" role="menuitem">Testar tela de SSO</a>
@@ -324,14 +261,9 @@
   }
 
   function bindStaticControls() {
-    document.querySelectorAll('[data-dial-slot]').forEach((el) => { if (!el.innerHTML) el.innerHTML = dialSVG(Number(el.dataset.dialSlot) || 28, { stroke: '#D9BC6A', fill: '#173B2C', pointer: '#D9BC6A' }); });
+    document.querySelectorAll('[data-dial-slot]').forEach((el) => { if (!el.innerHTML) el.innerHTML = dialSVG(Number(el.dataset.dialSlot) || 28, { fill: '#173B2C' }); });
     document.querySelectorAll('[data-hero-dial-slot]').forEach((el) => { if (!el.innerHTML) el.innerHTML = heroDialSVG(Number(el.dataset.heroDialSlot) || 172); });
     document.querySelectorAll('[data-ring-slot]').forEach((el) => { if (!el.innerHTML) el.innerHTML = ringDecorSVG(); });
-    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
-      if (btn.dataset.bound) return; btn.dataset.bound = '1';
-      btn.addEventListener('click', () => { const next = getTheme() === 'dark' ? 'light' : 'dark'; applyTheme(next); toast(next === 'dark' ? 'Tema escuro ativado' : 'Tema claro ativado'); });
-    });
-    applyTheme(getTheme());
   }
 
   document.addEventListener('click', (e) => {
@@ -345,8 +277,7 @@
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { closePopover(); closeModal(); closeDrawer(); document.querySelectorAll('.dropdown-menu.open').forEach((m) => m.classList.remove('open')); }
   });
-  applyTheme(getTheme());
   document.addEventListener('DOMContentLoaded', bindStaticControls);
 
-  window.Moldra = { esc, norm, dialSVG, heroDialSVG, ringDecorSVG, b64uToBuf, bufToB64u, badge, scopeTags, toast, openModal, closeModal, openDrawer, closeDrawer, unlockAndGo, setFieldError, api, copyText, mountConsole, getTheme };
+  window.Moldra = { esc, norm, dialSVG, heroDialSVG, ringDecorSVG, b64uToBuf, bufToB64u, badge, scopeTags, toast, openModal, closeModal, openDrawer, closeDrawer, unlockAndGo, setFieldError, api, copyText, mountConsole };
 })();

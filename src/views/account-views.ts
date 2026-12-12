@@ -96,7 +96,7 @@ export function renderConfiguracoesPage(): string {
         <h2 style="margin-bottom:0.85rem;">Organização</h2>
         <form id="form-org-cfg" novalidate>
           <div class="flex items-center gap-2 mb-2">
-            <div id="logo-preview" style="width:52px;height:52px;border-radius:12px;background:var(--verde-cofre);color:var(--latao-claro);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:1.2rem;overflow:hidden;flex-shrink:0;">CF</div>
+            <div id="logo-preview" style="width:52px;height:52px;border-radius:12px;background:var(--disco);color:var(--ouro-claro);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:1.2rem;overflow:hidden;flex-shrink:0;">CF</div>
             <div>
               <div class="flex gap-1 wrap">
                 <label for="cfg-logo" class="btn btn-outline btn-sm" style="cursor:pointer;">Enviar logotipo</label>

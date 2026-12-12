@@ -4,19 +4,24 @@
 
   const I18N = {
     pt: {
-      navHow: 'Como funciona', navSso: 'SSO', navFeatures: 'Recursos', navPlans: 'Planos', navFaq: 'Perguntas', navEnter: 'Entrar',
-      heroTitle: 'Um login para todos os seus apps',
-      heroSub: 'Moldra centraliza autenticação, SSO OIDC, papéis, auditoria e cobrança em Cloudflare Workers e D1 — feito para servir todos os seus produtos com uma única conta.',
-      heroCtaPrimary: 'Criar conta grátis', heroCtaSecondary: 'Entrar no console',
-      heroDemoLead: 'Provedor OAuth 2.0 / OpenID Connect para os seus produtos.', heroSsoLink: 'Testar o consentimento SSO →',
-      heroDialCaption: 'Uma sessão verificada autoriza cada aplicação em sequência',
+      navHow: 'Como funciona', navSso: 'Protocolo', navFeatures: 'Recursos', navPlans: 'Planos', navFaq: 'Perguntas', navEnter: 'Entrar',
+      heroTag: 'Base para SaaS · IAM · SSO · Cobrança',
+      heroTitle: 'Identidade e cobrança prontas. Você constrói o produto.',
+      heroSub: 'Moldra é a base para construir um SaaS: OAuth 2.0 / OIDC, RBAC, auditoria, passkeys, MFA e cobrança por Stripe e Mercado Pago, em Cloudflare Workers + D1.',
+      heroCtaPrimary: 'Criar conta grátis', heroCtaSecondary: 'Abrir o console',
+      heroSsoLink: 'Ver o fluxo de consentimento →',
       howTitle: 'Cadastre · Entre · Conecte',
-      howSub: 'Três verbos, zero rodeio: o usuário cria a conta uma vez e entra em qualquer aplicação autorizada.',
+      howSub: 'Três anéis, do núcleo para fora: o usuário cria a conta uma vez e entra em qualquer aplicação autorizada.',
+      stepSignup: 'Cadastre', stepSignin: 'Entre', stepConnect: 'Conecte',
+      ssoTitle: 'Um provedor OIDC, todos os seus apps',
+      ssoSub: 'Qualquer app OAuth 2.0 / OpenID Connect se conecta pelos endpoints padrão. As chaves são ES256 e o client_secret aparece uma única vez.',
+      ssoApps: 'Aplicações conectadas a esta instância',
+      featTitle: 'O que vem dentro', featSub: 'Escopo real implementado em Cloudflare Workers + D1, sem módulo fantasma.',
       plansTitle: 'Planos',
       plansNote: 'Preços mensais em reais, pagos no cartão ou Pix.',
       faqTitle: 'Perguntas diretas',
-      ctaFinalTitle: 'Abra o seu moldra',
-      ctaFinalSub: 'Explore o console da organização, teste o consentimento SSO e cobre assinaturas em cartão ou Pix.',
+      ctaFinalTitle: 'Comece pela base, construa o resto',
+      ctaFinalSub: 'Suba o Worker, abra o console, teste o consentimento OIDC e cobre assinaturas em cartão ou Pix.',
       faq: [
         { q: 'Meus dados ficam onde?', a: 'No banco Cloudflare D1 da sua própria infraestrutura, com schema Drizzle versionado e exportação livre.' },
         { q: 'E se eu quiser sair do Moldra?', a: 'Você exporta organização, usuários, papéis, faturas e auditoria em JSON ou CSV a qualquer momento.' },
@@ -25,19 +30,24 @@
       ],
     },
     en: {
-      navHow: 'How it works', navSso: 'SSO', navFeatures: 'Features', navPlans: 'Plans', navFaq: 'FAQ', navEnter: 'Sign in',
-      heroTitle: 'One login for all your apps',
-      heroSub: 'Moldra centralizes authentication, OIDC SSO, roles, audit logs, and billing on Cloudflare Workers and D1.',
-      heroCtaPrimary: 'Create free account', heroCtaSecondary: 'Open console',
-      heroDemoLead: 'OAuth 2.0 / OpenID Connect provider for your own products.', heroSsoLink: 'Test SSO consent →',
-      heroDialCaption: 'One verified session authorizes each application in sequence',
+      navHow: 'How it works', navSso: 'Protocol', navFeatures: 'Features', navPlans: 'Plans', navFaq: 'FAQ', navEnter: 'Sign in',
+      heroTag: 'SaaS starter · IAM · SSO · Billing',
+      heroTitle: 'Identity and billing, done. You build the product.',
+      heroSub: 'Moldra is the starter for building a SaaS: OAuth 2.0 / OIDC, RBAC, audit logs, passkeys, MFA and billing through Stripe and Mercado Pago, on Cloudflare Workers + D1.',
+      heroCtaPrimary: 'Create free account', heroCtaSecondary: 'Open the console',
+      heroSsoLink: 'See the consent flow →',
       howTitle: 'Sign up · Sign in · Connect',
-      howSub: 'Three steps, zero friction: register once and sign in across every connected app with explicit consent.',
+      howSub: 'Three rings, core outward: register once and sign in across every connected app with explicit consent.',
+      stepSignup: 'Sign up', stepSignin: 'Sign in', stepConnect: 'Connect',
+      ssoTitle: 'One OIDC provider, all your apps',
+      ssoSub: 'Any OAuth 2.0 / OpenID Connect app connects through the standard endpoints. Keys are ES256 and the client_secret is shown only once.',
+      ssoApps: 'Apps connected to this instance',
+      featTitle: 'What ships inside', featSub: 'Real scope implemented on Cloudflare Workers + D1, no ghost modules.',
       plansTitle: 'Pricing',
       plansNote: 'Monthly prices in Brazilian reais, paid by card or Pix.',
       faqTitle: 'Straight answers',
-      ctaFinalTitle: 'Open your vault',
-      ctaFinalSub: 'Explore the console, test the OIDC consent flow, and charge subscriptions by card or Pix.',
+      ctaFinalTitle: 'Start from the base, build the rest',
+      ctaFinalSub: 'Deploy the Worker, open the console, try the OIDC consent flow and charge subscriptions by card or Pix.',
       faq: [
         { q: 'Where is my data stored?', a: 'Inside your own Cloudflare D1 database with versioned Drizzle migrations.' },
         { q: 'Can I export my data?', a: 'Yes. Export users, roles, invoices, and audit trails in JSON or CSV anytime.' },
@@ -46,19 +56,24 @@
       ],
     },
     es: {
-      navHow: 'Cómo funciona', navSso: 'SSO', navFeatures: 'Recursos', navPlans: 'Planes', navFaq: 'Preguntas', navEnter: 'Entrar',
-      heroTitle: 'Un inicio de sesión para todas tus apps',
-      heroSub: 'Moldra centraliza autenticación, SSO OIDC, roles, auditoría y cobros en Cloudflare Workers y D1.',
-      heroCtaPrimary: 'Crear cuenta gratis', heroCtaSecondary: 'Abrir consola',
-      heroDemoLead: 'Proveedor OAuth 2.0 / OpenID Connect para tus productos.', heroSsoLink: 'Probar el consentimiento SSO →',
-      heroDialCaption: 'Una sesión verificada autoriza cada aplicación en secuencia',
+      navHow: 'Cómo funciona', navSso: 'Protocolo', navFeatures: 'Recursos', navPlans: 'Planes', navFaq: 'Preguntas', navEnter: 'Entrar',
+      heroTag: 'Base para SaaS · IAM · SSO · Cobros',
+      heroTitle: 'Identidad y cobros listos. Tú construyes el producto.',
+      heroSub: 'Moldra es la base para construir un SaaS: OAuth 2.0 / OIDC, RBAC, auditoría, passkeys, MFA y cobros con Stripe y Mercado Pago, en Cloudflare Workers + D1.',
+      heroCtaPrimary: 'Crear cuenta gratis', heroCtaSecondary: 'Abrir la consola',
+      heroSsoLink: 'Ver el flujo de consentimiento →',
       howTitle: 'Registra · Entra · Conecta',
-      howSub: 'Tres pasos claros: crea tu cuenta una vez y accede a cada aplicación autorizada con consentimiento.',
+      howSub: 'Tres anillos, del núcleo hacia afuera: crea tu cuenta una vez y accede a cada aplicación autorizada con consentimiento.',
+      stepSignup: 'Registra', stepSignin: 'Entra', stepConnect: 'Conecta',
+      ssoTitle: 'Un proveedor OIDC, todas tus apps',
+      ssoSub: 'Cualquier app OAuth 2.0 / OpenID Connect se conecta por los endpoints estándar. Las claves son ES256 y el client_secret se muestra una sola vez.',
+      ssoApps: 'Aplicaciones conectadas a esta instancia',
+      featTitle: 'Lo que trae dentro', featSub: 'Alcance real implementado en Cloudflare Workers + D1, sin módulos fantasma.',
       plansTitle: 'Planes',
       plansNote: 'Precios mensuales en reales brasileños, con tarjeta o Pix.',
       faqTitle: 'Preguntas directas',
-      ctaFinalTitle: 'Abre tu moldra',
-      ctaFinalSub: 'Explora la consola, prueba el consentimiento OIDC y cobra suscripciones con tarjeta o Pix.',
+      ctaFinalTitle: 'Empieza por la base, construye el resto',
+      ctaFinalSub: 'Despliega el Worker, abre la consola, prueba el consentimiento OIDC y cobra suscripciones con tarjeta o Pix.',
       faq: [
         { q: '¿Dónde quedan mis datos?', a: 'En tu propia base Cloudflare D1 con migraciones Drizzle versionadas.' },
         { q: '¿Puedo exportar mis datos?', a: 'Sí, exporta usuarios, roles, facturas y auditoría en JSON o CSV cuando quieras.' },
@@ -113,6 +128,20 @@
       C.toast('Idioma alterado para ' + btn.dataset.lang.toUpperCase());
     });
   });
+
+  // Entrada ao rolar (opacity/transform); sem IntersectionObserver ou com reduced-motion, tudo já aparece.
+  const revealEls = Array.from(document.querySelectorAll('.reveal'));
+  if (!reduced && 'IntersectionObserver' in window && revealEls.length) {
+    document.documentElement.classList.add('reveal-ready');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        en.target.classList.add('in');
+        io.unobserve(en.target);
+      });
+    }, { threshold: 0.15 });
+    revealEls.forEach((el) => io.observe(el));
+  }
 
   renderLang('pt');
 })();

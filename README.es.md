@@ -1,8 +1,8 @@
 <div align="center">
-  <img src="public/favicon.svg" alt="Cofre" width="128" height="128" />
-  <h1>Cofre</h1>
-  <p><strong>Identidad, SSO OIDC, RBAC, auditoría y cobro de suscripciones en Cloudflare Workers + D1.</strong></p>
-  <p>Una capa de cuentas para varias apps, en tu propia cuenta de Cloudflare.</p>
+  <img src="public/favicon.svg" alt="Moldra" width="128" height="128" />
+  <h1>Moldra</h1>
+  <p><strong>Base para construir un SaaS: SSO OIDC, RBAC, auditoría, passkeys, MFA y cobro de suscripciones en Cloudflare Workers + D1.</strong></p>
+  <p>Identidad y cobro ya vienen listos; tú construyes el producto encima, en tu propia cuenta de Cloudflare.</p>
   <p>
     <a href="#inicio-rápido">Inicio rápido</a> ·
     <a href="README.md#configuration">Configuración</a> ·
@@ -17,12 +17,12 @@
 </div>
 
 <div align="center">
-  <img src="docs/assets/preview.gif" alt="Flujo de Cofre: registro, inicio de sesión con MFA, panel, consentimiento OIDC y pantallas de pago" width="760" />
+  <img src="docs/assets/preview.gif" alt="Flujo de Moldra: registro, inicio de sesión con MFA, panel, consentimiento OIDC y pantallas de pago" width="760" />
 </div>
 
 ## Qué es
 
-Un IAM y proveedor OpenID Connect autoalojado en TypeScript (Hono, Drizzle ORM, D1): autenticación con MFA y passkeys, organizaciones, invitaciones, RBAC, sesiones revocables, auditoría y cobro de planes con Stripe y Mercado Pago. Los datos de la tarjeta nunca pasan por Cofre y las facturas solo cambian mediante webhooks firmados.
+Moldra es una base para construir un SaaS: la capa de identidad y cobro que escribirías primero. Un IAM y proveedor OpenID Connect autoalojado en TypeScript (Hono, Drizzle ORM, D1): autenticación con MFA y passkeys, organizaciones, invitaciones, RBAC, sesiones revocables, auditoría y cobro de planes con Stripe y Mercado Pago. Los datos de la tarjeta nunca pasan por Moldra y las facturas solo cambian mediante webhooks firmados.
 
 ## Inicio rápido
 
@@ -64,6 +64,6 @@ Los sustitutos de Stripe, Mercado Pago y SMTP existen solo en las pruebas.
 | ![checkout-stripe](docs/screenshots/checkout-stripe.png) | ![checkout-mp](docs/screenshots/checkout-mp.png) |
 | ![auditoria](docs/screenshots/auditoria.png) | ![mobile](docs/screenshots/mobile.png) |
 
-Decisiones en [`docs/decisions.md`](docs/decisions.md). Seguridad: [`SECURITY.md`](SECURITY.md). Licencia: [MIT](LICENSE).
+Renombrado desde Cofre: el repositorio de GitHub y la base D1 (`cofre-db`) conservan el nombre anterior, porque renombrar la base exige una migración destructiva. Decisiones en [`docs/decisions.md`](docs/decisions.md). Seguridad: [`SECURITY.md`](SECURITY.md). Licencia: [MIT](LICENSE).
 
 Creado por [Edson Cantuária](https://edsondev.com.br).

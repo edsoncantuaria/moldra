@@ -22,12 +22,11 @@
     document.getElementById('score-badge').textContent = `● ${securityScore}/100`;
 
     const r = 46; const circ = 2 * Math.PI * r; const offset = circ * (1 - securityScore / 100);
-    let ticks = '';
-    for (let i = 0; i < 12; i++) ticks += `<line x1="60" y1="6" x2="60" y2="12" stroke="#B08D3C" stroke-width="${i % 3 === 0 ? 2.2 : 1.3}" transform="rotate(${i * 30} 60 60)"/>`;
     document.getElementById('security-dial-svg').innerHTML = `<svg width="128" height="128" viewBox="0 0 120 120" role="img" aria-label="Pontuação ${securityScore} de 100">
-      <circle cx="60" cy="60" r="56" fill="none" stroke="var(--linha)" stroke-width="1.5"/>${ticks}
+      <circle cx="60" cy="60" r="56" fill="none" stroke="var(--linha)" stroke-width="1.5"/>
+      <circle cx="60" cy="60" r="34" fill="none" stroke="var(--linha)" stroke-width="1"/>
       <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--surface-soft)" stroke-width="8"/>
-      <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--latao)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" transform="rotate(-90 60 60)"/>
+      <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--ok)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" transform="rotate(-90 60 60)"/>
       <text x="60" y="58" text-anchor="middle" font-family="Source Serif 4, serif" font-weight="700" font-size="25" fill="var(--tinta)">${securityScore}</text>
       <text x="60" y="75" text-anchor="middle" font-family="Schibsted Grotesk, sans-serif" font-size="11" fill="var(--muted)">de 100</text></svg>`;
 
@@ -230,7 +229,7 @@
       const host = document.getElementById('roles-list');
       host.innerHTML = rolesData.map((r) => {
         const active = r.id === selectedId;
-        return `<button type="button" class="card" data-rid="${C.esc(r.id)}" style="text-align:left;width:100%;border-color:${active ? 'var(--latao)' : 'var(--linha)'};border-width:${active ? '2px' : '1px'};">
+        return `<button type="button" class="card" data-rid="${C.esc(r.id)}" style="text-align:left;width:100%;border-color:${active ? 'var(--ouro)' : 'var(--linha)'};border-width:${active ? '2px' : '1px'};">
           <div class="flex items-center justify-between gap-2"><strong>${C.esc(r.name)}</strong><span class="badge ${active ? 'badge-atual' : 'badge-pendente'}">${r.userCount} usuário(s)</span></div>
           <p class="muted mt-1" style="font-size:0.83rem;">${C.esc(r.description)}</p></button>`;
       }).join('');

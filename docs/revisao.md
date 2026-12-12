@@ -1,5 +1,7 @@
 # Revisão Independente — Cofre
 
+> Documento histórico, escrito antes do rebrand para Moldra; os nomes antigos foram mantidos.
+
 > Registro histórico da revisão da versão 1.0.0. Cobrança, e-mail e seed mudaram na 2.0.0; veja `docs/decisions.md` e o `CHANGELOG.md`.
 
 > Validação independente pelo orquestrador, 09/12/2026. Comandos rodados no PC Casa

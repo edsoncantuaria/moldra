@@ -30,13 +30,13 @@ test('login -> MFA -> painel sem animação bloqueante + invariantes visuais Neo
   // Ícones oficiais inline Google e GitHub
   await expect(page.locator('#step-credentials svg.social-icon')).toHaveCount(2);
 
-  // Botão primário: raio 9px (8-10px) e texto verde-cofre profundo #0F261C
+  // Botão primário: pílula e texto verde-cofre profundo #0C2018
   const btnStyle = await page.locator('#btn-submit-login').evaluate((el) => {
     const cs = window.getComputedStyle(el);
     return { radius: cs.borderRadius, color: cs.color };
   });
-  expect(btnStyle.radius).toBe('9px');
-  expect(btnStyle.color).toBe('rgb(15, 38, 28)');
+  expect(btnStyle.radius).toBe('999px');
+  expect(btnStyle.color).toBe('rgb(12, 32, 24)');
 
   // Login -> MFA -> Painel sem overlay bloqueante do disco de 6 cliques
   await page.fill('#login-email', 'mariana@demo.moldra.app');

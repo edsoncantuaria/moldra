@@ -8,68 +8,134 @@ export interface LandingAppItem {
   loginsMonth: number;
 }
 
-const FEATURES: Array<[string, string, string]> = [
-  ['Login e-mail/senha', 'PBKDF2-SHA256 via WebCrypto, força de senha e rate limit.', '/login'],
-  ['Link mágico', 'Acesso sem senha por token de uso único (15 min).', '/login'],
-  ['Google e GitHub', 'OAuth 2.0 real via env ou estado honesto não configurado.', '/login'],
-  ['MFA TOTP + Passkeys', 'RFC 6238 com QR SVG no servidor, 10 códigos e WebAuthn.', '/seguranca'],
+type Feature = [title: string, desc: string, href: string];
+
+const FEATURE_GROUPS: Array<{ title: string; items: Feature[] }> = [
+  {
+    title: 'Acesso',
+    items: [
+      ['Login e-mail/senha', 'PBKDF2-SHA256 via WebCrypto, força de senha e rate limit.', '/login'],
+      ['Link mágico', 'Acesso sem senha por token de uso único (15 min).', '/login'],
+      ['Google e GitHub', 'OAuth 2.0 real via env ou estado honesto não configurado.', '/login'],
+      [
+        'MFA TOTP + Passkeys',
+        'RFC 6238 com QR SVG no servidor, 10 códigos e WebAuthn.',
+        '/seguranca',
+      ],
+    ],
+  },
+  {
+    title: 'Protocolo',
+    items: [
+      [
+        'SSO OAuth 2.0 / OIDC',
+        'Endpoints /authorize, /token, /userinfo e /jwks.json (ES256).',
+        '/consentimento',
+      ],
+      [
+        'Aplicações e rotação',
+        'client_secret exibido uma vez (hash no D1) e rotação auditada.',
+        '/apps',
+      ],
+    ],
+  },
+  {
+    title: 'Governança',
+    items: [
+      [
+        'RBAC por matriz',
+        '4 papéis base + funções personalizadas com checagem no servidor.',
+        '/papeis',
+      ],
+      [
+        'Convites e usuários',
+        'Convite por token com papel definido, bloqueio e redefinição.',
+        '/usuarios',
+      ],
+      ['Sessões ativas', 'Token opaco em cookie HttpOnly e revogação imediata.', '/sessoes'],
+      [
+        'Auditoria com CSV/JSON',
+        'Trilha persistida no D1 com filtros e exportação real.',
+        '/auditoria',
+      ],
+      [
+        'Recuperação de senha',
+        'Fluxo real em 4 etapas com token de uso único e expiração.',
+        '/recuperacao',
+      ],
+    ],
+  },
+  {
+    title: 'Cobrança e plataforma',
+    items: [
+      [
+        'Stripe + Mercado Pago',
+        'Cartão à vista/parcelado/50%+50% e Pix via Mercado Pago.',
+        '/planos',
+      ],
+      [
+        'Cloudflare Workers + D1',
+        'Execução na borda com Drizzle ORM e migrations versionadas.',
+        '/configuracoes',
+      ],
+      [
+        'Testes e CI completo',
+        'Vitest, Playwright e2e, lint, typecheck e wrangler dry-run.',
+        '/painel',
+      ],
+    ],
+  },
+];
+
+const ENDPOINTS: Array<[path: string, role: string]> = [
+  ['/.well-known/openid-configuration', 'Descoberta'],
+  ['/authorize', 'Consentimento e código de uso único'],
+  ['/token', 'Troca do código por JWT ES256 e refresh'],
+  ['/userinfo', 'Claims do usuário autorizado'],
+  ['/jwks.json', 'Chaves públicas para validar os tokens'],
+];
+
+const STEPS: Array<[key: string, title: string, desc: string, href: string, cta: string]> = [
   [
-    'SSO OAuth 2.0 / OIDC',
-    'Endpoints /authorize, /token, /userinfo e /jwks.json (ES256).',
+    'stepSignup',
+    'Cadastre',
+    'Organização, usuários, convites e papéis (RBAC por matriz) já vêm modelados no D1.',
+    '/cadastro',
+    'Criar organização',
+  ],
+  [
+    'stepSignin',
+    'Entre',
+    'Senha, link mágico, Google ou GitHub, com TOTP, passkeys e sessões HttpOnly revogáveis.',
+    '/login',
+    'Abrir o console',
+  ],
+  [
+    'stepConnect',
+    'Conecte',
+    'Seus produtos pedem acesso por OAuth 2.0 / OIDC e o usuário vê uma tela de consentimento pronta.',
     '/consentimento',
-  ],
-  [
-    'Aplicações e rotação',
-    'client_secret exibido uma vez (hash no D1) e rotação auditada.',
-    '/apps',
-  ],
-  [
-    'RBAC por matriz',
-    '4 papéis base + funções personalizadas com checagem no servidor.',
-    '/papeis',
-  ],
-  [
-    'Convites e usuários',
-    'Convite por token com papel definido, bloqueio e redefinição.',
-    '/usuarios',
-  ],
-  ['Sessões ativas', 'Token opaco em cookie HttpOnly e revogação imediata.', '/sessoes'],
-  [
-    'Auditoria com CSV/JSON',
-    'Trilha persistida no D1 com filtros e exportação real.',
-    '/auditoria',
-  ],
-  [
-    'Recuperação de senha',
-    'Fluxo real em 4 etapas com token de uso único e expiração.',
-    '/recuperacao',
-  ],
-  ['Stripe + Mercado Pago', 'Cartão à vista/parcelado/50%+50% e Pix via Mercado Pago.', '/planos'],
-  [
-    'Cloudflare Workers + D1',
-    'Execução na borda com Drizzle ORM e migrations versionadas.',
-    '/configuracoes',
-  ],
-  [
-    'Testes e CI completo',
-    'Vitest, Playwright e2e, lint, typecheck e wrangler dry-run.',
-    '/painel',
+    'Ver o consentimento',
   ],
 ];
 
-export function renderLandingPage(apps: LandingAppItem[], appUrl: string): string {
-  const orbitHtml = apps
-    .map(
-      (app, idx) =>
-        `<a href="/consentimento?app=${encodeURIComponent(app.id)}" class="orbit-app ${idx === 0 ? 'lit' : ''}" data-orbit-idx="${idx}">
+function renderHeroNodes(apps: LandingAppItem[]): string {
+  return apps
+    .map((app, idx) => {
+      const angle = Math.round(-90 + (360 / apps.length) * idx);
+      return `<li class="orbit-slot" style="--a:${angle}deg;">
+        <a href="/consentimento?app=${encodeURIComponent(app.id)}" class="orbit-app ${idx === 0 ? 'lit' : ''}" data-orbit-idx="${idx}">
           <span class="dot" aria-hidden="true"></span>
           <span>${escapeHtml(app.name)}</span>
-          <span class="mono" style="font-size:0.72rem;opacity:0.75;">${app.loginsMonth}</span>
-        </a>`,
-    )
+          <span class="mono orbit-count">${app.loginsMonth}</span>
+        </a>
+      </li>`;
+    })
     .join('');
+}
 
-  const hubAppsHtml = apps
+function renderConnectedApps(apps: LandingAppItem[]): string {
+  return apps
     .map(
       (app) =>
         `<a href="/consentimento?app=${encodeURIComponent(app.id)}" class="todo-item">
@@ -81,16 +147,41 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
         </a>`,
     )
     .join('');
+}
 
-  const featuresHtml = FEATURES.map(
-    ([title, desc, href]) =>
-      `<a href="${href}" class="col-4 card" style="display:block;">
-        <h3 style="font-size:1.02rem;margin-bottom:0.35rem;">${escapeHtml(title)}</h3>
-        <p class="muted" style="font-size:0.86rem;">${escapeHtml(desc)}</p>
-      </a>`,
+function renderSteps(): string {
+  return STEPS.map(
+    ([key, title, desc, href, cta], idx) =>
+      `<li class="step" data-ring="${idx + 1}">
+        <span class="step-index mono" aria-hidden="true">0${idx + 1}</span>
+        <div>
+          <h3 data-i18n="${key}">${escapeHtml(title)}</h3>
+          <p class="muted">${escapeHtml(desc)}</p>
+          <a class="step-link" href="${href}">${escapeHtml(cta)} →</a>
+        </div>
+      </li>`,
   ).join('');
+}
 
-  const plansHtml = PLANS_CATALOG.plans
+function renderFeatureGroups(): string {
+  return FEATURE_GROUPS.map(
+    (group, idx) =>
+      `<div class="feat-group reveal">
+        <h3 class="feat-head"><span class="ring-mark ring-mark-${idx + 1}" aria-hidden="true"></span>${escapeHtml(group.title)}</h3>
+        <ul class="feat-list">
+          ${group.items
+            .map(
+              ([title, desc, href]) =>
+                `<li><a href="${href}"><strong>${escapeHtml(title)}</strong><span>${escapeHtml(desc)}</span></a></li>`,
+            )
+            .join('')}
+        </ul>
+      </div>`,
+  ).join('');
+}
+
+function renderPlans(): string {
+  return PLANS_CATALOG.plans
     .map(
       (p) =>
         `<div class="col-4 card plan-card ${p.id === 'pro' ? 'current' : ''}">
@@ -105,7 +196,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
             </div>
             <p class="muted mt-1" style="font-size:0.86rem;">${escapeHtml(p.summary)}</p>
             <ul class="plan-features">
-              ${p.features.map((f) => `<li><span aria-hidden="true" style="color:var(--latao);">✓</span><span>${escapeHtml(f)}</span></li>`).join('')}
+              ${p.features.map((f) => `<li><span aria-hidden="true" style="color:var(--ok);">✓</span><span>${escapeHtml(f)}</span></li>`).join('')}
             </ul>
           </div>
           <div class="mt-2">
@@ -116,6 +207,13 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
         </div>`,
     )
     .join('');
+}
+
+export function renderLandingPage(apps: LandingAppItem[], appUrl: string): string {
+  const endpointsHtml = ENDPOINTS.map(
+    ([path, role]) =>
+      `<div class="endpoint"><dt class="mono">${escapeHtml(path)}</dt><dd>${escapeHtml(role)}</dd></div>`,
+  ).join('');
 
   const content = `<header class="landing-header">
     <div class="landing-header-inner">
@@ -125,7 +223,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
       </a>
       <nav class="landing-nav" aria-label="Navegação principal">
         <a href="#como-funciona" data-i18n="navHow">Como funciona</a>
-        <a href="#sso" data-i18n="navSso">SSO</a>
+        <a href="#sso" data-i18n="navSso">Protocolo</a>
         <a href="#recursos" data-i18n="navFeatures">Recursos</a>
         <a href="#planos" data-i18n="navPlans">Planos</a>
         <a href="#faq" data-i18n="navFaq">Perguntas</a>
@@ -136,10 +234,6 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
           <button type="button" class="lang-btn" data-lang="en">EN</button>
           <button type="button" class="lang-btn" data-lang="es">ES</button>
         </div>
-        <button type="button" class="btn btn-soft btn-sm" data-theme-toggle aria-pressed="false">
-          <span aria-hidden="true">◐</span>
-          <span data-theme-label>Escuro</span>
-        </button>
         <a class="btn btn-primary btn-sm" href="/login" data-i18n="navEnter">Entrar</a>
       </div>
     </div>
@@ -147,129 +241,82 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
 
   <main>
     <section class="hero-section">
-      <div class="container hero-grid">
-        <div>
-          <span class="badge badge-atual" style="margin-bottom:0.9rem;">IAM · Single Sign-On · Cloudflare Workers + D1</span>
-          <h1 data-i18n="heroTitle">Um login para todos os seus apps</h1>
-          <p class="hero-sub" data-i18n="heroSub">Moldra centraliza autenticação, SSO OIDC, papéis, auditoria e cobrança em Cloudflare Workers e D1 — feito para servir todos os seus produtos com uma única conta.</p>
-          <div class="flex items-center gap-2 wrap mt-3">
+      <div class="hero-stage">
+        <div id="hero-dial" class="hero-rings dial-spinning" data-hero-dial-slot="1000"></div>
+        <div class="hero-core">
+          <span class="badge badge-atual" data-i18n="heroTag">Base para SaaS · IAM · SSO · Cobrança</span>
+          <h1 data-i18n="heroTitle">Identidade e cobrança prontas. Você constrói o produto.</h1>
+          <p class="hero-sub" data-i18n="heroSub">Moldra é a base para construir um SaaS: OAuth 2.0 / OIDC, RBAC, auditoria, passkeys, MFA e cobrança por Stripe e Mercado Pago, em Cloudflare Workers + D1.</p>
+          <div class="hero-actions">
             <a class="btn btn-primary btn-lg" href="/cadastro" data-i18n="heroCtaPrimary">Criar conta grátis</a>
-            <a class="btn btn-soft btn-lg" href="/login" style="background:rgba(244,241,232,0.12);color:#F4F1E8;" data-i18n="heroCtaSecondary">Entrar no console</a>
+            <a class="btn btn-outline btn-lg" href="/login" data-i18n="heroCtaSecondary">Abrir o console</a>
           </div>
-          <p style="margin-top:1.1rem;font-size:0.84rem;color:#B6C2B5;">
-            <span data-i18n="heroDemoLead">Provedor OAuth 2.0 / OpenID Connect para os seus produtos.</span>
-            <a href="/consentimento" style="color:var(--latao-claro);text-decoration:underline;white-space:nowrap;" data-i18n="heroSsoLink">Testar o consentimento SSO →</a>
-          </p>
+          <a class="hero-link" href="/consentimento" data-i18n="heroSsoLink">Ver o fluxo de consentimento →</a>
         </div>
-        <div class="hero-orbit" aria-label="Disco do moldra conectado às aplicações">
-          <div id="hero-dial" class="dial-spinning" data-hero-dial-slot="172"></div>
-          <div style="font-size:0.84rem;color:#CBD5C8;text-align:center;" data-i18n="heroDialCaption">
-            Uma sessão verificada autoriza cada aplicação em sequência
-          </div>
-          <div class="hero-apps-ring" id="hero-apps-ring">${orbitHtml}</div>
-        </div>
+        <ul class="hero-nodes" id="hero-apps-ring" aria-label="Aplicações conectadas a esta instância">${renderHeroNodes(apps)}</ul>
       </div>
     </section>
 
     <section class="landing-section" id="como-funciona">
-      <div class="container">
-        <div class="page-head">
-          <div>
-            <h2 data-i18n="howTitle">Cadastre · Entre · Conecte</h2>
-            <p class="lead" data-i18n="howSub">Três verbos, zero rodeio: o usuário cria a conta uma vez e entra em qualquer aplicação autorizada.</p>
-          </div>
-        </div>
-        <div class="grid-12 stagger">
-          <div class="col-4 card">
-            <div class="flex items-center justify-between mb-1"><h3>1. Cadastre</h3><span class="badge badge-ativo">✓ Organização</span></div>
-            <p class="muted" style="font-size:0.88rem;margin-bottom:0.9rem;">Crie a organização, convide a equipe e defina papéis sem repetir cadastro por sistema.</p>
-            <div class="frame-preview">
-              <div class="frame-bar"><span>Moldra · Usuários</span><span class="mono">torra-clara</span></div>
-              <div class="frame-body" style="font-size:0.8rem;display:flex;flex-direction:column;gap:0.45rem;">
-                <div class="flex items-center justify-between"><span><strong>Mariana Lopes</strong> · Administrador</span><span class="badge badge-ativo">✓ Ativo</span></div>
-                <div class="flex items-center justify-between"><span><strong>Rafael Torres</strong> · Gerente</span><span class="badge badge-ativo">✓ Ativo</span></div>
-                <div class="flex items-center justify-between"><span><strong>Fernanda Alves</strong> · Convite</span><span class="badge badge-pendente">○ Pendente</span></div>
-              </div>
-            </div>
-          </div>
-          <div class="col-4 card">
-            <div class="flex items-center justify-between mb-1"><h3>2. Entre</h3><span class="badge badge-ativo">✓ MFA + Passkey</span></div>
-            <p class="muted" style="font-size:0.88rem;margin-bottom:0.9rem;">Senha, link mágico, Google ou GitHub protegidos por TOTP, passkeys e sessões controladas.</p>
-            <div class="frame-preview">
-              <div class="frame-bar"><span>Moldra · Verificação</span><span class="mono">TOTP</span></div>
-              <div class="frame-body" style="font-size:0.8rem;display:flex;flex-direction:column;gap:0.5rem;">
-                <div class="muted">Sessão HttpOnly + RFC 6238</div>
-                <div style="padding:0.45rem 0.65rem;border-radius:8px;background:var(--surface-soft);border:1px solid var(--linha);text-align:center;" class="mono">• • • • • •</div>
-                <div class="flex items-center justify-between"><span class="muted">Revogação imediata</span><span class="badge badge-atual">● Esta sessão</span></div>
-              </div>
-            </div>
-          </div>
-          <div class="col-4 card">
-            <div class="flex items-center justify-between mb-1"><h3>3. Conecte</h3><span class="badge badge-ativo">✓ OIDC</span></div>
-            <p class="muted" style="font-size:0.88rem;margin-bottom:0.9rem;">Cada app pede só os escopos necessários em uma tela clara de consentimento.</p>
-            <div class="frame-preview">
-              <div class="frame-bar"><span>Moldra · Consentimento</span><span class="mono">Quita</span></div>
-              <div class="frame-body" style="font-size:0.8rem;display:flex;flex-direction:column;gap:0.55rem;">
-                <div><strong>Quita</strong> solicita acesso à sua conta</div>
-                <div class="scope-list"><span class="scope-tag">openid</span><span class="scope-tag">profile</span><span class="scope-tag">email</span></div>
-                <div class="flex gap-1"><a href="/consentimento" class="btn btn-primary btn-sm">Permitir</a><a href="/apps" class="btn btn-soft btn-sm">Ver apps</a></div>
-              </div>
-            </div>
-          </div>
+      <div class="ring-rule" aria-hidden="true"></div>
+      <div class="container how-grid">
+        <figure class="rings-figure reveal" aria-hidden="true">
+          <svg viewBox="0 0 400 400">
+            <circle class="rf-ring rf-3" cx="200" cy="200" r="190"/>
+            <circle class="rf-ring rf-2" cx="200" cy="200" r="130"/>
+            <circle class="rf-ring rf-1" cx="200" cy="200" r="70"/>
+            <circle class="rf-core" cx="200" cy="200" r="14"/>
+            <text x="200" y="128" text-anchor="middle" class="rf-num">01</text>
+            <text x="200" y="68" text-anchor="middle" class="rf-num">02</text>
+            <text x="200" y="8" text-anchor="middle" class="rf-num">03</text>
+          </svg>
+        </figure>
+        <div>
+          <h2 data-i18n="howTitle">Cadastre · Entre · Conecte</h2>
+          <p class="lead" data-i18n="howSub">Três anéis, do núcleo para fora: o usuário cria a conta uma vez e entra em qualquer aplicação autorizada.</p>
+          <ol class="steps">${renderSteps()}</ol>
         </div>
       </div>
     </section>
 
-    <section class="landing-section alt" id="sso">
-      <div class="container">
-        <div class="page-head">
+    <section class="landing-section" id="sso">
+      <div class="ring-rule" aria-hidden="true"></div>
+      <div class="container sso-grid">
+        <div>
           <div class="page-head-title">
-            <h2>Um login, todos os apps</h2>
+            <h2 data-i18n="ssoTitle">Um provedor OIDC, todos os seus apps</h2>
             <button type="button" class="info-btn" aria-label="Sobre o consentimento OIDC" aria-expanded="false"
               data-popover-title="Como o consentimento OIDC funciona"
               data-popover-body="Quando você abre um app conectado, ele redireciona para /authorize com client_id e escopos. O Moldra confirma sua sessão, exibe o consentimento e emite um código de uso único trocado em /token por JWT ES256.">i</button>
           </div>
-          <a href="/consentimento" class="btn btn-outline btn-sm">Abrir tela de consentimento →</a>
+          <p class="lead" data-i18n="ssoSub">Qualquer app OAuth 2.0 / OpenID Connect se conecta pelos endpoints padrão. As chaves são ES256 e o client_secret aparece uma única vez.</p>
+          <dl class="endpoints">${endpointsHtml}</dl>
+          <a href="/consentimento" class="btn btn-outline btn-sm mt-2">Abrir tela de consentimento →</a>
         </div>
-        <div class="hub-diagram">
-          <div class="card">
-            <h3 style="margin-bottom:0.65rem;">Identidade única</h3>
-            <p class="muted" style="font-size:0.88rem;margin-bottom:0.85rem;">Sua conta carrega papel, MFA, política de sessão e assinatura da organização.</p>
-            <div class="card-soft" style="font-size:0.84rem;">
-              <strong>Sua organização</strong><br>
-              <span class="mono muted">/.well-known/openid-configuration</span>
-              <div class="flex gap-1 wrap mt-1"><span class="badge badge-ativo">✓ ES256</span><span class="badge badge-atual">● OIDC</span></div>
-            </div>
-          </div>
-          <div class="flex items-center justify-between" style="flex-direction:column;gap:0.6rem;text-align:center;">
-            <div data-dial-slot="78"></div>
-            <span class="mono" style="font-size:0.78rem;color:var(--muted);">OAuth 2.0 / OIDC</span>
-          </div>
-          <div class="card">
-            <h3 style="margin-bottom:0.65rem;">Aplicações conectadas</h3>
-            <div style="display:flex;flex-direction:column;gap:0.5rem;">${hubAppsHtml}</div>
-          </div>
+        <div>
+          <h3 class="apps-head" data-i18n="ssoApps">Aplicações conectadas a esta instância</h3>
+          <div class="apps-list">${renderConnectedApps(apps)}</div>
         </div>
       </div>
     </section>
 
     <section class="landing-section" id="recursos">
+      <div class="ring-rule" aria-hidden="true"></div>
       <div class="container">
         <div class="page-head">
-          <div><h2>O que vem dentro</h2><p class="lead">Escopo real implementado em Cloudflare Workers + D1, sem módulo fantasma.</p></div>
+          <div><h2 data-i18n="featTitle">O que vem dentro</h2><p class="lead" data-i18n="featSub">Escopo real implementado em Cloudflare Workers + D1, sem módulo fantasma.</p></div>
           <a href="/painel" class="btn btn-soft btn-sm">Abrir console</a>
         </div>
-        <div class="grid-12">${featuresHtml}</div>
+        <div class="feat-grid">${renderFeatureGroups()}</div>
       </div>
     </section>
 
-    <section class="landing-section alt" id="planos">
+    <section class="landing-section" id="planos">
+      <div class="ring-rule" aria-hidden="true"></div>
       <div class="container">
         <div class="page-head">
           <div>
-            <div class="flex items-center gap-2 wrap">
-              <h2 data-i18n="plansTitle">Planos</h2>
-            </div>
+            <h2 data-i18n="plansTitle">Planos</h2>
             <p class="lead" data-i18n="plansNote">Preços mensais em reais, pagos no cartão ou Pix.</p>
           </div>
           <div class="flex gap-1 wrap">
@@ -277,30 +324,26 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
             <a href="/checkout-mp" class="btn btn-soft btn-sm">Pagar com Mercado Pago (Pix)</a>
           </div>
         </div>
-        <div class="grid-12">${plansHtml}</div>
+        <div class="grid-12">${renderPlans()}</div>
       </div>
     </section>
 
     <section class="landing-section" id="faq">
+      <div class="ring-rule" aria-hidden="true"></div>
       <div class="container" style="max-width:860px;">
         <h2 data-i18n="faqTitle" style="margin-bottom:1.1rem;">Perguntas diretas</h2>
         <div id="faq-list"></div>
       </div>
     </section>
 
-    <section class="landing-section alt" style="border-bottom:0;">
-      <div class="container">
-        <div class="card" style="background:var(--verde-cofre);color:#F4F1E8;border-color:var(--verde-profundo);padding:2rem;">
-          <div class="flex items-center justify-between wrap gap-3">
-            <div>
-              <h2 style="color:#F4F1E8;" data-i18n="ctaFinalTitle">Abra o seu moldra</h2>
-              <p style="color:#CBD5C8;margin-top:0.45rem;max-width:56ch;" data-i18n="ctaFinalSub">Explore o console da organização, teste o consentimento SSO e cobre assinaturas em cartão ou Pix.</p>
-            </div>
-            <div class="flex gap-2 wrap">
-              <a class="btn btn-primary btn-lg" href="/login">Entrar no console</a>
-              <a class="btn btn-soft btn-lg" href="/cadastro" style="background:rgba(244,241,232,0.12);color:#F4F1E8;">Criar conta</a>
-            </div>
-          </div>
+    <section class="cta-final">
+      <div class="cta-rings" aria-hidden="true"></div>
+      <div class="container cta-body reveal">
+        <h2 data-i18n="ctaFinalTitle">Comece pela base, construa o resto</h2>
+        <p data-i18n="ctaFinalSub">Suba o Worker, abra o console, teste o consentimento OIDC e cobre assinaturas em cartão ou Pix.</p>
+        <div class="flex gap-2 wrap" style="justify-content:center;">
+          <a class="btn btn-primary btn-lg" href="/login" data-i18n="heroCtaSecondary">Abrir o console</a>
+          <a class="btn btn-outline btn-lg" href="/cadastro">Criar conta</a>
         </div>
       </div>
     </section>
@@ -308,7 +351,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
 
   <footer class="landing-footer">
     <div class="container flex items-center justify-between wrap gap-2">
-      <div><strong>Moldra</strong> — IAM com SSO por Edson Cantuária · <a href="https://edsondev.com.br" target="_blank" rel="noopener noreferrer">edsondev.com.br</a></div>
+      <div><strong>Moldra</strong> — base de IAM/SSO e cobrança por Edson Cantuária · <a href="https://edsondev.com.br" target="_blank" rel="noopener noreferrer">edsondev.com.br</a></div>
       <div class="flex items-center gap-2 wrap">
         <span>Pagamentos por Stripe e Mercado Pago.</span>
         <a href="https://github.com/edsoncantuaria/edsoncantuaria/issues/11" target="_blank" rel="noopener noreferrer">Issue #11</a>
@@ -317,7 +360,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
   </footer>`;
 
   return renderPageShell({
-    title: 'Moldra — Um login para todos os seus apps',
+    title: 'Moldra — Base de IAM/SSO e cobrança para construir seu SaaS',
     canonicalUrl: `${appUrl}/`,
     pageAttr: 'landing',
     content,

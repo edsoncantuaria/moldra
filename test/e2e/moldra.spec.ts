@@ -50,29 +50,29 @@ test('health endpoint e discovery OIDC respondem corretamente', async ({ request
   expect(jwksBody.keys[0]?.alg).toBe('ES256');
 });
 
-test('landing PT/EN/ES, tema claro/escuro, reduced-motion e zero overflow em 1440/390', async ({
+test('landing PT/EN/ES, campo escuro único, reduced-motion e zero overflow em 1440/390', async ({
   page,
 }) => {
   const guards = attachGuards(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
 
-  await expect(page.locator('h1')).toContainText('Um login para todos os seus apps');
+  await expect(page.locator('h1')).toContainText('Identidade e cobrança prontas');
   const overflowDesktop = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth,
   );
   expect(overflowDesktop).toBe(false);
 
   await page.click('.lang-btn[data-lang="en"]');
-  await expect(page.locator('h1')).toContainText('One login for all your apps');
+  await expect(page.locator('h1')).toContainText('Identity and billing, done');
   await page.click('.lang-btn[data-lang="es"]');
-  await expect(page.locator('h1')).toContainText('Un inicio de sesión para todas tus apps');
+  await expect(page.locator('h1')).toContainText('Identidad y cobros listos');
   await page.click('.lang-btn[data-lang="pt"]');
 
-  await page.click('[data-theme-toggle]');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.click('[data-theme-toggle]');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  // Campo verde-cofre escuro #0C2018 domina a página; não há alternância de tema.
+  await expect(page.locator('[data-theme-toggle]')).toHaveCount(0);
+  const bodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(bodyBg).toBe('rgb(12, 32, 24)');
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.reload();
@@ -267,15 +267,15 @@ test('fluxo completo autenticado: MFA, painel, apps, OIDC token/userinfo, billin
   expect(csvRes.status()).toBe(200);
   expect(await csvRes.text()).toContain('Hora,Ator,Tipo');
 
-  // Topbar mobile 390px sem overflow e sem sobreposição entre org-switcher e tema
+  // Topbar mobile 390px sem overflow e sem sobreposição entre org-switcher e avatar
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/painel');
   const mobileLayout = await page.evaluate(() => {
     const orgBtn = document.getElementById('org-menu-btn')?.getBoundingClientRect();
-    const themeBtn = document.querySelector('[data-theme-toggle]')?.getBoundingClientRect();
+    const avatarBtn = document.getElementById('avatar-menu-btn')?.getBoundingClientRect();
     return {
       overflow: document.documentElement.scrollWidth > window.innerWidth,
-      overlap: Boolean(orgBtn && themeBtn && orgBtn.right > themeBtn.left),
+      overlap: Boolean(orgBtn && avatarBtn && orgBtn.right > avatarBtn.left),
     };
   });
   expect(mobileLayout.overflow).toBe(false);
