@@ -29,8 +29,8 @@ Moldra é uma base para construir um SaaS: a camada de identidade e cobrança qu
 Node.js 24 + npm.
 
 ```bash
-git clone https://github.com/edsoncantuaria/cofre.git
-cd cofre
+git clone https://github.com/edsoncantuaria/moldra.git
+cd moldra
 npm ci
 npm run db:migrate:local
 npm run seed
@@ -128,6 +128,6 @@ O e2e sobe dublês locais de Stripe, Mercado Pago e SMTP (`test/e2e/doubles/`), 
 | ![checkout-stripe](docs/screenshots/checkout-stripe.png) | ![checkout-mp](docs/screenshots/checkout-mp.png) |
 | ![auditoria](docs/screenshots/auditoria.png) | ![mobile](docs/screenshots/mobile.png) |
 
-Renomeado de Cofre: o repositório no GitHub e o banco D1 (`cofre-db`) mantêm o nome antigo, porque renomear o banco exige migração destrutiva. Decisões em [`docs/decisions.md`](docs/decisions.md). Contribuição: [`CONTRIBUTING.md`](CONTRIBUTING.md). Segurança: [`SECURITY.md`](SECURITY.md). Licença: [MIT](LICENSE).
+Decisões em [`docs/decisions.md`](docs/decisions.md). Contribuição: [`CONTRIBUTING.md`](CONTRIBUTING.md). Segurança: [`SECURITY.md`](SECURITY.md). Licença: [MIT](LICENSE).
 
 Feito por [Edson Cantuária](https://edsondev.com.br).

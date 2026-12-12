@@ -29,8 +29,8 @@ Moldra es una base para construir un SaaS: la capa de identidad y cobro que escr
 Node.js 24 + npm.
 
 ```bash
-git clone https://github.com/edsoncantuaria/cofre.git
-cd cofre
+git clone https://github.com/edsoncantuaria/moldra.git
+cd moldra
 npm ci
 npm run db:migrate:local
 npm run seed
@@ -64,6 +64,6 @@ Los sustitutos de Stripe, Mercado Pago y SMTP existen solo en las pruebas.
 | ![checkout-stripe](docs/screenshots/checkout-stripe.png) | ![checkout-mp](docs/screenshots/checkout-mp.png) |
 | ![auditoria](docs/screenshots/auditoria.png) | ![mobile](docs/screenshots/mobile.png) |
 
-Renombrado desde Cofre: el repositorio de GitHub y la base D1 (`cofre-db`) conservan el nombre anterior, porque renombrar la base exige una migración destructiva. Decisiones en [`docs/decisions.md`](docs/decisions.md). Seguridad: [`SECURITY.md`](SECURITY.md). Licencia: [MIT](LICENSE).
+Decisiones en [`docs/decisions.md`](docs/decisions.md). Seguridad: [`SECURITY.md`](SECURITY.md). Licencia: [MIT](LICENSE).
 
 Creado por [Edson Cantuária](https://edsondev.com.br).

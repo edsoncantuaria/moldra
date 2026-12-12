@@ -18,11 +18,11 @@ export interface ConsentViewData {
 
 function getAppMonogram(name: string): string {
   const map: Record<string, string> = {
-    Quita: 'Q',
+    Nulva: 'N',
     'Dia 20': '20',
     Bancada: 'B',
     Zelo: 'Z',
-    POS: 'P',
+    Bipra: 'Bi',
   };
   return map[name.trim()] ?? name.trim().slice(0, 2).toUpperCase();
 }

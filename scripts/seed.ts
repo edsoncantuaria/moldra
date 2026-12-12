@@ -144,11 +144,11 @@ async function main(): Promise<void> {
 
   const demoApps = [
     {
-      id: 'app_quita',
-      name: 'Quita',
+      id: 'app_nulva',
+      name: 'Nulva',
       desc: 'Gestão financeira e conciliação de parcelas.',
-      cid: 'cli_quita_9f3a2c8e',
-      uri: 'https://quita.demo.moldra.app/auth/callback',
+      cid: 'cli_nulva_9f3a2c8e',
+      uri: 'https://nulva.demo.moldra.app/auth/callback',
       logins: 342,
       rot: now,
     },
@@ -180,11 +180,11 @@ async function main(): Promise<void> {
       rot: now,
     },
     {
-      id: 'app_pos',
-      name: 'POS',
+      id: 'app_bipra',
+      name: 'Bipra',
       desc: 'Frente de caixa das lojas físicas.',
-      cid: 'cli_pos_7e1c3a99',
-      uri: 'https://pos.demo.moldra.app/auth/callback',
+      cid: 'cli_bipra_7e1c3a99',
+      uri: 'https://bipra.demo.moldra.app/auth/callback',
       logins: 401,
       rot: staleDate,
     },

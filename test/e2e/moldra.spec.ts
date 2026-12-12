@@ -129,7 +129,7 @@ test('fluxo completo autenticado: MFA, painel, apps, OIDC token/userinfo, billin
 
   // Apps + criação + consentimento SSO + troca real em /token e /userinfo
   await page.goto('/apps');
-  await expect(page.locator('#apps-tbody')).toContainText('Quita');
+  await expect(page.locator('#apps-tbody')).toContainText('Nulva');
   await page.click('#btn-new-app');
   await page.fill('#na-name', 'App E2E');
   await page.fill('#na-uri', 'https://e2e.moldra.local/callback');

@@ -80,7 +80,7 @@ describe('RBAC e Auditoria', () => {
         actorEmail: 'joao@demo.moldra.app',
         type: 'aplicacao',
         action: 'Aplicação criada',
-        target: 'Quita',
+        target: 'Nulva',
         ip: '127.0.0.1',
         severity: 'normal',
         createdAt: '2026-12-09T13:00:00.000Z',
