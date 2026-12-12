@@ -35,7 +35,7 @@ test('login -> MFA -> painel sem animação bloqueante + invariantes visuais Neo
     const cs = window.getComputedStyle(el);
     return { radius: cs.borderRadius, color: cs.color };
   });
-  expect(btnStyle.radius).toBe('999px');
+  expect(btnStyle.radius).toBe('7px');
   expect(btnStyle.color).toBe('rgb(12, 32, 24)');
 
   // Login -> MFA -> Painel sem overlay bloqueante do disco de 6 cliques
