@@ -44,7 +44,7 @@ export function renderLoginPage(social: { google: boolean; github: boolean }): s
           <div class="field" id="password-group">
             <div class="flex items-center justify-between">
               <label for="login-password">Senha</label>
-              <a href="/recuperacao" style="font-size:0.82rem;color:var(--ouro);font-weight:600;">Esqueci a senha</a>
+              <a href="/recuperacao" style="font-size:0.82rem;color:var(--ouro);font-weight:600;">Recuperar senha</a>
             </div>
             <input class="input" id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Sua senha" required>
             <span class="field-error" id="err-login-password"></span>
@@ -166,12 +166,12 @@ export function renderCadastroPage(): string {
         <form id="form-org" novalidate>
           <div class="field">
             <label for="org-name">Nome da organização</label>
-            <input class="input" id="org-name" type="text" placeholder="Ex.: Minha Empresa" required>
+            <input class="input" id="org-name" type="text" placeholder="Ex.: Empresa Exemplo" required>
             <span class="field-error" id="err-org-name"></span>
           </div>
           <div class="field">
             <label for="org-slug">Identificador (slug)</label>
-            <input class="input mono" id="org-slug" type="text" placeholder="minha-empresa" required>
+            <input class="input mono" id="org-slug" type="text" placeholder="empresa-exemplo" required>
             <span class="field-hint">Usado nas URLs de login e callback da organização.</span>
             <span class="field-error" id="err-org-slug"></span>
           </div>
