@@ -104,7 +104,24 @@
       const k = el.getAttribute('data-i18n');
       if (dict[k]) el.textContent = dict[k];
     });
-    document.querySelectorAll('.lang-btn').forEach((b) => b.classList.toggle('active', b.dataset.lang === lang));
+    const NOMES = { pt: 'Português', en: 'English', es: 'Español' };
+    const BANDEIRAS = { pt: 'br', en: 'us', es: 'es' };
+    const CODIGOS = { pt: 'BR', en: 'EN', es: 'ES' };
+    const ROTULOS = { pt: 'Idioma', en: 'Language', es: 'Idioma' };
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      const ativo = b.dataset.lang === lang;
+      b.classList.toggle('active', ativo);
+      b.setAttribute('aria-selected', String(ativo));
+      b.querySelector('[data-lang-check]')?.remove();
+      if (ativo) b.insertAdjacentHTML('beforeend', '<span class="lang-check" data-lang-check aria-hidden="true">✓</span>');
+    });
+    const toggle = document.querySelector('[data-lang-toggle]');
+    if (toggle) {
+      toggle.setAttribute('aria-label', `${ROTULOS[lang]}: ${NOMES[lang]}`);
+      toggle.querySelector('[data-lang-flag]').src = `/img/flags/${BANDEIRAS[lang]}.svg`;
+      toggle.querySelector('[data-lang-code]').textContent = CODIGOS[lang];
+    }
+    document.querySelector('[data-lang-menu]')?.setAttribute('aria-label', ROTULOS[lang]);
     const faqEl = document.getElementById('faq-list');
     if (faqEl) {
       faqEl.innerHTML = dict.faq.map((item, i) => `<div class="faq-item ${i === 0 ? 'open' : ''}">
@@ -122,10 +139,29 @@
     }
   }
 
+  const langToggle = document.querySelector('[data-lang-toggle]');
+  const langMenu = document.querySelector('[data-lang-menu]');
+  const fecharLang = () => {
+    if (langMenu) langMenu.hidden = true;
+    langToggle?.setAttribute('aria-expanded', 'false');
+  };
+  langToggle?.addEventListener('click', () => {
+    const abrir = langMenu.hidden;
+    langMenu.hidden = !abrir;
+    langToggle.setAttribute('aria-expanded', String(abrir));
+  });
+  document.addEventListener('click', (ev) => {
+    if (!ev.target.closest('.lang-switch')) fecharLang();
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') fecharLang();
+  });
   document.querySelectorAll('.lang-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      fecharLang();
       renderLang(btn.dataset.lang);
-      C.toast('Idioma alterado para ' + btn.dataset.lang.toUpperCase());
+      const NOMES = { pt: 'Português', en: 'English', es: 'Español' };
+      C.toast('Idioma alterado para ' + NOMES[btn.dataset.lang]);
     });
   });
 

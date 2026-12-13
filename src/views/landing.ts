@@ -229,10 +229,13 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
         <a href="#faq" data-i18n="navFaq">Perguntas</a>
       </nav>
       <div class="flex items-center gap-2 wrap">
-        <div class="lang-switch" role="group" aria-label="Idioma">
-          <button type="button" class="lang-btn active" data-lang="pt">PT</button>
-          <button type="button" class="lang-btn" data-lang="en">EN</button>
-          <button type="button" class="lang-btn" data-lang="es">ES</button>
+        <div class="lang-switch">
+          <button type="button" class="lang-toggle" data-lang-toggle aria-haspopup="listbox" aria-expanded="false" aria-label="Idioma: Português"><img class="lang-flag" data-lang-flag src="/img/flags/br.svg" alt="" aria-hidden="true"><span data-lang-code>BR</span><span class="lang-caret" aria-hidden="true"></span></button>
+          <div class="lang-menu" role="listbox" aria-label="Idioma" data-lang-menu hidden>
+            <button type="button" class="lang-btn active" role="option" aria-selected="true" data-lang="pt"><img class="lang-flag" src="/img/flags/br.svg" alt="" aria-hidden="true"><span>Português</span><span class="lang-check" data-lang-check aria-hidden="true">✓</span></button>
+            <button type="button" class="lang-btn" role="option" aria-selected="false" data-lang="en"><img class="lang-flag" src="/img/flags/us.svg" alt="" aria-hidden="true"><span>English</span></button>
+            <button type="button" class="lang-btn" role="option" aria-selected="false" data-lang="es"><img class="lang-flag" src="/img/flags/es.svg" alt="" aria-hidden="true"><span>Español</span></button>
+          </div>
         </div>
         <a class="btn btn-primary btn-sm" href="/login" data-i18n="navEnter">Entrar</a>
       </div>
