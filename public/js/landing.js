@@ -1,109 +1,276 @@
 (function () {
+  'use strict';
   const C = window.Moldra;
   if (!C || document.body.dataset.page !== 'landing') return;
 
   const I18N = {
     pt: {
-      navHow: 'Como funciona', navSso: 'Protocolo', navFeatures: 'Recursos', navPlans: 'Planos', navFaq: 'Perguntas', navEnter: 'Entrar',
-      heroTag: 'Base para SaaS · IAM · SSO · Cobrança',
-      heroTitle: 'Identidade e cobrança prontas. Você constrói o produto.',
-      heroSub: 'Moldra é a base para construir um SaaS: OAuth 2.0 / OIDC, RBAC, auditoria, passkeys, MFA e cobrança por Stripe e Mercado Pago, em Cloudflare Workers + D1.',
-      heroCtaPrimary: 'Criar conta grátis', heroCtaSecondary: 'Abrir o console',
-      heroSsoLink: 'Ver o fluxo de consentimento →',
-      howTitle: 'Cadastre · Entre · Conecte',
-      howSub: 'Três anéis, do núcleo para fora: o usuário cria a conta uma vez e entra em qualquer aplicação autorizada.',
-      stepSignup: 'Cadastre', stepSignin: 'Entre', stepConnect: 'Conecte',
-      ssoTitle: 'Um provedor OIDC, todos os seus apps',
-      ssoSub: 'Qualquer app OAuth 2.0 / OpenID Connect se conecta pelos endpoints padrão. As chaves são ES256 e o client_secret aparece uma única vez.',
-      ssoApps: 'Aplicações conectadas a esta instância',
-      featTitle: 'O que vem dentro', featSub: 'Escopo real implementado em Cloudflare Workers + D1, sem módulo fantasma.',
-      plansTitle: 'Planos',
-      plansNote: 'Preços mensais em reais, pagos no cartão ou Pix.',
-      faqTitle: 'Perguntas diretas',
-      ctaFinalTitle: 'Comece pela base, construa o resto',
-      ctaFinalSub: 'Suba o Worker, abra o console, teste o consentimento OIDC e cobre assinaturas em cartão ou Pix.',
-      faq: [
-        { q: 'Onde ficam os dados?', a: 'No banco Cloudflare D1 da sua própria infraestrutura, com schema Drizzle versionado e exportação livre.' },
-        { q: 'Como sair do Moldra?', a: 'Você exporta organização, usuários, papéis, faturas e auditoria em JSON ou CSV a qualquer momento.' },
-        { q: 'Funciona com apps existentes?', a: 'Sim. Qualquer app OAuth 2.0 / OpenID Connect integra via /.well-known/openid-configuration, /authorize, /token e /userinfo.' },
-        { q: 'Como funciona o pagamento?', a: 'Cartão pelo Stripe ou Mercado Pago, à vista, parcelado ou 50% + 50%, e Pix pelo Mercado Pago. Os dados do cartão ficam no provedor.' },
-      ],
+      navAccess: 'Acesso',
+      navLayers: 'Camadas',
+      navPlans: 'Planos',
+      navEnter: 'Entrar',
+      heroEyebrow: 'IAM · SSO · MFA',
+      heroTitle: 'Uma chave.<br>Todas as <em>portas.</em>',
+      heroSub: 'Login único para cada aplicação, com papel e registro em cada entrada.',
+      popSso:
+        'SSO: a pessoa entra uma vez e o Moldra confirma identidade, verificação e permissão antes de abrir cada aplicação. Sessões podem ser revogadas a qualquer momento.',
+      ctaPrimary: 'Configurar acesso',
+      ctaSecondary: 'Ver papéis e auditoria',
+      statusBadge: 'Verificado',
+      statusText: 'identidade, MFA e permissão antes de abrir.',
+      step01Label: '01 · Identidade',
+      step01Title: 'Entrar uma vez',
+      step01Field: 'E-mail de trabalho',
+      step01Btn: 'Continuar com passkey',
+      step01Note: 'Exemplo interativo · sessão única',
+      step02Label: '02 · Verificação',
+      step02Title: 'Confirmar quem entra',
+      step02Btn: 'Confirmar código',
+      step02Note: 'Passkey reconhecida neste aparelho',
+      step03Label: '03 · Aplicação',
+      step03Title: 'Só o que o papel permite',
+      step03Note: 'Papel: <strong>Operação</strong> · sessão revogável · auditado',
+      tagAllowed: 'Autorizado',
+      tagDenied: 'Sem acesso',
+      orbit01: 'Identidade',
+      orbit02: 'Verificação',
+      orbit03: 'Aplicação',
+      cap01: 'Papéis e permissões',
+      cap02: 'Sessões revogáveis',
+      cap03: 'Auditoria de cada entrada',
+      layersEyebrow: 'Camadas do anel',
+      layersTitle: 'Cada volta do disco,<br>uma <em>trava</em> a mais.',
+      layer1Title: 'Papéis',
+      layer1Desc: 'Permissão por função, não por pessoa solta.',
+      layer1Tag: 'Ativo',
+      layer2Title: 'Sessões',
+      layer2Desc: 'Aparelho, local e revogação em um gesto.',
+      layer2Tag: 'Sob controle',
+      layer3Title: 'Auditoria',
+      layer3Desc: 'Quem entrou, onde e com qual papel.',
+      layer3Tag: 'Registrado',
+      popAud:
+        'Entradas, recusas, troca de papel e revogação de sessão ficam registradas com ator, aplicação e horário, prontas para exportação em CSV ou JSON.',
+      plansEyebrow: 'Planos',
+      plansTitle: 'Um cofre por<br><em>etapa</em> da operação.',
+      plansNote: 'Mensal em reais, no cartão ou Pix.',
+      planPopular: '● Mais usado',
+      planStart: 'Começar →',
+      planChoose: 'Assinar →',
+      closingTitle: 'Girar a chave<br>é <em>entrar.</em>',
+      closingSub: 'Identidade, verificação e permissão em uma sequência só.',
+      footerLeft: 'Moldra — identidade e acesso',
+      footerRight: 'SSO · MFA · Passkeys · Auditoria',
+      footerOidc: 'Fluxo OIDC',
     },
     en: {
-      navHow: 'How it works', navSso: 'Protocol', navFeatures: 'Features', navPlans: 'Plans', navFaq: 'FAQ', navEnter: 'Sign in',
-      heroTag: 'SaaS starter · IAM · SSO · Billing',
-      heroTitle: 'Identity and billing, done. You build the product.',
-      heroSub: 'Moldra is the starter for building a SaaS: OAuth 2.0 / OIDC, RBAC, audit logs, passkeys, MFA and billing through Stripe and Mercado Pago, on Cloudflare Workers + D1.',
-      heroCtaPrimary: 'Create free account', heroCtaSecondary: 'Open the console',
-      heroSsoLink: 'See the consent flow →',
-      howTitle: 'Sign up · Sign in · Connect',
-      howSub: 'Three rings, core outward: register once and sign in across every connected app with explicit consent.',
-      stepSignup: 'Sign up', stepSignin: 'Sign in', stepConnect: 'Connect',
-      ssoTitle: 'One OIDC provider, all your apps',
-      ssoSub: 'Any OAuth 2.0 / OpenID Connect app connects through the standard endpoints. Keys are ES256 and the client_secret is shown only once.',
-      ssoApps: 'Apps connected to this instance',
-      featTitle: 'What ships inside', featSub: 'Real scope implemented on Cloudflare Workers + D1, no ghost modules.',
-      plansTitle: 'Pricing',
-      plansNote: 'Monthly prices in Brazilian reais, paid by card or Pix.',
-      faqTitle: 'Straight answers',
-      ctaFinalTitle: 'Start from the base, build the rest',
-      ctaFinalSub: 'Deploy the Worker, open the console, try the OIDC consent flow and charge subscriptions by card or Pix.',
-      faq: [
-        { q: 'Where is data stored?', a: 'Inside your own Cloudflare D1 database with versioned Drizzle migrations.' },
-        { q: 'Can data be exported?', a: 'Yes. Export users, roles, invoices, and audit trails in JSON or CSV anytime.' },
-        { q: 'Does it work with existing apps?', a: 'Yes. Standard OAuth 2.0 / OIDC endpoints (/authorize, /token, /userinfo, /jwks.json) signed with ES256.' },
-        { q: 'How do payments work?', a: 'Card through Stripe or Mercado Pago, in full, in installments or 50% + 50%, and Pix through Mercado Pago. Card data stays with the provider.' },
-      ],
+      navAccess: 'Access',
+      navLayers: 'Layers',
+      navPlans: 'Plans',
+      navEnter: 'Sign in',
+      heroEyebrow: 'IAM · SSO · MFA',
+      heroTitle: 'One key.<br>Every <em>door.</em>',
+      heroSub: 'Single sign-on for every application, with role and audit record on each entry.',
+      popSso:
+        'SSO: sign in once and Moldra checks identity, verification and permission before opening each application. Sessions can be revoked at any time.',
+      ctaPrimary: 'Configure access',
+      ctaSecondary: 'See roles and audit',
+      statusBadge: 'Verified',
+      statusText: 'identity, MFA and permission before opening.',
+      step01Label: '01 · Identity',
+      step01Title: 'Sign in once',
+      step01Field: 'Work email',
+      step01Btn: 'Continue with passkey',
+      step01Note: 'Interactive example · single session',
+      step02Label: '02 · Verification',
+      step02Title: 'Confirm who enters',
+      step02Btn: 'Confirm code',
+      step02Note: 'Passkey recognized on this device',
+      step03Label: '03 · Application',
+      step03Title: 'Only what the role allows',
+      step03Note: 'Role: <strong>Operations</strong> · revocable session · audited',
+      tagAllowed: 'Authorized',
+      tagDenied: 'No access',
+      orbit01: 'Identity',
+      orbit02: 'Verification',
+      orbit03: 'Application',
+      cap01: 'Roles and permissions',
+      cap02: 'Revocable sessions',
+      cap03: 'Audit trail on every entry',
+      layersEyebrow: 'Layers of the ring',
+      layersTitle: 'Each turn of the dial,<br>one more <em>lock.</em>',
+      layer1Title: 'Roles',
+      layer1Desc: 'Permission by function, not ad-hoc per person.',
+      layer1Tag: 'Active',
+      layer2Title: 'Sessions',
+      layer2Desc: 'Device, location and revocation in one gesture.',
+      layer2Tag: 'Controlled',
+      layer3Title: 'Audit',
+      layer3Desc: 'Who entered, where and under which role.',
+      layer3Tag: 'Recorded',
+      popAud:
+        'Entries, denials, role changes and session revocations are recorded with actor, application and timestamp, ready for CSV or JSON export.',
+      plansEyebrow: 'Plans',
+      plansTitle: 'One vault for each<br><em>stage</em> of operation.',
+      plansNote: 'Monthly in BRL, by card or Pix.',
+      planPopular: '● Most used',
+      planStart: 'Start →',
+      planChoose: 'Subscribe →',
+      closingTitle: 'Turning the key<br>is <em>entering.</em>',
+      closingSub: 'Identity, verification and permission in a single sequence.',
+      footerLeft: 'Moldra — identity and access',
+      footerRight: 'SSO · MFA · Passkeys · Audit',
+      footerOidc: 'OIDC flow',
     },
     es: {
-      navHow: 'Cómo funciona', navSso: 'Protocolo', navFeatures: 'Recursos', navPlans: 'Planes', navFaq: 'Preguntas', navEnter: 'Entrar',
-      heroTag: 'Base para SaaS · IAM · SSO · Cobros',
-      heroTitle: 'Identidad y cobros listos. Tú construyes el producto.',
-      heroSub: 'Moldra es la base para construir un SaaS: OAuth 2.0 / OIDC, RBAC, auditoría, passkeys, MFA y cobros con Stripe y Mercado Pago, en Cloudflare Workers + D1.',
-      heroCtaPrimary: 'Crear cuenta gratis', heroCtaSecondary: 'Abrir la consola',
-      heroSsoLink: 'Ver el flujo de consentimiento →',
-      howTitle: 'Registra · Entra · Conecta',
-      howSub: 'Tres anillos, del núcleo hacia afuera: crea tu cuenta una vez y accede a cada aplicación autorizada con consentimiento.',
-      stepSignup: 'Registra', stepSignin: 'Entra', stepConnect: 'Conecta',
-      ssoTitle: 'Un proveedor OIDC, todas tus apps',
-      ssoSub: 'Cualquier app OAuth 2.0 / OpenID Connect se conecta por los endpoints estándar. Las claves son ES256 y el client_secret se muestra una sola vez.',
-      ssoApps: 'Aplicaciones conectadas a esta instancia',
-      featTitle: 'Lo que trae dentro', featSub: 'Alcance real implementado en Cloudflare Workers + D1, sin módulos fantasma.',
-      plansTitle: 'Planes',
-      plansNote: 'Precios mensuales en reales brasileños, con tarjeta o Pix.',
-      faqTitle: 'Preguntas directas',
-      ctaFinalTitle: 'Empieza por la base, construye el resto',
-      ctaFinalSub: 'Despliega el Worker, abre la consola, prueba el consentimiento OIDC y cobra suscripciones con tarjeta o Pix.',
-      faq: [
-        { q: '¿Dónde quedan los datos?', a: 'En tu propia base Cloudflare D1 con migraciones Drizzle versionadas.' },
-        { q: '¿Se pueden exportar los datos?', a: 'Sí, exporta usuarios, roles, facturas y auditoría en JSON o CSV cuando quieras.' },
-        { q: '¿Funciona con las apps actuales?', a: 'Sí, cualquier app OAuth 2.0 / OIDC se conecta mediante /authorize, /token, /userinfo y /jwks.json.' },
-        { q: '¿Cómo funciona el pago?', a: 'Tarjeta con Stripe o Mercado Pago, al contado, en cuotas o 50% + 50%, y Pix con Mercado Pago. Los datos de la tarjeta quedan en el proveedor.' },
-      ],
+      navAccess: 'Acceso',
+      navLayers: 'Capas',
+      navPlans: 'Planes',
+      navEnter: 'Entrar',
+      heroEyebrow: 'IAM · SSO · MFA',
+      heroTitle: 'Una llave.<br>Todas las <em>puertas.</em>',
+      heroSub: 'Inicio único para cada aplicación, con rol y registro en cada entrada.',
+      popSso:
+        'SSO: la persona entra una vez y Moldra confirma identidad, verificación y permiso antes de abrir cada aplicación. Las sesiones se revocan en cualquier momento.',
+      ctaPrimary: 'Configurar acceso',
+      ctaSecondary: 'Ver roles y auditoría',
+      statusBadge: 'Verificado',
+      statusText: 'identidad, MFA y permiso antes de abrir.',
+      step01Label: '01 · Identidad',
+      step01Title: 'Entrar una vez',
+      step01Field: 'Correo de trabajo',
+      step01Btn: 'Continuar con passkey',
+      step01Note: 'Ejemplo interactivo · sesión única',
+      step02Label: '02 · Verificación',
+      step02Title: 'Confirmar quién entra',
+      step02Btn: 'Confirmar código',
+      step02Note: 'Passkey reconocida en este dispositivo',
+      step03Label: '03 · Aplicación',
+      step03Title: 'Solo lo que el rol permite',
+      step03Note: 'Rol: <strong>Operación</strong> · sesión revocable · auditado',
+      tagAllowed: 'Autorizado',
+      tagDenied: 'Sin acceso',
+      orbit01: 'Identidad',
+      orbit02: 'Verificación',
+      orbit03: 'Aplicación',
+      cap01: 'Roles y permisos',
+      cap02: 'Sesiones revocables',
+      cap03: 'Auditoría de cada entrada',
+      layersEyebrow: 'Capas del anillo',
+      layersTitle: 'Cada giro del disco,<br>una <em>traba</em> más.',
+      layer1Title: 'Roles',
+      layer1Desc: 'Permiso por función, no por persona suelta.',
+      layer1Tag: 'Activo',
+      layer2Title: 'Sesiones',
+      layer2Desc: 'Dispositivo, lugar y revocación en un gesto.',
+      layer2Tag: 'Bajo control',
+      layer3Title: 'Auditoría',
+      layer3Desc: 'Quién entró, dónde y con qué rol.',
+      layer3Tag: 'Registrado',
+      popAud:
+        'Entradas, rechazos, cambios de rol y revocaciones de sesión quedan registrados con actor, aplicación y hora, listos para exportar en CSV o JSON.',
+      plansEyebrow: 'Planes',
+      plansTitle: 'Una bóveda por<br><em>etapa</em> de operación.',
+      plansNote: 'Mensual en reales, con tarjeta o Pix.',
+      planPopular: '● Más usado',
+      planStart: 'Empezar →',
+      planChoose: 'Suscribir →',
+      closingTitle: 'Girar la llave<br>es <em>entrar.</em>',
+      closingSub: 'Identidad, verificación y permiso en una sola secuencia.',
+      footerLeft: 'Moldra — identidad y acceso',
+      footerRight: 'SSO · MFA · Passkeys · Auditoría',
+      footerOidc: 'Flujo OIDC',
     },
   };
 
-  const heroApps = document.getElementById('hero-apps-ring');
-  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (heroApps) {
-    const pills = Array.from(heroApps.querySelectorAll('.orbit-app'));
-    if (!reduced && pills.length > 1) {
-      let idx = 0;
-      setInterval(() => {
-        pills.forEach((p, i) => p.classList.toggle('lit', i === idx));
-        idx = (idx + 1) % pills.length;
-      }, 1200);
-    } else {
-      pills.forEach((p) => p.classList.add('lit'));
-    }
+  // Disco monumental: cliques mecânicos de 24°, ida e volta
+  const disco = document.getElementById('disco');
+  const rotor = document.getElementById('rotor');
+  const passos = Array.from(document.querySelectorAll('.passo'));
+  const paineis = Array.from(document.querySelectorAll('.painel'));
+  const angulos = [-24, 0, 24];
+  let atual = 0;
+
+  function irPara(n) {
+    if (!disco || !rotor) return;
+    atual = Math.max(0, Math.min(2, n));
+    disco.dataset.passo = String(atual);
+    rotor.style.transform = `rotate(${angulos[atual]}deg)`;
+    passos.forEach((b, i) => {
+      b.classList.toggle('ativo', i === atual);
+      b.setAttribute('aria-pressed', i === atual ? 'true' : 'false');
+    });
+    paineis.forEach((p, i) => {
+      const ativo = i === atual;
+      p.hidden = !ativo;
+      p.classList.toggle('ativo', ativo);
+      if (ativo) {
+        p.style.animation = 'none';
+        void p.offsetWidth;
+        p.style.animation = '';
+      }
+    });
   }
 
+  passos.forEach((b) => {
+    b.addEventListener('click', () => irPara(Number(b.dataset.ir)));
+  });
+  document.querySelectorAll('[data-avancar]').forEach((b) => {
+    b.addEventListener('click', () => irPara(atual + 1));
+  });
+  irPara(0);
+
+  // Popovers ⓘ: abre/fecha, Esc fecha e devolve o foco ao botão.
+  document.querySelectorAll('.pop-btn').forEach((btn) => {
+    const popId = btn.getAttribute('aria-controls');
+    const pop = popId ? document.getElementById(popId) : null;
+    if (!pop) return;
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const abrir = pop.hidden;
+      document.querySelectorAll('.pop').forEach((p) => {
+        p.hidden = true;
+      });
+      document.querySelectorAll('.pop-btn').forEach((b) => {
+        b.setAttribute('aria-expanded', 'false');
+      });
+      pop.hidden = !abrir;
+      btn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !pop.hidden) {
+        pop.hidden = true;
+        btn.setAttribute('aria-expanded', 'false');
+        btn.focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!pop.hidden && !pop.contains(e.target) && e.target !== btn) {
+        pop.hidden = true;
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  });
+
+  // Seletor de idioma PT / EN / ES
   function renderLang(lang) {
     const dict = I18N[lang] || I18N.pt;
+    document.documentElement.lang = lang === 'en' ? 'en' : lang === 'es' ? 'es' : 'pt-BR';
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       const k = el.getAttribute('data-i18n');
-      if (dict[k]) el.textContent = dict[k];
+      if (!dict[k]) return;
+      if (el.classList.contains('tag')) {
+        const span = el.querySelector('span');
+        if (span) span.textContent = dict[k];
+      } else {
+        el.textContent = dict[k];
+      }
     });
+    document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+      const k = el.getAttribute('data-i18n-html');
+      if (dict[k]) el.innerHTML = dict[k];
+    });
+
     const NOMES = { pt: 'Português', en: 'English', es: 'Español' };
     const BANDEIRAS = { pt: 'br', en: 'us', es: 'es' };
     const CODIGOS = { pt: 'BR', en: 'EN', es: 'ES' };
@@ -113,70 +280,70 @@
       b.classList.toggle('active', ativo);
       b.setAttribute('aria-selected', String(ativo));
       b.querySelector('[data-lang-check]')?.remove();
-      if (ativo) b.insertAdjacentHTML('beforeend', '<span class="lang-check" data-lang-check aria-hidden="true">✓</span>');
+      if (ativo) {
+        b.insertAdjacentHTML(
+          'beforeend',
+          '<span class="lang-check" data-lang-check aria-hidden="true">✓</span>',
+        );
+      }
     });
     const toggle = document.querySelector('[data-lang-toggle]');
     if (toggle) {
       toggle.setAttribute('aria-label', `${ROTULOS[lang]}: ${NOMES[lang]}`);
-      toggle.querySelector('[data-lang-flag]').src = `/img/flags/${BANDEIRAS[lang]}.svg`;
-      toggle.querySelector('[data-lang-code]').textContent = CODIGOS[lang];
+      const flag = toggle.querySelector('[data-lang-flag]');
+      if (flag) flag.src = `/img/flags/${BANDEIRAS[lang]}.svg`;
+      const code = toggle.querySelector('[data-lang-code]');
+      if (code) code.textContent = CODIGOS[lang];
     }
     document.querySelector('[data-lang-menu]')?.setAttribute('aria-label', ROTULOS[lang]);
-    const faqEl = document.getElementById('faq-list');
-    if (faqEl) {
-      faqEl.innerHTML = dict.faq.map((item, i) => `<div class="faq-item ${i === 0 ? 'open' : ''}">
-        <button type="button" class="faq-btn" aria-expanded="${i === 0 ? 'true' : 'false'}">
-        <span>${C.esc(item.q)}</span><span aria-hidden="true">${i === 0 ? '−' : '+'}</span></button>
-        <div class="faq-answer">${C.esc(item.a)}</div></div>`).join('');
-      faqEl.querySelectorAll('.faq-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const parent = btn.closest('.faq-item');
-          const open = parent.classList.toggle('open');
-          btn.setAttribute('aria-expanded', String(open));
-          btn.lastElementChild.textContent = open ? '−' : '+';
-        });
-      });
-    }
   }
 
   const langToggle = document.querySelector('[data-lang-toggle]');
   const langMenu = document.querySelector('[data-lang-menu]');
-  const fecharLang = () => {
-    if (langMenu) langMenu.hidden = true;
-    langToggle?.setAttribute('aria-expanded', 'false');
+  const fecharLang = (devolverFoco) => {
+    if (langMenu && !langMenu.hidden) {
+      langMenu.hidden = true;
+      langToggle?.setAttribute('aria-expanded', 'false');
+      if (devolverFoco) langToggle?.focus();
+    }
   };
-  langToggle?.addEventListener('click', () => {
+  langToggle?.addEventListener('click', (e) => {
+    e.stopPropagation();
     const abrir = langMenu.hidden;
     langMenu.hidden = !abrir;
     langToggle.setAttribute('aria-expanded', String(abrir));
   });
   document.addEventListener('click', (ev) => {
-    if (!ev.target.closest('.lang-switch')) fecharLang();
+    if (!ev.target.closest('.lang-switch')) fecharLang(false);
   });
   document.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape') fecharLang();
+    if (ev.key === 'Escape') fecharLang(true);
   });
   document.querySelectorAll('.lang-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      fecharLang();
+      fecharLang(false);
       renderLang(btn.dataset.lang);
       const NOMES = { pt: 'Português', en: 'English', es: 'Español' };
       C.toast('Idioma alterado para ' + NOMES[btn.dataset.lang]);
     });
   });
 
-  // Entrada ao rolar (opacity/transform); sem IntersectionObserver ou com reduced-motion, tudo já aparece.
-  const revealEls = Array.from(document.querySelectorAll('.reveal'));
-  if (!reduced && 'IntersectionObserver' in window && revealEls.length) {
-    document.documentElement.classList.add('reveal-ready');
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        en.target.classList.add('in');
-        io.unobserve(en.target);
-      });
-    }, { threshold: 0.15 });
-    revealEls.forEach((el) => io.observe(el));
+  // Reveal no scroll, só transform/opacity
+  const reduzido =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const alvos = document.querySelectorAll('.revela');
+  if (reduzido || !('IntersectionObserver' in window)) {
+    alvos.forEach((el) => el.classList.add('visivel'));
+  } else {
+    const io = new IntersectionObserver(
+      (entradas) => {
+        entradas.forEach((en) => {
+          if (en.isIntersecting) en.target.classList.add('visivel');
+        });
+      },
+      { threshold: 0.04, rootMargin: '0px 0px -16px 0px' },
+    );
+    alvos.forEach((el) => io.observe(el));
   }
 
   renderLang('pt');

@@ -8,363 +8,244 @@ export interface LandingAppItem {
   loginsMonth: number;
 }
 
-type Feature = [title: string, desc: string, href: string];
+function renderDialApps(apps: LandingAppItem[]): string {
+  const names =
+    apps.length >= 3
+      ? apps.slice(0, 3).map((a) => a.name)
+      : ['Painel', 'Financeiro', 'Administração'];
 
-const FEATURE_GROUPS: Array<{ title: string; items: Feature[] }> = [
-  {
-    title: 'Acesso',
-    items: [
-      ['Login e-mail/senha', 'PBKDF2-SHA256 via WebCrypto, força de senha e rate limit.', '/login'],
-      ['Link mágico', 'Acesso sem senha por token de uso único (15 min).', '/login'],
-      ['Google e GitHub', 'OAuth 2.0 real via env ou estado honesto não configurado.', '/login'],
-      [
-        'MFA TOTP + Passkeys',
-        'RFC 6238 com QR SVG no servidor, 10 códigos e WebAuthn.',
-        '/seguranca',
-      ],
-    ],
-  },
-  {
-    title: 'Protocolo',
-    items: [
-      [
-        'SSO OAuth 2.0 / OIDC',
-        'Endpoints /authorize, /token, /userinfo e /jwks.json (ES256).',
-        '/consentimento',
-      ],
-      [
-        'Aplicações e rotação',
-        'client_secret exibido uma vez (hash no D1) e rotação auditada.',
-        '/apps',
-      ],
-    ],
-  },
-  {
-    title: 'Governança',
-    items: [
-      [
-        'RBAC por matriz',
-        '4 papéis base + funções personalizadas com checagem no servidor.',
-        '/papeis',
-      ],
-      [
-        'Convites e usuários',
-        'Convite por token com papel definido, bloqueio e redefinição.',
-        '/usuarios',
-      ],
-      ['Sessões ativas', 'Token opaco em cookie HttpOnly e revogação imediata.', '/sessoes'],
-      [
-        'Auditoria com CSV/JSON',
-        'Trilha persistida no D1 com filtros e exportação real.',
-        '/auditoria',
-      ],
-      [
-        'Recuperação de senha',
-        'Fluxo real em 4 etapas com token de uso único e expiração.',
-        '/recuperacao',
-      ],
-    ],
-  },
-  {
-    title: 'Cobrança e plataforma',
-    items: [
-      [
-        'Stripe + Mercado Pago',
-        'Cartão à vista/parcelado/50%+50% e Pix via Mercado Pago.',
-        '/planos',
-      ],
-      [
-        'Cloudflare Workers + D1',
-        'Execução na borda com Drizzle ORM e migrations versionadas.',
-        '/configuracoes',
-      ],
-      [
-        'Testes e CI completo',
-        'Vitest, Playwright e2e, lint, typecheck e wrangler dry-run.',
-        '/painel',
-      ],
-    ],
-  },
-];
-
-const ENDPOINTS: Array<[path: string, role: string]> = [
-  ['/.well-known/openid-configuration', 'Descoberta'],
-  ['/authorize', 'Consentimento e código de uso único'],
-  ['/token', 'Troca do código por JWT ES256 e refresh'],
-  ['/userinfo', 'Claims do usuário autorizado'],
-  ['/jwks.json', 'Chaves públicas para validar os tokens'],
-];
-
-const STEPS: Array<[key: string, title: string, desc: string, href: string, cta: string]> = [
-  [
-    'stepSignup',
-    'Cadastre',
-    'Organização, usuários, convites e papéis (RBAC por matriz) já vêm modelados no D1.',
-    '/cadastro',
-    'Criar organização',
-  ],
-  [
-    'stepSignin',
-    'Entre',
-    'Senha, link mágico, Google ou GitHub, com TOTP, passkeys e sessões HttpOnly revogáveis.',
-    '/login',
-    'Abrir o console',
-  ],
-  [
-    'stepConnect',
-    'Conecte',
-    'Seus produtos pedem acesso por OAuth 2.0 / OIDC e o usuário vê uma tela de consentimento pronta.',
-    '/consentimento',
-    'Ver o consentimento',
-  ],
-];
-
-function renderHeroNodes(apps: LandingAppItem[]): string {
-  return apps
-    .map((app, idx) => {
-      const angle = Math.round(-90 + (360 / apps.length) * idx);
-      return `<li class="orbit-slot" style="--a:${angle}deg;">
-        <a href="/consentimento?app=${encodeURIComponent(app.id)}" class="orbit-app ${idx === 0 ? 'lit' : ''}" data-orbit-idx="${idx}">
-          <span class="dot" aria-hidden="true"></span>
-          <span>${escapeHtml(app.name)}</span>
-          <span class="mono orbit-count">${app.loginsMonth}</span>
-        </a>
+  return names
+    .map((name, idx) => {
+      const allowed = idx < 2;
+      return `<li>
+        <span>${escapeHtml(name)}</span>
+        <span class="tag ${allowed ? 'ok' : 'nao'}" data-i18n="${allowed ? 'tagAllowed' : 'tagDenied'}">
+          ${
+            allowed
+              ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4"/></svg><span>Autorizado</span>'
+              : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg><span>Sem acesso</span>'
+          }
+        </span>
       </li>`;
     })
     .join('');
 }
 
-function renderConnectedApps(apps: LandingAppItem[]): string {
-  return apps
-    .map(
-      (app) =>
-        `<a href="/consentimento?app=${encodeURIComponent(app.id)}" class="todo-item">
-          <div>
-            <strong>${escapeHtml(app.name)}</strong>
-            <div class="mono muted" style="font-size:0.76rem;">${escapeHtml(app.clientId)}</div>
-          </div>
-          <span class="badge badge-ativo">✓ ${app.loginsMonth}/mês</span>
-        </a>`,
-    )
-    .join('');
-}
-
-function renderSteps(): string {
-  return STEPS.map(
-    ([key, title, desc, href, cta], idx) =>
-      `<li class="step" data-ring="${idx + 1}">
-        <span class="step-index mono" aria-hidden="true">0${idx + 1}</span>
-        <div>
-          <h3 data-i18n="${key}">${escapeHtml(title)}</h3>
-          <p class="muted">${escapeHtml(desc)}</p>
-          <a class="step-link" href="${href}">${escapeHtml(cta)} →</a>
-        </div>
-      </li>`,
-  ).join('');
-}
-
-function renderFeatureGroups(): string {
-  return FEATURE_GROUPS.map(
-    (group, idx) =>
-      `<div class="feat-group reveal">
-        <h3 class="feat-head"><span class="ring-mark ring-mark-${idx + 1}" aria-hidden="true"></span>${escapeHtml(group.title)}</h3>
-        <ul class="feat-list">
-          ${group.items
-            .map(
-              ([title, desc, href]) =>
-                `<li><a href="${href}"><strong>${escapeHtml(title)}</strong><span>${escapeHtml(desc)}</span></a></li>`,
-            )
-            .join('')}
-        </ul>
-      </div>`,
-  ).join('');
-}
-
-function renderPlans(): string {
+function renderPlanRows(): string {
+  const ringClass = ['', ' meio', ' nucleo'];
   return PLANS_CATALOG.plans
-    .map(
-      (p) =>
-        `<div class="col-4 card plan-card ${p.id === 'pro' ? 'current' : ''}">
-          <div>
-            <div class="flex items-center justify-between">
-              <h3>${escapeHtml(p.name)}</h3>
-              ${p.id === 'pro' ? '<span class="badge badge-atual">● Mais usado</span>' : ''}
-            </div>
-            <div class="mt-1">
-              <span class="plan-price">${escapeHtml(p.priceLabel)}</span>
-              <span class="muted">${escapeHtml(p.period)}</span>
-            </div>
-            <p class="muted mt-1" style="font-size:0.86rem;">${escapeHtml(p.summary)}</p>
-            <ul class="plan-features">
-              ${p.features.map((f) => `<li><span aria-hidden="true" style="color:var(--ok);">✓</span><span>${escapeHtml(f)}</span></li>`).join('')}
-            </ul>
+    .map((p, idx) => {
+      const href =
+        p.id === 'gratis' ? '/cadastro' : `/checkout-stripe?plan=${encodeURIComponent(p.id)}`;
+      const limitText =
+        p.limits.mau && p.limits.apps
+          ? `Até ${p.limits.mau.toLocaleString('pt-BR')} MAU · ${p.limits.apps} apps · auditoria ${p.limits.auditRetentionDays}d`
+          : `MAU e apps ilimitados · auditoria ${p.limits.auditRetentionDays}d`;
+
+      return `<article class="camada plano-linha${p.id === 'pro' ? ' destaque' : ''}">
+        <span class="camada-anel${ringClass[idx] ?? ''}" aria-hidden="true"></span>
+        <div class="plano-info">
+          <div class="plano-topo">
+            <h3>${escapeHtml(p.name)}</h3>
+            ${p.id === 'pro' ? '<span class="tag revisao" data-i18n="planPopular">● Mais usado</span>' : ''}
           </div>
-          <div class="mt-2">
-            <a href="${p.id === 'gratis' ? '/cadastro' : `/checkout-stripe?plan=${encodeURIComponent(p.id)}`}" class="btn ${p.id === 'pro' ? 'btn-primary' : 'btn-outline'} btn-block">
-              ${p.id === 'gratis' ? 'Começar no Grátis' : `Assinar plano ${escapeHtml(p.name)}`}
-            </a>
-          </div>
-        </div>`,
-    )
+          <p>${escapeHtml(p.summary)}</p>
+          <p class="plano-limite mono">${escapeHtml(limitText)}</p>
+        </div>
+        <div class="plano-acao">
+          <div class="plano-preco"><strong>${escapeHtml(p.priceLabel)}</strong><span>${escapeHtml(p.period)}</span></div>
+          <a class="plano-link" href="${href}" data-i18n="${p.id === 'gratis' ? 'planStart' : 'planChoose'}">${p.id === 'gratis' ? 'Começar →' : 'Assinar →'}</a>
+        </div>
+      </article>`;
+    })
     .join('');
 }
 
 export function renderLandingPage(apps: LandingAppItem[], appUrl: string): string {
-  const endpointsHtml = ENDPOINTS.map(
-    ([path, role]) =>
-      `<div class="endpoint"><dt class="mono">${escapeHtml(path)}</dt><dd>${escapeHtml(role)}</dd></div>`,
-  ).join('');
-
-  const content = `<header class="landing-header">
-    <div class="landing-header-inner">
-      <a class="brand-mark" href="/">
-        <span class="dial-mini" data-dial-slot="28"></span>
-        <span>Moldra</span>
-      </a>
-      <nav class="landing-nav" aria-label="Navegação principal">
-        <a href="#como-funciona" data-i18n="navHow">Como funciona</a>
-        <a href="#sso" data-i18n="navSso">Protocolo</a>
-        <a href="#recursos" data-i18n="navFeatures">Recursos</a>
-        <a href="#planos" data-i18n="navPlans">Planos</a>
-        <a href="#faq" data-i18n="navFaq">Perguntas</a>
-      </nav>
-      <div class="flex items-center gap-2 wrap">
-        <div class="lang-switch">
-          <button type="button" class="lang-toggle" data-lang-toggle aria-haspopup="listbox" aria-expanded="false" aria-label="Idioma: Português"><img class="lang-flag" data-lang-flag src="/img/flags/br.svg" alt="" aria-hidden="true"><span data-lang-code>BR</span><span class="lang-caret" aria-hidden="true"></span></button>
-          <div class="lang-menu" role="listbox" aria-label="Idioma" data-lang-menu hidden>
-            <button type="button" class="lang-btn active" role="option" aria-selected="true" data-lang="pt"><img class="lang-flag" src="/img/flags/br.svg" alt="" aria-hidden="true"><span>Português</span><span class="lang-check" data-lang-check aria-hidden="true">✓</span></button>
-            <button type="button" class="lang-btn" role="option" aria-selected="false" data-lang="en"><img class="lang-flag" src="/img/flags/us.svg" alt="" aria-hidden="true"><span>English</span></button>
-            <button type="button" class="lang-btn" role="option" aria-selected="false" data-lang="es"><img class="lang-flag" src="/img/flags/es.svg" alt="" aria-hidden="true"><span>Español</span></button>
-          </div>
-        </div>
-        <a class="btn btn-primary btn-sm" href="/login" data-i18n="navEnter">Entrar</a>
+  const content = `<header class="topo">
+  <a class="marca" href="/" aria-label="Moldra — início">
+    <svg class="marca-anel" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="10.5"/><circle class="ponto" cx="20" cy="20" r="3.2"/><path d="M20 3v6"/></svg>
+    <span>Moldra</span>
+  </a>
+  <nav class="nav" aria-label="Seções">
+    <a href="#acesso" data-i18n="navAccess">Acesso</a>
+    <a href="#camadas" data-i18n="navLayers">Camadas</a>
+    <a href="#planos" data-i18n="navPlans">Planos</a>
+  </nav>
+  <div class="topo-dir">
+    <div class="lang-switch">
+      <button type="button" class="lang-toggle" data-lang-toggle aria-haspopup="listbox" aria-expanded="false" aria-label="Idioma: Português">
+        <img class="lang-flag" data-lang-flag src="/img/flags/br.svg" alt="" aria-hidden="true">
+        <span data-lang-code>BR</span>
+        <span class="lang-caret" aria-hidden="true"></span>
+      </button>
+      <div class="lang-menu" role="listbox" aria-label="Idioma" data-lang-menu hidden>
+        <button type="button" class="lang-btn active" role="option" aria-selected="true" data-lang="pt"><img class="lang-flag" src="/img/flags/br.svg" alt="" aria-hidden="true"><span>Português</span><span class="lang-check" data-lang-check aria-hidden="true">✓</span></button>
+        <button type="button" class="lang-btn" role="option" aria-selected="false" data-lang="en"><img class="lang-flag" src="/img/flags/us.svg" alt="" aria-hidden="true"><span>English</span></button>
+        <button type="button" class="lang-btn" role="option" aria-selected="false" data-lang="es"><img class="lang-flag" src="/img/flags/es.svg" alt="" aria-hidden="true"><span>Español</span></button>
       </div>
     </div>
-  </header>
+    <a class="entrar" href="/login" data-i18n="navEnter">Entrar</a>
+  </div>
+</header>
 
-  <main>
-    <section class="hero-section">
-      <div class="hero-stage">
-        <div id="hero-dial" class="hero-rings dial-spinning" data-hero-dial-slot="1000"></div>
-        <div class="hero-core">
-          <span class="badge badge-atual" data-i18n="heroTag">Base para SaaS · IAM · SSO · Cobrança</span>
-          <h1 data-i18n="heroTitle">Identidade e cobrança prontas. Você constrói o produto.</h1>
-          <p class="hero-sub" data-i18n="heroSub">Moldra é a base para construir um SaaS: OAuth 2.0 / OIDC, RBAC, auditoria, passkeys, MFA e cobrança por Stripe e Mercado Pago, em Cloudflare Workers + D1.</p>
-          <div class="hero-actions">
-            <a class="btn btn-primary btn-lg" href="/cadastro" data-i18n="heroCtaPrimary">Criar conta grátis</a>
-          </div>
-          <div class="hero-links">
-            <a class="hero-link" href="/login" data-i18n="heroCtaSecondary">Abrir o console</a>
-            <span class="muted" aria-hidden="true">·</span>
-            <a class="hero-link" href="/consentimento" data-i18n="heroSsoLink">Ver o fluxo de consentimento →</a>
-          </div>
-        </div>
-        <ul class="hero-nodes" id="hero-apps-ring" aria-label="Aplicações conectadas a esta instância">${renderHeroNodes(apps)}</ul>
+<main>
+  <section class="hero" id="acesso">
+    <div class="hero-texto">
+      <p class="olho" data-i18n="heroEyebrow">IAM · SSO · MFA</p>
+      <h1 data-i18n-html="heroTitle">Uma chave.<br>Todas as <em>portas.</em></h1>
+      <p class="sub">
+        <span data-i18n="heroSub">Login único para cada aplicação, com papel e registro em cada entrada.</span>
+        <span class="pop-wrap">
+          <button class="pop-btn" type="button" aria-expanded="false" aria-controls="pop-sso" aria-label="O que é login único">i</button>
+          <span class="pop" id="pop-sso" role="note" hidden data-i18n="popSso">SSO: a pessoa entra uma vez e o Moldra confirma identidade, verificação e permissão antes de abrir cada aplicação. Sessões podem ser revogadas a qualquer momento.</span>
+        </span>
+      </p>
+      <div class="acoes">
+        <a class="cta" href="/cadastro"><span data-i18n="ctaPrimary">Configurar acesso</span> <span aria-hidden="true">→</span></a>
+        <a class="secundario" href="#camadas" data-i18n="ctaSecondary">Ver papéis e auditoria</a>
       </div>
-    </section>
+      <p class="estado-linha">
+        <span class="selo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4"/></svg><span data-i18n="statusBadge">Verificado</span></span>
+        <span data-i18n="statusText">identidade, MFA e permissão antes de abrir.</span>
+      </p>
+    </div>
 
-    <section class="landing-section" id="como-funciona">
-      <div class="ring-rule" aria-hidden="true"></div>
-      <div class="container how-grid">
-        <figure class="rings-figure reveal" aria-hidden="true">
-          <svg viewBox="0 0 400 400">
-            <circle class="rf-ring rf-3" cx="200" cy="200" r="190"/>
-            <circle class="rf-ring rf-2" cx="200" cy="200" r="130"/>
-            <circle class="rf-ring rf-1" cx="200" cy="200" r="70"/>
-            <circle class="rf-core" cx="200" cy="200" r="14"/>
-            <text x="200" y="128" text-anchor="middle" class="rf-num">01</text>
-            <text x="200" y="68" text-anchor="middle" class="rf-num">02</text>
-            <text x="200" y="8" text-anchor="middle" class="rf-num">03</text>
-          </svg>
-        </figure>
-        <div>
-          <h2 data-i18n="howTitle">Cadastre · Entre · Conecte</h2>
-          <p class="lead" data-i18n="howSub">Três anéis, do núcleo para fora: o usuário cria a conta uma vez e entra em qualquer aplicação autorizada.</p>
-          <ol class="steps">${renderSteps()}</ol>
-        </div>
-      </div>
-    </section>
+    <div class="disco-wrap">
+      <div class="disco" id="disco" data-passo="0">
+        <svg class="disco-svg" viewBox="0 0 800 800" aria-hidden="true">
+          <circle class="anel anel-externo" cx="400" cy="400" r="388"/>
+          <circle class="anel anel-tracos" cx="400" cy="400" r="362"/>
+          <g class="rotor" id="rotor">
+            <circle class="anel anel-rotor" cx="400" cy="400" r="322"/>
+            <circle class="anel anel-dentes" cx="400" cy="400" r="300"/>
+            <path class="marcador" d="M400 50 L412 76 L400 94 L388 76 Z"/>
+            <circle class="rebite" cx="400" cy="112" r="7"/>
+            <circle class="rebite" cx="688" cy="400" r="7"/>
+            <circle class="rebite" cx="400" cy="688" r="7"/>
+            <circle class="rebite" cx="112" cy="400" r="7"/>
+          </g>
+          <circle class="anel anel-ouro" cx="400" cy="400" r="262"/>
+          <circle class="anel anel-interno" cx="400" cy="400" r="238"/>
+          <path class="arco-progresso" id="arco" d="M400 138 A262 262 0 0 1 627 531" />
+        </svg>
 
-    <section class="landing-section" id="sso">
-      <div class="ring-rule" aria-hidden="true"></div>
-      <div class="container sso-grid">
-        <div>
-          <div class="page-head-title">
-            <h2 data-i18n="ssoTitle">Um provedor OIDC, todos os seus apps</h2>
-            <button type="button" class="info-btn" aria-label="Sobre o consentimento OIDC" aria-expanded="false"
-              data-popover-title="Como o consentimento OIDC funciona"
-              data-popover-body="Quando você abre um app conectado, ele redireciona para /authorize com client_id e escopos. O Moldra confirma sua sessão, exibe o consentimento e emite um código de uso único trocado em /token por JWT ES256.">i</button>
-          </div>
-          <p class="lead" data-i18n="ssoSub">Qualquer app OAuth 2.0 / OpenID Connect se conecta pelos endpoints padrão. As chaves são ES256 e o client_secret aparece uma única vez.</p>
-          <dl class="endpoints">${endpointsHtml}</dl>
-          <a href="/consentimento" class="btn btn-outline btn-sm mt-2">Abrir tela de consentimento →</a>
-        </div>
-        <div>
-          <h3 class="apps-head" data-i18n="ssoApps">Aplicações conectadas a esta instância</h3>
-          <div class="apps-list">${renderConnectedApps(apps)}</div>
-        </div>
-      </div>
-    </section>
+        <div class="centro" aria-live="polite">
+          <article class="painel ativo" data-painel="0">
+            <p class="painel-passo" data-i18n="step01Label">01 · Identidade</p>
+            <h2 data-i18n="step01Title">Entrar uma vez</h2>
+            <label class="campo"><span data-i18n="step01Field">E-mail de trabalho</span><input type="email" value="ana@empresa.exemplo" autocomplete="email" aria-label="E-mail de exemplo"></label>
+            <button class="painel-btn" type="button" data-avancar data-i18n="step01Btn">Continuar com passkey</button>
+            <p class="painel-nota"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 5v3l2 2"/></svg><span data-i18n="step01Note">Exemplo interativo · sessão única</span></p>
+          </article>
 
-    <section class="landing-section" id="recursos">
-      <div class="ring-rule" aria-hidden="true"></div>
-      <div class="container">
-        <div class="page-head">
-          <div><h2 data-i18n="featTitle">O que vem dentro</h2><p class="lead" data-i18n="featSub">Escopo real implementado em Cloudflare Workers + D1, sem módulo fantasma.</p></div>
-          <a href="/painel" class="btn btn-soft btn-sm">Abrir console</a>
-        </div>
-        <div class="feat-grid">${renderFeatureGroups()}</div>
-      </div>
-    </section>
+          <article class="painel" data-painel="1" hidden>
+            <p class="painel-passo" data-i18n="step02Label">02 · Verificação</p>
+            <h2 data-i18n="step02Title">Confirmar quem entra</h2>
+            <div class="codigo mono" aria-label="Código de verificação de seis dígitos"><span>4</span><span>8</span><span>2</span><i></i><span>9</span><span>1</span><span>7</span></div>
+            <button class="painel-btn" type="button" data-avancar data-i18n="step02Btn">Confirmar código</button>
+            <p class="painel-nota ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4"/></svg><span data-i18n="step02Note">Passkey reconhecida neste aparelho</span></p>
+          </article>
 
-    <section class="landing-section" id="planos">
-      <div class="ring-rule" aria-hidden="true"></div>
-      <div class="container">
-        <div class="page-head">
-          <div>
-            <h2 data-i18n="plansTitle">Planos</h2>
-            <p class="lead" data-i18n="plansNote">Preços mensais em reais, pagos no cartão ou Pix.</p>
-          </div>
-        </div>
-        <div class="grid-12">${renderPlans()}</div>
-      </div>
-    </section>
-
-    <section class="landing-section" id="faq">
-      <div class="ring-rule" aria-hidden="true"></div>
-      <div class="container" style="max-width:860px;">
-        <h2 data-i18n="faqTitle" style="margin-bottom:1.1rem;">Perguntas diretas</h2>
-        <div id="faq-list"></div>
-      </div>
-    </section>
-
-    <section class="cta-final">
-      <div class="cta-rings" aria-hidden="true"></div>
-      <div class="container cta-body reveal">
-        <h2 data-i18n="ctaFinalTitle">Comece pela base, construa o resto</h2>
-        <p data-i18n="ctaFinalSub">Suba o Worker, abra o console, teste o consentimento OIDC e cobre assinaturas em cartão ou Pix.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary btn-lg" href="/cadastro" data-i18n="heroCtaPrimary">Criar conta grátis</a>
-          <a class="hero-link" href="/login" data-i18n="heroCtaSecondary">Abrir o console</a>
+          <article class="painel" data-painel="2" hidden>
+            <p class="painel-passo" data-i18n="step03Label">03 · Aplicação</p>
+            <h2 data-i18n="step03Title">Só o que o papel permite</h2>
+            <ul class="apps">${renderDialApps(apps)}</ul>
+            <p class="painel-nota" data-i18n-html="step03Note">Papel: <strong>Operação</strong> · sessão revogável · auditado</p>
+          </article>
         </div>
       </div>
-    </section>
-  </main>
 
-  <footer class="landing-footer">
-    <div class="container flex items-center justify-between wrap gap-2">
-      <div><strong>Moldra</strong> — base de IAM/SSO e cobrança por Edson Cantuária · <a href="https://edsondev.com.br" target="_blank" rel="noopener noreferrer">edsondev.com.br</a></div>
-      <div class="flex items-center gap-2 wrap">
-        <span>Pagamentos por Stripe e Mercado Pago.</span>
-        <a href="https://github.com/edsoncantuaria/edsoncantuaria/issues/11" target="_blank" rel="noopener noreferrer">Issue #11</a>
+      <div class="orbita" role="group" aria-label="Sequência de acesso">
+        <button class="passo ativo" type="button" data-ir="0" aria-pressed="true"><span class="passo-num">01</span> <span data-i18n="orbit01">Identidade</span></button>
+        <button class="passo" type="button" data-ir="1" aria-pressed="false"><span class="passo-num">02</span> <span data-i18n="orbit02">Verificação</span></button>
+        <button class="passo" type="button" data-ir="2" aria-pressed="false"><span class="passo-num">03</span> <span data-i18n="orbit03">Aplicação</span></button>
       </div>
     </div>
-  </footer>`;
+
+    <div class="hero-rodape" aria-label="Capacidades">
+      <span><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="7" r="3.4"/><path d="M2.5 17c.8-2.6 2.5-4 4.5-4s3.7 1.4 4.5 4M13 4.5a3.4 3.4 0 0 1 0 6"/></svg><span data-i18n="cap01">Papéis e permissões</span></span>
+      <span><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="6"/><circle cx="10" cy="10" r="2.4"/></svg><span data-i18n="cap02">Sessões revogáveis</span></span>
+      <span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h10v14H5zM8 7h4M8 10.5h4M8 14h2.5"/></svg><span data-i18n="cap03">Auditoria de cada entrada</span></span>
+    </div>
+  </section>
+
+  <section class="camadas revela" id="camadas">
+    <div class="camadas-cab">
+      <p class="olho escuro" data-i18n="layersEyebrow">Camadas do anel</p>
+      <h2 data-i18n-html="layersTitle">Cada volta do disco,<br>uma <em>trava</em> a mais.</h2>
+    </div>
+    <div class="camada-lista">
+      <article class="camada">
+        <span class="camada-anel" aria-hidden="true"></span>
+        <div>
+          <h3 data-i18n="layer1Title">Papéis</h3>
+          <p data-i18n="layer1Desc">Permissão por função, não por pessoa solta.</p>
+        </div>
+        <span class="tag ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4"/></svg><span data-i18n="layer1Tag">Ativo</span></span>
+      </article>
+      <article class="camada">
+        <span class="camada-anel meio" aria-hidden="true"></span>
+        <div>
+          <h3 data-i18n="layer2Title">Sessões</h3>
+          <p data-i18n="layer2Desc">Aparelho, local e revogação em um gesto.</p>
+        </div>
+        <span class="tag ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4"/></svg><span data-i18n="layer2Tag">Sob controle</span></span>
+      </article>
+      <article class="camada">
+        <span class="camada-anel nucleo" aria-hidden="true"></span>
+        <div>
+          <h3 data-i18n="layer3Title">Auditoria</h3>
+          <p>
+            <span data-i18n="layer3Desc">Quem entrou, onde e com qual papel.</span>
+            <span class="pop-wrap">
+              <button class="pop-btn claro" type="button" aria-expanded="false" aria-controls="pop-aud" aria-label="O que a auditoria registra">i</button>
+              <span class="pop claro" id="pop-aud" role="note" hidden data-i18n="popAud">Entradas, recusas, troca de papel e revogação de sessão ficam registradas com ator, aplicação e horário, prontas para exportação em CSV ou JSON.</span>
+            </span>
+          </p>
+        </div>
+        <span class="tag revisao"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 5v3l2 2"/></svg><span data-i18n="layer3Tag">Registrado</span></span>
+      </article>
+    </div>
+  </section>
+
+  <section class="camadas planos-faixa revela" id="planos">
+    <div class="camadas-cab">
+      <p class="olho escuro" data-i18n="plansEyebrow">Planos</p>
+      <h2 data-i18n-html="plansTitle">Um cofre por<br><em>etapa</em> da operação.</h2>
+      <p class="planos-apoio" data-i18n="plansNote">Mensal em reais, no cartão ou Pix.</p>
+    </div>
+    <div class="camada-lista">
+      ${renderPlanRows()}
+    </div>
+  </section>
+
+  <section class="fecho revela" id="configurar">
+    <svg class="fecho-anel" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="94"/><circle cx="100" cy="100" r="66"/><circle cx="100" cy="100" r="38"/><path d="M100 6v22"/></svg>
+    <h2 data-i18n-html="closingTitle">Girar a chave<br>é <em>entrar.</em></h2>
+    <p data-i18n="closingSub">Identidade, verificação e permissão em uma sequência só.</p>
+    <a class="cta" href="/cadastro"><span data-i18n="ctaPrimary">Configurar acesso</span> <span aria-hidden="true">→</span></a>
+  </section>
+</main>
+
+<footer class="rodape">
+  <span data-i18n="footerLeft">Moldra — identidade e acesso</span>
+  <span class="rodape-dir">
+    <span data-i18n="footerRight">SSO · MFA · Passkeys · Auditoria</span>
+    <span aria-hidden="true">·</span>
+    <a href="/consentimento" data-i18n="footerOidc">Fluxo OIDC</a>
+  </span>
+</footer>`;
 
   return renderPageShell({
-    title: 'Moldra — Base de IAM/SSO e cobrança para construir seu SaaS',
+    title: 'Moldra — Uma chave. Todas as portas.',
+    description:
+      'Login único, MFA, passkeys, papéis e auditoria para todas as aplicações em Cloudflare Workers e D1.',
     canonicalUrl: `${appUrl}/`,
+    ogImage: `${appUrl}/og.png`,
+    bodyClass: 'landing-page',
     pageAttr: 'landing',
+    extraStyles: ['/css/landing.css'],
     content,
     scripts: ['/js/landing.js'],
   });
