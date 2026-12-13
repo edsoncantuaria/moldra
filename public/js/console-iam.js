@@ -11,11 +11,11 @@
     if (!res.ok) return;
     const { kpis, securityScore, gaps, recentAudit } = res.data;
     const org = me.organization;
-    document.getElementById('greeting').textContent = 'Bom dia, ' + me.user.name.split(' ')[0];
-    document.getElementById('greeting-sub').textContent = `${org.name} · Plano ${org.planName}`;
+    const firstName = me.user.name.split(' ')[0];
+    document.getElementById('greeting').textContent = `Bom dia, ${firstName} · ${org.name}`;
     document.getElementById('kpi-sessions').textContent = String(kpis.activeSessions);
     document.getElementById('kpi-apps').textContent = String(kpis.activeApps);
-    document.getElementById('kpi-apps-meta').textContent = kpis.appsLimit ? `de ${kpis.appsLimit} no plano ${org.planName}` : `ilimitadas no plano ${org.planName}`;
+    document.getElementById('kpi-apps-meta').textContent = kpis.appsLimit ? `(de ${kpis.appsLimit})` : '';
     document.getElementById('kpi-users').textContent = String(kpis.activeUsers);
     document.getElementById('kpi-users-meta').textContent = kpis.pendingInvites > 0
       ? `+ ${kpis.pendingInvites} convite(s) pendente(s)`
@@ -24,14 +24,15 @@
     if (usersTile && kpis.pendingInvites > 0) usersTile.classList.add('kpi-tile-alert');
     document.getElementById('kpi-sso').textContent = kpis.ssoLoginsMonth.toLocaleString('pt-BR');
 
-    const scoreColor = securityScore >= 90 ? 'var(--ok)' : securityScore >= 75 ? 'var(--accent)' : 'var(--aviso)';
+    // Filete fino em ouro no anel do disco; verde apenas quando 100/100
+    const ringStroke = securityScore >= 100 ? 'var(--ok)' : 'var(--accent)';
     document.getElementById('score-badge').textContent = `Segurança ${securityScore}/100`;
     const sealRing = document.getElementById('score-seal-ring');
     if (sealRing) {
       const sr = 6; const sc = 2 * Math.PI * sr; const so = sc * (1 - securityScore / 100);
       sealRing.innerHTML = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-        <circle cx="8" cy="8" r="${sr}" fill="none" stroke="var(--linha)" stroke-width="2"/>
-        <circle cx="8" cy="8" r="${sr}" fill="none" stroke="${scoreColor}" stroke-width="2" stroke-linecap="round" stroke-dasharray="${sc.toFixed(1)}" stroke-dashoffset="${so.toFixed(1)}" transform="rotate(-90 8 8)"/></svg>`;
+        <circle cx="8" cy="8" r="${sr}" fill="none" stroke="var(--linha)" stroke-width="1.8"/>
+        <circle cx="8" cy="8" r="${sr}" fill="none" stroke="${ringStroke}" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="${sc.toFixed(1)}" stroke-dashoffset="${so.toFixed(1)}" transform="rotate(-90 8 8)"/></svg>`;
     }
     const gapsBadge = document.getElementById('gaps-count-badge');
     if (gapsBadge) {
@@ -40,28 +41,75 @@
         : C.badge('pendente', `${gaps.length} pendência${gaps.length > 1 ? 's' : ''}`);
     }
 
-    const r = 42; const circ = 2 * Math.PI * r; const offset = circ * (1 - securityScore / 100);
-    document.getElementById('security-dial-svg').innerHTML = `<svg width="88" height="88" viewBox="0 0 100 100" role="img" aria-label="Pontuação ${securityScore} de 100">
-      <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--linha)" stroke-width="4.5"/>
-      <circle cx="50" cy="50" r="${r}" fill="none" stroke="${scoreColor}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" transform="rotate(-90 50 50)"/>
-      <text x="50" y="49" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="22" fill="var(--tinta)">${securityScore}</text>
-      <text x="50" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="var(--muted)">de 100</text></svg>`;
+    const renderDialSvg = (size) => {
+      const r = 42; const circ = 2 * Math.PI * r; const offset = circ * (1 - securityScore / 100);
+      return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="Pontuação ${securityScore} de 100">
+        <circle cx="50" cy="50" r="48" fill="none" stroke="var(--linha)" stroke-width="1" stroke-dasharray="3 3"/>
+        <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--linha)" stroke-width="3.5"/>
+        <circle cx="50" cy="50" r="${r}" fill="none" stroke="${ringStroke}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" transform="rotate(-90 50 50)"/>
+        <circle cx="50" cy="50" r="34" fill="none" stroke="var(--linha)" stroke-width="1" opacity="0.65"/>
+        <text x="50" y="49" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="22" fill="var(--tinta)">${securityScore}</text>
+        <text x="50" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="var(--muted)">de 100</text></svg>`;
+    };
 
-    const gapsHost = document.getElementById('security-gaps');
-    gapsHost.innerHTML = gaps.length === 0
+    const renderGapsHtml = () => (gaps.length === 0
       ? `<div class="todo-item"><span><strong>Tudo em ordem</strong> — MFA completo e chaves em dia.</span><a href="/auditoria" class="btn btn-outline btn-sm">Ver auditoria</a></div>`
-      : gaps.map((g) => `<div class="todo-item"><div><strong>${C.esc(g.label)}</strong><div class="muted" style="font-size:0.8rem;">${C.esc(g.detail)}</div></div><a href="${g.href}" class="btn btn-outline btn-sm">Resolver →</a></div>`).join('');
+      : gaps.map((g) => `<div class="todo-item"><div><strong>${C.esc(g.label)}</strong><div class="muted" style="font-size:0.8rem;">${C.esc(g.detail)}</div></div><a href="${g.href}" class="btn btn-outline btn-sm">Resolver →</a></div>`).join(''));
+
+    document.getElementById('security-dial-svg').innerHTML = renderDialSvg(104);
+    document.getElementById('security-gaps').innerHTML = renderGapsHtml();
+
+    const openSecurityDrawer = () => C.openDrawer({
+      title: 'Pendências de segurança',
+      subtitle: `Pontuação atual: ${securityScore}/100 · ${org.name}`,
+      bodyHtml: `<div class="security-dial-box" style="justify-content:center;padding:8px 0;">
+          ${renderDialSvg(112)}
+        </div>
+        <p class="muted" style="font-size:12px;">A nota soma cobertura de MFA da equipe e rotação de chaves OAuth abaixo de 90 dias. Resolva os itens abaixo para chegar a 100/100.</p>
+        <div style="display:flex;flex-direction:column;gap:0.5rem;">${renderGapsHtml()}</div>
+        <div class="mt-1"><a href="/auditoria" class="btn btn-outline btn-sm btn-block">Ver log de auditoria</a></div>`,
+    });
+    const scoreSealBtn = document.getElementById('score-seal');
+    if (scoreSealBtn) scoreSealBtn.addEventListener('click', openSecurityDrawer);
+    const dialTriggerBtn = document.getElementById('btn-open-security-drawer');
+    if (dialTriggerBtn) dialTriggerBtn.addEventListener('click', openSecurityDrawer);
 
     document.getElementById('plan-card-name').textContent = org.planName;
     document.getElementById('plan-card-status').innerHTML = C.badge(org.subscriptionStatus === 'cancelando' ? 'pendente' : 'ativo');
-    document.getElementById('plan-billing-line').textContent = org.subscriptionStatus === 'cancelando'
+    const mauSummary = kpis.mauLimit ? `${kpis.mauCurrent}/${kpis.mauLimit} MAU` : `${kpis.mauCurrent} MAU`;
+    const planMauEl = document.getElementById('plan-mau-summary');
+    if (planMauEl) planMauEl.textContent = mauSummary;
+
+    const billingLine = org.subscriptionStatus === 'cancelando'
       ? `Cancela em ${org.nextBillingDate || 'fim do ciclo'} · acesso mantido até lá`
       : `Próxima cobrança: ${org.nextBillingDate || 'Plano Grátis'} · ${org.paymentMethod}`;
+    const mauText = kpis.mauLimit ? `${kpis.mauCurrent} / ${kpis.mauLimit}` : `${kpis.mauCurrent} · ilimitado`;
+    const mauPct = kpis.mauLimit ? `${Math.min(100, (kpis.mauCurrent / kpis.mauLimit) * 100).toFixed(1)}%` : '100%';
+    const appsUsageText = kpis.appsLimit ? `${kpis.activeApps} / ${kpis.appsLimit}` : `${kpis.activeApps} · ilimitadas`;
+    const appsUsagePct = kpis.appsLimit ? `${Math.min(100, (kpis.activeApps / kpis.appsLimit) * 100).toFixed(1)}%` : '100%';
 
-    document.getElementById('mau-text').textContent = kpis.mauLimit ? `${kpis.mauCurrent} / ${kpis.mauLimit}` : `${kpis.mauCurrent} · ilimitado`;
-    document.getElementById('mau-bar').style.width = kpis.mauLimit ? `${Math.min(100, (kpis.mauCurrent / kpis.mauLimit) * 100).toFixed(1)}%` : '100%';
-    document.getElementById('apps-usage-text').textContent = kpis.appsLimit ? `${kpis.activeApps} / ${kpis.appsLimit}` : `${kpis.activeApps} · ilimitadas`;
-    document.getElementById('apps-usage-bar').style.width = kpis.appsLimit ? `${Math.min(100, (kpis.activeApps / kpis.appsLimit) * 100).toFixed(1)}%` : '100%';
+    const openPlanUsageDrawer = () => C.openDrawer({
+      title: `Plano ${org.planName}`,
+      subtitle: billingLine,
+      bodyHtml: `<div class="flex items-center justify-between"><span class="muted">Status da assinatura</span>${C.badge(org.subscriptionStatus === 'cancelando' ? 'pendente' : 'ativo')}</div>
+        <div class="card-soft">
+          <div class="flex items-center justify-between" style="font-size:12px;margin-bottom:6px;">
+            <span>Usuários ativos no mês (MAU)</span>
+            <strong class="mono">${C.esc(mauText)}</strong>
+          </div>
+          <div class="meter"><div class="meter-fill" style="width:${mauPct};"></div></div>
+        </div>
+        <div class="card-soft">
+          <div class="flex items-center justify-between" style="font-size:12px;margin-bottom:6px;">
+            <span>Aplicações OAuth</span>
+            <strong class="mono">${C.esc(appsUsageText)}</strong>
+          </div>
+          <div class="meter"><div class="meter-fill" style="width:${appsUsagePct};"></div></div>
+        </div>
+        <a href="/planos" class="btn btn-primary btn-block">Gerenciar plano</a>`,
+    });
+    const planUsageBtn = document.getElementById('btn-plan-usage-drawer');
+    if (planUsageBtn) planUsageBtn.addEventListener('click', openPlanUsageDrawer);
 
     document.getElementById('recent-audit-body').innerHTML = recentAudit.map((ev) => `<tr class="${ev.severity === 'alerta' ? 'row-alert' : ''}">
       <td class="mono" style="white-space:nowrap;">${C.esc(ev.time)}</td><td>${C.esc(ev.actor)}</td>
@@ -160,6 +208,12 @@
     let users = []; let rolesList = []; let statusFilter = '';
     const searchEl = document.getElementById('f-search'); const roleEl = document.getElementById('f-role');
     const chipsWrap = document.getElementById('f-status-chips');
+    const activeChipsEl = document.getElementById('f-active-chips');
+
+    function setRoleFilter(val) {
+      roleEl.value = val;
+      roleEl.dispatchEvent(new Event('change', { bubbles: true }));
+    }
 
     function setStatusFilter(val) {
       statusFilter = val;
@@ -171,7 +225,18 @@
       renderUsers();
     }
 
+    function renderActiveChips() {
+      if (!activeChipsEl) return;
+      const chips = [];
+      if (roleEl.value) chips.push({ label: 'Papel: ' + roleEl.value, clear: () => setRoleFilter('') });
+      activeChipsEl.innerHTML = chips.map((c, i) => `<button type="button" class="filter-chip active" data-clear-role-chip="${i}">${C.esc(c.label)} ×</button>`).join('');
+      activeChipsEl.querySelectorAll('[data-clear-role-chip]').forEach((b) => b.addEventListener('click', () => {
+        chips[Number(b.dataset.clearRoleChip)].clear();
+      }));
+    }
+
     function renderUsers() {
+      renderActiveChips();
       const q = C.norm(searchEl.value); const rf = roleEl.value; const sf = statusFilter;
       const ativos = users.filter((u) => u.status === 'ativo').length;
       const pend = users.filter((u) => u.status === 'pendente').length;
@@ -192,7 +257,7 @@
             <td>${u.status === 'pendente' ? '<span class="muted">Aguardando</span>' : C.badge(u.mfaEnabled ? 'ativo' : 'alerta', u.mfaEnabled ? 'MFA ativo' : 'MFA inativo')}</td>
             <td>${C.badge(u.status)}</td><td class="muted">${C.esc(u.lastAccess)}</td></tr>`).join('');
       const clrBtn = document.getElementById('btn-clear-user-filters');
-      if (clrBtn) clrBtn.addEventListener('click', () => { searchEl.value = ''; roleEl.value = ''; setStatusFilter(''); });
+      if (clrBtn) clrBtn.addEventListener('click', () => { searchEl.value = ''; setRoleFilter(''); setStatusFilter(''); });
       const empInv = document.getElementById('btn-empty-invite');
       if (empInv) empInv.addEventListener('click', openInvite);
       tbody.querySelectorAll('tr[data-uid]').forEach((row) => row.addEventListener('click', () => {

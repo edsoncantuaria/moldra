@@ -7,16 +7,13 @@ export function renderPainelPage(): string {
     `<div class="page-head">
       <div>
         <div class="page-head-title">
-          <h1 id="greeting">Carregando painel...</h1>
-          <span class="sec-score-seal" id="score-seal" title="Pontuação de segurança da organização">
+          <h1>Painel</h1>
+          <button type="button" class="sec-score-seal" id="score-seal" aria-haspopup="dialog" title="Abrir pendências e detalhes de segurança">
             <span class="sec-score-ring" id="score-seal-ring" aria-hidden="true"></span>
             <span id="score-badge">Segurança —/100</span>
-          </span>
-          <button type="button" class="info-btn" aria-label="Sobre o painel" aria-expanded="false"
-            data-popover-title="Resumo da organização"
-            data-popover-body="Os números abaixo refletem os dados reais persistidos no D1 para a sua organização ativa. Ações em Aplicações, Usuários, Sessões e Planos atualizam este painel automaticamente.">i</button>
+          </button>
         </div>
-        <p class="lead" id="greeting-sub">Carregando resumo da organização...</p>
+        <p class="lead" id="greeting"></p>
       </div>
       <div class="page-actions">
         <a href="/usuarios?invite=1" class="btn btn-primary">Convidar usuário</a>
@@ -32,87 +29,59 @@ export function renderPainelPage(): string {
       </div>
     </div>
 
-    <section class="card card-anchor" aria-label="Pendências de segurança">
+    <section class="vault-dial-stage" aria-label="Postura de segurança">
       <div data-ring-slot></div>
-      <div class="card-head">
-        <div class="card-head-left">
-          <h2>Pendências de segurança</h2>
-          <button type="button" class="info-btn" aria-label="Como a pontuação é calculada" aria-expanded="false"
-            data-popover-title="Pontuação de segurança"
-            data-popover-body="A nota soma cobertura de MFA da equipe e rotação de chaves OAuth abaixo de 90 dias. Resolva os itens abaixo para chegar a 100/100.">i</button>
+      <div class="vault-dial-core">
+        <button type="button" class="vault-dial-trigger" id="btn-open-security-drawer" aria-label="Abrir detalhes de segurança">
+          <div id="security-dial-svg"></div>
+        </button>
+        <div class="vault-dial-meta">
+          <span class="vault-dial-label">Postura de segurança</span>
+          <span id="gaps-count-badge"></span>
         </div>
-        <span id="gaps-count-badge"></span>
       </div>
-      <div class="security-dial-box">
-        <div id="security-dial-svg" style="flex-shrink:0;"></div>
-        <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:0.5rem;" id="security-gaps"></div>
-      </div>
+      <div class="vault-gaps-list" id="security-gaps"></div>
     </section>
 
-    <section class="kpi-strip mt-3" aria-label="Indicadores acionáveis">
+    <section class="kpi-strip kpi-strip-2 mt-3" aria-label="Indicadores acionáveis">
       <a href="/sessoes" class="kpi-tile">
         <span class="kpi-label">Sessões ativas</span>
         <strong class="kpi-value" id="kpi-sessions">—</strong>
         <span class="kpi-meta">gerenciar sessões</span>
       </a>
-      <a href="/apps" class="kpi-tile">
-        <span class="kpi-label">Aplicações</span>
-        <strong class="kpi-value" id="kpi-apps">—</strong>
-        <span class="kpi-meta" id="kpi-apps-meta">carregando...</span>
-      </a>
       <a href="/usuarios" class="kpi-tile" id="kpi-users-tile">
         <span class="kpi-label">Usuários</span>
         <strong class="kpi-value" id="kpi-users">—</strong>
-        <span class="kpi-meta" id="kpi-users-meta">carregando...</span>
-      </a>
-      <a href="/auditoria" class="kpi-tile">
-        <span class="kpi-label">Logins SSO/mês</span>
-        <strong class="kpi-value" id="kpi-sso">—</strong>
-        <span class="kpi-meta">OAuth 2.0 / OIDC</span>
+        <span class="kpi-meta" id="kpi-users-meta">—</span>
       </a>
     </section>
 
-    <section class="grid-12 mt-3">
-      <div class="col-8 card">
-        <div class="card-head">
-          <h2>Atividade recente</h2>
-          <a href="/auditoria" class="btn btn-soft btn-sm">Abrir log completo</a>
-        </div>
-        <div class="table-wrap">
-          <table class="table">
-            <thead><tr><th>Hora</th><th>Ator</th><th>Ação</th><th>Alvo</th><th>IP</th></tr></thead>
-            <tbody id="recent-audit-body"></tbody>
-          </table>
-        </div>
+    <section class="panel-meta-strip mt-2" aria-label="Resumo da organização e plano">
+      <div class="panel-meta-group">
+        <a href="/apps" class="panel-meta-item"><strong class="mono" id="kpi-apps">—</strong> aplicações <span class="muted" id="kpi-apps-meta"></span></a>
+        <span class="panel-meta-sep" aria-hidden="true">·</span>
+        <a href="/auditoria" class="panel-meta-item"><strong class="mono" id="kpi-sso">—</strong> logins SSO/mês</a>
       </div>
+      <div class="panel-meta-group panel-plan-inline">
+        <span>Plano <strong id="plan-card-name">—</strong></span>
+        <span id="plan-card-status"></span>
+        <span class="panel-meta-sep" aria-hidden="true">·</span>
+        <span class="mono" id="plan-mau-summary">—</span>
+        <button type="button" class="btn-inline-link" id="btn-plan-usage-drawer">Ver consumo</button>
+        <a href="/planos" class="btn btn-outline btn-sm">Gerenciar plano</a>
+      </div>
+    </section>
 
-      <div class="col-4 card plan-card">
-        <div>
-          <div class="card-head">
-            <div class="card-head-left">
-              <h2>Plano <span id="plan-card-name">—</span></h2>
-              <span id="plan-card-status"></span>
-            </div>
-          </div>
-          <p class="muted" style="font-size:0.86rem;margin-bottom:1rem;" id="plan-billing-line">Carregando assinatura...</p>
-          <div class="mb-2">
-            <div class="flex items-center justify-between" style="font-size:0.85rem;margin-bottom:0.35rem;">
-              <span>Usuários ativos no mês (MAU)</span>
-              <strong class="mono" id="mau-text">—</strong>
-            </div>
-            <div class="meter"><div class="meter-fill" id="mau-bar" style="width:0%;"></div></div>
-          </div>
-          <div>
-            <div class="flex items-center justify-between" style="font-size:0.85rem;margin-bottom:0.35rem;">
-              <span>Aplicações OAuth</span>
-              <strong class="mono" id="apps-usage-text">—</strong>
-            </div>
-            <div class="meter"><div class="meter-fill" id="apps-usage-bar" style="width:0%;"></div></div>
-          </div>
-        </div>
-        <div class="mt-2">
-          <a href="/planos" class="btn btn-outline btn-sm btn-block">Gerenciar plano</a>
-        </div>
+    <section class="card mt-3">
+      <div class="card-head">
+        <h2>Atividade recente</h2>
+        <a href="/auditoria" class="btn btn-soft btn-sm">Abrir log completo</a>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Hora</th><th>Ator</th><th>Ação</th><th>Alvo</th><th>IP</th></tr></thead>
+          <tbody id="recent-audit-body"></tbody>
+        </table>
       </div>
     </section>`,
     ['/js/console-iam.js'],
@@ -182,6 +151,7 @@ export function renderUsuariosPage(): string {
         <div class="filter-combo-wrap">
           <select class="select" id="f-role" aria-label="Filtrar por papel"><option value="">Todos os papéis</option></select>
         </div>
+        <div class="chip-group" id="f-active-chips"></div>
       </div>
       <div class="table-wrap">
         <table class="table">

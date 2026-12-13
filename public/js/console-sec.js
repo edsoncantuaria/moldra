@@ -65,17 +65,21 @@
       });
     }
 
+    function clearSelect(el) {
+      el.value = '';
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
     function renderFilterChips() {
       if (!chipsEl) return;
       const active = [];
-      if (typeEl.value) active.push({ label: 'Tipo: ' + typeEl.selectedOptions[0].textContent, clear: () => { typeEl.value = ''; } });
-      if (actorEl.value) active.push({ label: 'Usuário: ' + actorEl.value, clear: () => { actorEl.value = ''; } });
-      if (periodEl.value) active.push({ label: 'Data: ' + periodEl.value, clear: () => { periodEl.value = ''; } });
+      if (typeEl.value) active.push({ label: 'Tipo: ' + typeEl.selectedOptions[0].textContent, clear: () => clearSelect(typeEl) });
+      if (actorEl.value) active.push({ label: 'Usuário: ' + actorEl.value, clear: () => clearSelect(actorEl) });
+      if (periodEl.value) active.push({ label: 'Data: ' + periodEl.value, clear: () => clearSelect(periodEl) });
       if (filtersBtn) filtersBtn.textContent = active.length ? `Filtros (${active.length})` : 'Filtros';
       chipsEl.innerHTML = active.map((f, i) => `<button type="button" class="filter-chip active" data-rm-chip="${i}">${C.esc(f.label)} ×</button>`).join('');
       chipsEl.querySelectorAll('[data-rm-chip]').forEach((b) => b.addEventListener('click', () => {
         active[Number(b.dataset.rmChip)].clear();
-        loadAudit(false);
       }));
     }
 
@@ -111,7 +115,7 @@
             <td>${ev.severity === 'alerta' ? C.badge('alerta') + ' ' : ''}${C.esc(ev.action)}</td>
             <td class="muted">${C.esc(ev.target)}</td><td class="mono">${C.esc(ev.ip)}</td></tr>`).join('');
       const clr = document.getElementById('btn-clear-audit-filters');
-      if (clr) clr.addEventListener('click', () => { searchEl.value = ''; typeEl.value = ''; actorEl.value = ''; periodEl.value = ''; loadAudit(false); });
+      if (clr) clr.addEventListener('click', () => { searchEl.value = ''; typeEl.value = ''; actorEl.value = ''; periodEl.value = ''; [typeEl, actorEl, periodEl].forEach((el) => el.dispatchEvent(new Event('change', { bubbles: true }))); });
     }
     [searchEl, typeEl, actorEl, periodEl].forEach((el) => { el.addEventListener('input', () => loadAudit(false)); el.addEventListener('change', () => loadAudit(false)); });
     document.getElementById('btn-export-csv').addEventListener('click', () => {
