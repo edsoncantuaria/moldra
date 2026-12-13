@@ -2764,3 +2764,108 @@ input[type="checkbox"]:checked::after { border-color: #fff; }
   .filter-panel { grid-template-columns: 1fr; }
   .filter-search { max-width: none; }
 }
+
+/* ==========================================================================
+   Selo verde-cofre no console autenticado (sidebar/topbar + anel de postura)
+   ========================================================================== */
+#console-header .topbar {
+  background: linear-gradient(180deg, #173b2c 0%, #0c2018 100%);
+  color: #f2eee2;
+  border-color: #2c5340;
+}
+#console-header .brand-mark {
+  color: #f2eee2;
+}
+#console-header .brand-mark .dial-mini {
+  color: #d9bc6a;
+}
+#console-header .org-btn {
+  background: #1f4535;
+  color: #f2eee2;
+  border-color: #2c5340;
+}
+#console-header .org-btn:hover {
+  background: #25523f;
+  border-color: #d9bc6a;
+}
+#console-header .org-dot {
+  background: #d9bc6a;
+}
+#console-header .avatar-btn {
+  background: #1f4535;
+  color: #f2eee2;
+  border-color: #2c5340;
+}
+#console-header .avatar-btn:hover {
+  border-color: #d9bc6a;
+  color: #d9bc6a;
+}
+#console-header .dropdown-menu {
+  background: var(--surface);
+  color: var(--tinta);
+}
+#console-header .console-nav-bar {
+  background: transparent;
+}
+#console-header .nav-chip {
+  color: #b9c4b5;
+}
+#console-header .nav-chip:hover {
+  color: #f2eee2;
+  background: #1f4535;
+}
+#console-header .nav-chip[aria-current='page'] {
+  background: #1f4535;
+  color: #f2eee2;
+  box-shadow: inset 2px 0 0 #d9bc6a;
+}
+#console-header .nav-chip[aria-current='page'] svg {
+  color: #d9bc6a;
+}
+
+@media (min-width: 901px) {
+  #console-header {
+    background: #0c2018;
+    border-right: 1px solid #2c5340;
+  }
+  #console-header .topbar {
+    background: linear-gradient(180deg, #173b2c 0%, #0c2018 100%);
+  }
+  #console-header .console-nav-bar {
+    background: transparent;
+  }
+}
+
+@media (max-width: 900px) {
+  #console-header .topbar {
+    background: #0c2018;
+    border-bottom: 1px solid #2c5340;
+  }
+  #console-header .console-nav-bar {
+    background: #0c2018;
+    border-top: 1px solid #2c5340;
+  }
+  #console-header .nav-chip {
+    color: #b9c4b5;
+  }
+  #console-header .nav-chip:hover {
+    background: transparent;
+    color: #f2eee2;
+  }
+  #console-header .nav-chip[aria-current='page'] {
+    background: transparent;
+    color: #d9bc6a;
+    box-shadow: inset 0 2px 0 #d9bc6a;
+  }
+}
+
+.vault-dial-stage {
+  border-top: 2px solid #173b2c;
+}
+.sec-score-seal:hover {
+  border-color: #173b2c;
+}
+.auth-topbar .brand-mark .dial-mini {
+  color: #173b2c;
+}
+

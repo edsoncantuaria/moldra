@@ -24,15 +24,16 @@
     if (usersTile && kpis.pendingInvites > 0) usersTile.classList.add('kpi-tile-alert');
     document.getElementById('kpi-sso').textContent = kpis.ssoLoginsMonth.toLocaleString('pt-BR');
 
-    // Filete fino em ouro no anel do disco; verde apenas quando 100/100
-    const ringStroke = securityScore >= 100 ? 'var(--ok)' : 'var(--accent)';
+    // Disco dentado pequeno coerente com a identidade verde-cofre e ouro contido
+    const ringStroke = securityScore >= 100 ? '#14713C' : '#D9BC6A';
     document.getElementById('score-badge').textContent = `Segurança ${securityScore}/100`;
     const sealRing = document.getElementById('score-seal-ring');
     if (sealRing) {
       const sr = 6; const sc = 2 * Math.PI * sr; const so = sc * (1 - securityScore / 100);
-      sealRing.innerHTML = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-        <circle cx="8" cy="8" r="${sr}" fill="none" stroke="var(--linha)" stroke-width="1.8"/>
-        <circle cx="8" cy="8" r="${sr}" fill="none" stroke="${ringStroke}" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="${sc.toFixed(1)}" stroke-dashoffset="${so.toFixed(1)}" transform="rotate(-90 8 8)"/></svg>`;
+      sealRing.innerHTML = `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+        <circle cx="9" cy="9" r="8" fill="#173B2C"/>
+        <circle cx="9" cy="9" r="${sr}" fill="none" stroke="rgba(242,238,226,0.22)" stroke-width="1.8"/>
+        <circle cx="9" cy="9" r="${sr}" fill="none" stroke="${ringStroke}" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="${sc.toFixed(1)}" stroke-dashoffset="${so.toFixed(1)}" transform="rotate(-90 9 9)"/></svg>`;
     }
     const gapsBadge = document.getElementById('gaps-count-badge');
     if (gapsBadge) {
@@ -42,14 +43,15 @@
     }
 
     const renderDialSvg = (size) => {
-      const r = 42; const circ = 2 * Math.PI * r; const offset = circ * (1 - securityScore / 100);
+      const r = 36; const circ = 2 * Math.PI * r; const offset = circ * (1 - securityScore / 100);
       return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="Pontuação ${securityScore} de 100">
-        <circle cx="50" cy="50" r="48" fill="none" stroke="var(--linha)" stroke-width="1" stroke-dasharray="3 3"/>
-        <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--linha)" stroke-width="3.5"/>
+        <circle cx="50" cy="50" r="48" fill="#0C2018" stroke="#2C5340" stroke-width="1.5"/>
+        <circle cx="50" cy="50" r="43" fill="none" stroke="#D9BC6A" stroke-opacity="0.65" stroke-width="4.5" stroke-dasharray="3.2 5.2" stroke-linecap="butt"/>
+        <circle cx="50" cy="50" r="${r}" fill="#173B2C" stroke="rgba(242,238,226,0.18)" stroke-width="3.5"/>
         <circle cx="50" cy="50" r="${r}" fill="none" stroke="${ringStroke}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" transform="rotate(-90 50 50)"/>
-        <circle cx="50" cy="50" r="34" fill="none" stroke="var(--linha)" stroke-width="1" opacity="0.65"/>
-        <text x="50" y="49" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="22" fill="var(--tinta)">${securityScore}</text>
-        <text x="50" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="var(--muted)">de 100</text></svg>`;
+        <path d="M50 3v5" stroke="#D9BC6A" stroke-width="2" stroke-linecap="round"/>
+        <text x="50" y="49" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="21" fill="#F2EEE2">${securityScore}</text>
+        <text x="50" y="63" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#B9C4B5">de 100</text></svg>`;
     };
 
     const renderGapsHtml = () => (gaps.length === 0

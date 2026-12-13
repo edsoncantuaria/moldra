@@ -34,13 +34,14 @@
     return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   }
 
-  // Marca: moldura quadrada com o canto superior em ouro escuro.
-  function dialSVG(size, opts) {
+  // Marca: disco de cofre com anéis concêntricos e ponto central em ouro.
+  function dialSVG(size) {
     const s = size || 32;
-    return `<svg class="vault-dial" width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true" fill="none">
-      <path d="M7 25V7h18v18H7Z" stroke="#1A1D21" stroke-width="2.4"/>
-      <path d="M7 13V7h6" stroke="#66551A" stroke-width="2.4"/>
-      <path d="M13 19v-6l3 3 3-3v6" stroke="#1A1D21" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    return `<svg class="vault-dial" width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true" fill="none">
+      <circle cx="20" cy="20" r="17" stroke="currentColor" stroke-width="2.2"/>
+      <circle cx="20" cy="20" r="10.5" stroke="currentColor" stroke-width="2"/>
+      <path d="M20 3v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="20" cy="20" r="3.2" fill="currentColor"/></svg>`;
   }
 
   // Fundo do hero: sistema de anéis concêntricos (o anel de 400 abriga as aplicações).
