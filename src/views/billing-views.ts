@@ -12,8 +12,13 @@ export function renderPlanosPage(): string {
         <p class="lead">Acompanhe o consumo mensal, altere de plano, pague parcelas pendentes ou baixe recibos.</p>
       </div>
       <div class="page-actions">
-        <a href="/checkout-stripe" class="btn btn-soft">Pagar com cartão (Stripe)</a>
-        <a href="/checkout-mp" class="btn btn-soft">Pagar com Pix (Mercado Pago)</a>
+        <a href="/checkout-stripe" class="btn btn-primary">Assinar com cartão</a>
+        <div class="more-menu-wrap" data-more-menu>
+          <button type="button" class="btn btn-outline btn-more" data-more-trigger aria-haspopup="menu" aria-expanded="false" aria-label="Mais ações">⋯</button>
+          <div class="dropdown-menu" role="menu">
+            <a class="dropdown-item" href="/checkout-mp" role="menuitem">Pagar com Pix (Mercado Pago)</a>
+          </div>
+        </div>
       </div>
     </div>
 

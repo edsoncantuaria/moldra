@@ -252,9 +252,12 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
           <p class="hero-sub" data-i18n="heroSub">Moldra é a base para construir um SaaS: OAuth 2.0 / OIDC, RBAC, auditoria, passkeys, MFA e cobrança por Stripe e Mercado Pago, em Cloudflare Workers + D1.</p>
           <div class="hero-actions">
             <a class="btn btn-primary btn-lg" href="/cadastro" data-i18n="heroCtaPrimary">Criar conta grátis</a>
-            <a class="btn btn-outline btn-lg" href="/login" data-i18n="heroCtaSecondary">Abrir o console</a>
           </div>
-          <a class="hero-link" href="/consentimento" data-i18n="heroSsoLink">Ver o fluxo de consentimento →</a>
+          <div class="hero-links">
+            <a class="hero-link" href="/login" data-i18n="heroCtaSecondary">Abrir o console</a>
+            <span class="muted" aria-hidden="true">·</span>
+            <a class="hero-link" href="/consentimento" data-i18n="heroSsoLink">Ver o fluxo de consentimento →</a>
+          </div>
         </div>
         <ul class="hero-nodes" id="hero-apps-ring" aria-label="Aplicações conectadas a esta instância">${renderHeroNodes(apps)}</ul>
       </div>
@@ -322,10 +325,6 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
             <h2 data-i18n="plansTitle">Planos</h2>
             <p class="lead" data-i18n="plansNote">Preços mensais em reais, pagos no cartão ou Pix.</p>
           </div>
-          <div class="flex gap-1 wrap">
-            <a href="/checkout-stripe" class="btn btn-soft btn-sm">Pagar com Stripe (cartão)</a>
-            <a href="/checkout-mp" class="btn btn-soft btn-sm">Pagar com Mercado Pago (Pix)</a>
-          </div>
         </div>
         <div class="grid-12">${renderPlans()}</div>
       </div>
@@ -344,9 +343,9 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
       <div class="container cta-body reveal">
         <h2 data-i18n="ctaFinalTitle">Comece pela base, construa o resto</h2>
         <p data-i18n="ctaFinalSub">Suba o Worker, abra o console, teste o consentimento OIDC e cobre assinaturas em cartão ou Pix.</p>
-        <div class="flex gap-2 wrap" style="justify-content:center;">
-          <a class="btn btn-primary btn-lg" href="/login" data-i18n="heroCtaSecondary">Abrir o console</a>
-          <a class="btn btn-outline btn-lg" href="/cadastro">Criar conta</a>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="/cadastro" data-i18n="heroCtaPrimary">Criar conta grátis</a>
+          <a class="hero-link" href="/login" data-i18n="heroCtaSecondary">Abrir o console</a>
         </div>
       </div>
     </section>

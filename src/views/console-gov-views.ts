@@ -15,7 +15,7 @@ export function renderPapeisPage(): string {
         <p class="lead">Defina o que cada função pode ver, criar, editar ou excluir na organização.</p>
       </div>
       <div class="page-actions">
-        <button type="button" class="btn btn-primary" id="btn-new-role">Nova função</button>
+        <button type="button" class="btn btn-primary" id="btn-new-role">Criar função</button>
       </div>
     </div>
     <section class="grid-12">
@@ -86,25 +86,40 @@ export function renderAuditoriaPage(): string {
         <p class="lead" id="audit-lead">Carregando eventos registrados...</p>
       </div>
       <div class="page-actions">
-        <button type="button" class="btn btn-soft" id="btn-export-json-audit">Exportar JSON</button>
         <button type="button" class="btn btn-primary" id="btn-export-csv">Exportar CSV</button>
+        <div class="more-menu-wrap" data-more-menu>
+          <button type="button" class="btn btn-outline btn-more" data-more-trigger aria-haspopup="menu" aria-expanded="false" aria-label="Mais ações">⋯</button>
+          <div class="dropdown-menu" role="menu">
+            <button type="button" class="dropdown-item" id="btn-export-json-audit" role="menuitem">Exportar JSON</button>
+          </div>
+        </div>
       </div>
     </div>
     <section class="card">
-      <div class="filter-bar">
-        <input class="input" id="a-search" type="search" placeholder="Buscar ação, alvo ou IP...">
-        <select class="select" id="a-type" aria-label="Tipo de evento">
-          <option value="">Todos os tipos</option>
-          <option value="autenticacao">Autenticação</option>
-          <option value="aplicacao">Aplicação</option>
-          <option value="usuario">Usuário</option>
-          <option value="sessao">Sessão</option>
-          <option value="seguranca">Segurança</option>
-          <option value="cobranca">Cobrança</option>
-          <option value="auditoria">Auditoria</option>
-        </select>
-        <select class="select" id="a-actor" aria-label="Usuário"><option value="">Todos os usuários</option></select>
-        <select class="select" id="a-period" aria-label="Período"><option value="">Todo o período</option></select>
+      <div class="filter-row-clean">
+        <input class="input filter-search" id="a-search" type="search" placeholder="Buscar ação, alvo ou IP...">
+        <button type="button" class="btn btn-outline btn-sm" id="btn-audit-filters" aria-expanded="false" aria-controls="audit-filters-panel">Filtros</button>
+        <div class="chip-group" id="audit-active-chips"></div>
+      </div>
+      <div class="filter-panel hidden" id="audit-filters-panel">
+        <div class="filter-combo-wrap">
+          <select class="select" id="a-type" aria-label="Tipo de evento">
+            <option value="">Todos os tipos</option>
+            <option value="autenticacao">Autenticação</option>
+            <option value="aplicacao">Aplicação</option>
+            <option value="usuario">Usuário</option>
+            <option value="sessao">Sessão</option>
+            <option value="seguranca">Segurança</option>
+            <option value="cobranca">Cobrança</option>
+            <option value="auditoria">Auditoria</option>
+          </select>
+        </div>
+        <div class="filter-combo-wrap">
+          <select class="select" id="a-actor" aria-label="Usuário"><option value="">Todos os usuários</option></select>
+        </div>
+        <div class="filter-combo-wrap">
+          <select class="select" id="a-period" aria-label="Período"><option value="">Todo o período</option></select>
+        </div>
       </div>
       <div class="table-wrap">
         <table class="table">

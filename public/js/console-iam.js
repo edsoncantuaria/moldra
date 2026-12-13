@@ -17,22 +17,39 @@
     document.getElementById('kpi-apps').textContent = String(kpis.activeApps);
     document.getElementById('kpi-apps-meta').textContent = kpis.appsLimit ? `de ${kpis.appsLimit} no plano ${org.planName}` : `ilimitadas no plano ${org.planName}`;
     document.getElementById('kpi-users').textContent = String(kpis.activeUsers);
-    document.getElementById('kpi-users-meta').textContent = `+ ${kpis.pendingInvites} convite(s) pendente(s)`;
+    document.getElementById('kpi-users-meta').textContent = kpis.pendingInvites > 0
+      ? `+ ${kpis.pendingInvites} convite(s) pendente(s)`
+      : 'nenhum convite pendente';
+    const usersTile = document.getElementById('kpi-users-tile');
+    if (usersTile && kpis.pendingInvites > 0) usersTile.classList.add('kpi-tile-alert');
     document.getElementById('kpi-sso').textContent = kpis.ssoLoginsMonth.toLocaleString('pt-BR');
-    document.getElementById('score-badge').textContent = `● ${securityScore}/100`;
 
-    const r = 46; const circ = 2 * Math.PI * r; const offset = circ * (1 - securityScore / 100);
-    document.getElementById('security-dial-svg').innerHTML = `<svg width="128" height="128" viewBox="0 0 120 120" role="img" aria-label="Pontuação ${securityScore} de 100">
-      <circle cx="60" cy="60" r="56" fill="none" stroke="var(--linha)" stroke-width="1.5"/>
-      <circle cx="60" cy="60" r="34" fill="none" stroke="var(--linha)" stroke-width="1"/>
-      <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--surface-soft)" stroke-width="5"/>
-      <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--ok)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" transform="rotate(-90 60 60)"/>
-      <text x="60" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="25" fill="var(--tinta)">${securityScore}</text>
-      <text x="60" y="75" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="var(--muted)">de 100</text></svg>`;
+    const scoreColor = securityScore >= 90 ? 'var(--ok)' : securityScore >= 75 ? 'var(--accent)' : 'var(--aviso)';
+    document.getElementById('score-badge').textContent = `Segurança ${securityScore}/100`;
+    const sealRing = document.getElementById('score-seal-ring');
+    if (sealRing) {
+      const sr = 6; const sc = 2 * Math.PI * sr; const so = sc * (1 - securityScore / 100);
+      sealRing.innerHTML = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="${sr}" fill="none" stroke="var(--linha)" stroke-width="2"/>
+        <circle cx="8" cy="8" r="${sr}" fill="none" stroke="${scoreColor}" stroke-width="2" stroke-linecap="round" stroke-dasharray="${sc.toFixed(1)}" stroke-dashoffset="${so.toFixed(1)}" transform="rotate(-90 8 8)"/></svg>`;
+    }
+    const gapsBadge = document.getElementById('gaps-count-badge');
+    if (gapsBadge) {
+      gapsBadge.innerHTML = gaps.length === 0
+        ? C.badge('ativo', 'Em dia')
+        : C.badge('pendente', `${gaps.length} pendência${gaps.length > 1 ? 's' : ''}`);
+    }
+
+    const r = 42; const circ = 2 * Math.PI * r; const offset = circ * (1 - securityScore / 100);
+    document.getElementById('security-dial-svg').innerHTML = `<svg width="88" height="88" viewBox="0 0 100 100" role="img" aria-label="Pontuação ${securityScore} de 100">
+      <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--linha)" stroke-width="4.5"/>
+      <circle cx="50" cy="50" r="${r}" fill="none" stroke="${scoreColor}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" transform="rotate(-90 50 50)"/>
+      <text x="50" y="49" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="22" fill="var(--tinta)">${securityScore}</text>
+      <text x="50" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="var(--muted)">de 100</text></svg>`;
 
     const gapsHost = document.getElementById('security-gaps');
     gapsHost.innerHTML = gaps.length === 0
-      ? `<div class="todo-item"><span><strong>Tudo em ordem</strong> — MFA completo e chaves em dia.</span>${C.badge('ativo')}</div>`
+      ? `<div class="todo-item"><span><strong>Tudo em ordem</strong> — MFA completo e chaves em dia.</span><a href="/auditoria" class="btn btn-outline btn-sm">Ver auditoria</a></div>`
       : gaps.map((g) => `<div class="todo-item"><div><strong>${C.esc(g.label)}</strong><div class="muted" style="font-size:0.8rem;">${C.esc(g.detail)}</div></div><a href="${g.href}" class="btn btn-outline btn-sm">Resolver →</a></div>`).join('');
 
     document.getElementById('plan-card-name').textContent = org.planName;
@@ -68,6 +85,12 @@
       if (!res.ok) return;
       apps = res.data.apps;
       const tbody = document.getElementById('apps-tbody');
+      if (apps.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><p class="muted">Nenhuma aplicação conectada ainda.</p><button type="button" class="btn btn-primary btn-sm" id="btn-empty-new-app">Criar aplicação</button></div></td></tr>`;
+        const eb = document.getElementById('btn-empty-new-app');
+        if (eb) eb.addEventListener('click', openNewApp);
+        return;
+      }
       tbody.innerHTML = apps.map((a) => `<tr class="clickable" data-app-id="${C.esc(a.id)}">
         <td><strong>${C.esc(a.name)}</strong>${a.needsRotation ? `<div class="mt-1">${C.badge('pendente', 'Girar chave')}</div>` : ''}</td>
         <td><span class="mono">${C.esc(a.clientId)}</span></td><td>${C.scopeTags(a.scopes)}</td>
@@ -97,7 +120,7 @@
             bd.querySelector('#dr-rev').addEventListener('click', async () => {
               const r = await C.api(`/api/apps/${app.id}/revoke`, { method: 'POST' });
               if (!r.ok) { C.toast(r.data.error, 'error'); return; }
-              C.closeDrawer(); await loadApps(); C.toast('Status da aplicação atualizado');
+              C.closeDrawer(); await loadApps(); C.toast('Status da aplicação atualizado', { actionLabel: 'Ver auditoria', actionHref: '/auditoria' });
             });
           },
         });
@@ -134,22 +157,44 @@
   }
 
   if (page === 'usuarios') {
-    let users = []; let rolesList = [];
-    const searchEl = document.getElementById('f-search'); const roleEl = document.getElementById('f-role'); const statusEl = document.getElementById('f-status');
+    let users = []; let rolesList = []; let statusFilter = '';
+    const searchEl = document.getElementById('f-search'); const roleEl = document.getElementById('f-role');
+    const chipsWrap = document.getElementById('f-status-chips');
+
+    function setStatusFilter(val) {
+      statusFilter = val;
+      if (chipsWrap) {
+        chipsWrap.querySelectorAll('[data-status-chip]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.statusChip === statusFilter);
+        });
+      }
+      renderUsers();
+    }
 
     function renderUsers() {
-      const q = C.norm(searchEl.value); const rf = roleEl.value; const sf = statusEl.value;
+      const q = C.norm(searchEl.value); const rf = roleEl.value; const sf = statusFilter;
       const ativos = users.filter((u) => u.status === 'ativo').length;
       const pend = users.filter((u) => u.status === 'pendente').length;
       document.getElementById('users-summary').textContent = `${ativos} usuário(s) ativo(s) e ${pend} convite(s) pendente(s) na ${me.organization.name}.`;
-      const filtered = users.filter((u) => (!q || C.norm(u.name + ' ' + u.email).includes(q)) && (!rf || u.role === rf) && (!sf || u.status === sf));
+      const filtered = users.filter((u) => {
+        if (q && !C.norm(u.name + ' ' + u.email).includes(q)) return false;
+        if (rf && u.role !== rf) return false;
+        if (sf === 'sem-mfa') return u.status === 'ativo' && !u.mfaEnabled;
+        if (sf && u.status !== sf) return false;
+        return true;
+      });
       const tbody = document.getElementById('users-tbody');
+      const hasFilters = Boolean(q || rf || sf);
       tbody.innerHTML = filtered.length === 0
-        ? `<tr><td colspan="6" class="muted" style="text-align:center;padding:1.5rem;">Nenhum usuário encontrado.</td></tr>`
+        ? `<tr><td colspan="6"><div class="empty-state"><p class="muted">${hasFilters ? 'Nenhum usuário corresponde aos filtros atuais.' : 'Nenhum usuário cadastrado ainda.'}</p>${hasFilters ? '<button type="button" class="btn btn-outline btn-sm" id="btn-clear-user-filters">Limpar filtros</button>' : '<button type="button" class="btn btn-primary btn-sm" id="btn-empty-invite">Convidar usuário</button>'}</div></td></tr>`
         : filtered.map((u) => `<tr class="clickable ${u.status === 'ativo' && !u.mfaEnabled ? 'row-alert' : ''}" data-uid="${C.esc(u.id)}">
             <td><strong>${C.esc(u.name)}</strong></td><td class="mono">${C.esc(u.email)}</td><td>${C.esc(u.role)}</td>
             <td>${u.status === 'pendente' ? '<span class="muted">Aguardando</span>' : C.badge(u.mfaEnabled ? 'ativo' : 'alerta', u.mfaEnabled ? 'MFA ativo' : 'MFA inativo')}</td>
             <td>${C.badge(u.status)}</td><td class="muted">${C.esc(u.lastAccess)}</td></tr>`).join('');
+      const clrBtn = document.getElementById('btn-clear-user-filters');
+      if (clrBtn) clrBtn.addEventListener('click', () => { searchEl.value = ''; roleEl.value = ''; setStatusFilter(''); });
+      const empInv = document.getElementById('btn-empty-invite');
+      if (empInv) empInv.addEventListener('click', openInvite);
       tbody.querySelectorAll('tr[data-uid]').forEach((row) => row.addEventListener('click', () => {
         const u = users.find((x) => x.id === row.dataset.uid);
         if (!u) return;
@@ -213,11 +258,16 @@
           const r = await C.api('/api/users/invite', { method: 'POST', body: JSON.stringify({ name: bd.querySelector('#inv-name').value, email: emailEl.value, roleId: bd.querySelector('#inv-role').value }) });
           if (!r.ok) { C.setFieldError(emailEl, r.data.error); return; }
           C.closeModal(); await loadUsers();
-          C.toast('Convite enviado');
+          C.toast('Convite enviado', { actionLabel: 'Ver pendentes', onAction: () => setStatusFilter('pendente') });
         });
       },
     });
-    [searchEl, roleEl, statusEl].forEach((el) => { el.addEventListener('input', renderUsers); el.addEventListener('change', renderUsers); });
+    [searchEl, roleEl].forEach((el) => { el.addEventListener('input', renderUsers); el.addEventListener('change', renderUsers); });
+    if (chipsWrap) {
+      chipsWrap.querySelectorAll('[data-status-chip]').forEach((b) => {
+        b.addEventListener('click', () => setStatusFilter(b.dataset.statusChip || ''));
+      });
+    }
     document.getElementById('btn-invite').addEventListener('click', openInvite);
     await loadUsers();
     if (new URLSearchParams(window.location.search).get('invite') === '1') openInvite();
