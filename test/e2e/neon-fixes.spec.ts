@@ -203,3 +203,88 @@ test('upload de logo em Configurações persiste no D1, aparece no seletor e val
   expect(guards.consoleErrors).toEqual([]);
   expect(guards.failedRequests).toEqual([]);
 });
+
+test('clean UX onda B2: painel, drawers, menus, filtros e planos', async ({ page }) => {
+  const guards = attachGuards(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/login');
+  await page.fill('#login-email', 'mariana@demo.moldra.app');
+  await page.fill('#login-password', PASSWORD);
+  await page.click('#btn-submit-login');
+  await expect(page.locator('#step-mfa')).toBeVisible();
+  await page.fill('#mfa-code', await generateTotpCode(DEMO_TOTP_SECRET));
+  await page.click('#form-mfa button[type="submit"]');
+  await page.waitForURL('**/painel');
+
+  // Painel: título estático, saudação no subtítulo, 1 CTA + menu ⋯, sem ⓘ no header
+  await expect(page.locator('h1')).toHaveText('Painel');
+  await expect(page.locator('#greeting')).toContainText('Mariana');
+  await expect(page.locator('.page-head .info-btn')).toHaveCount(0);
+  await expect(page.locator('.page-actions a.btn-primary')).toHaveText('Convidar usuário');
+  await page.click('.page-actions [data-more-trigger]');
+  await expect(page.locator('.page-actions .dropdown-menu')).toBeVisible();
+  await expect(page.locator('.page-actions .dropdown-menu')).toContainText('Criar aplicação');
+  await page.keyboard.press('Escape');
+
+  // Apenas 2 KPIs acionáveis (Sessões ativas, Usuários) + linha discreta com apps/SSO
+  await expect(page.locator('.kpi-strip .kpi-tile')).toHaveCount(2);
+  await expect(page.locator('.panel-meta-strip')).toContainText('aplicações');
+  await expect(page.locator('.panel-meta-strip')).toContainText('logins SSO/mês');
+
+  // Selo de score clicável abre drawer de pendências de segurança
+  await page.click('#score-seal');
+  await expect(page.locator('.drawer-panel')).toBeVisible();
+  await expect(page.locator('#moldra-drawer-title')).toHaveText('Pendências de segurança');
+  await page.click('[data-drawer-close]');
+  await expect(page.locator('.drawer-panel')).toBeHidden();
+
+  // Plano colapsado em 1 linha com drawer de medidores sob demanda
+  await expect(page.locator('#plan-mau-summary')).toContainText('MAU');
+  await page.click('#btn-plan-usage-drawer');
+  await expect(page.locator('.drawer-panel')).toBeVisible();
+  await expect(page.locator('.drawer-panel .meter')).toHaveCount(2);
+  await page.click('[data-drawer-close]');
+
+  // Usuários: busca única + combobox próprio (ui-select) + chip removível
+  await page.goto('/usuarios');
+  await expect(page.locator('main.console-main')).not.toHaveAttribute('inert');
+  await page.locator('.filter-combo-wrap .ui-select-btn').click();
+  await page.getByRole('option', { name: 'Administrador' }).click();
+  await expect(page.locator('#f-active-chips')).toContainText('Papel: Administrador');
+  await page.click('#f-active-chips [data-clear-role-chip="0"]');
+  await expect(page.locator('#f-active-chips')).toBeEmpty();
+  await expect(page.locator('.filter-combo-wrap .ui-select-text')).toHaveText('Todos os papéis');
+
+  // Auditoria: 1 CTA CSV + JSON no menu ⋯ + filtros sob demanda com chips removíveis
+  await page.goto('/auditoria');
+  await expect(page.locator('main.console-main')).not.toHaveAttribute('inert');
+  await expect(page.locator('#btn-export-csv')).toBeVisible();
+  await page.click('.page-actions [data-more-trigger]');
+  await expect(page.locator('#btn-export-json-audit')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.click('#btn-audit-filters');
+  await expect(page.locator('#audit-filters-panel')).toBeVisible();
+  await page
+    .locator('#audit-filters-panel .filter-combo-wrap')
+    .first()
+    .locator('.ui-select-btn')
+    .click();
+  await page.getByRole('option', { name: 'Autenticação' }).click();
+  await expect(page.locator('#audit-active-chips')).toContainText('Tipo: Autenticação');
+  await page.click('#audit-active-chips [data-rm-chip="0"]');
+  await expect(page.locator('#audit-active-chips')).toBeEmpty();
+
+  // Planos: 1 CTA primário contextual no header + Pix no card Forma de pagamento + status só no ⓘ
+  await page.goto('/planos');
+  await expect(page.locator('main.console-main')).not.toHaveAttribute('inert');
+  await expect(page.locator('.page-actions a.btn-primary')).toHaveCount(1);
+  await expect(page.locator('.page-actions [data-more-menu]')).toHaveCount(0);
+  await expect(page.locator('#btn-pay-pix-card')).toBeVisible();
+  await expect(page.locator('#billing-mode-hint')).toHaveCount(0);
+  await page.click('#btn-providers-info');
+  await expect(page.locator('.popover-box.open')).toContainText('Stripe:');
+  await page.keyboard.press('Escape');
+
+  expect(guards.consoleErrors).toEqual([]);
+  expect(guards.failedRequests).toEqual([]);
+});
