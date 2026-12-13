@@ -54,6 +54,30 @@
     const typeEl = document.getElementById('a-type');
     const actorEl = document.getElementById('a-actor');
     const periodEl = document.getElementById('a-period');
+    const filtersBtn = document.getElementById('btn-audit-filters');
+    const filtersPanel = document.getElementById('audit-filters-panel');
+    const chipsEl = document.getElementById('audit-active-chips');
+
+    if (filtersBtn && filtersPanel) {
+      filtersBtn.addEventListener('click', () => {
+        const open = filtersPanel.classList.toggle('hidden') === false;
+        filtersBtn.setAttribute('aria-expanded', String(open));
+      });
+    }
+
+    function renderFilterChips() {
+      if (!chipsEl) return;
+      const active = [];
+      if (typeEl.value) active.push({ label: 'Tipo: ' + typeEl.selectedOptions[0].textContent, clear: () => { typeEl.value = ''; } });
+      if (actorEl.value) active.push({ label: 'Usuário: ' + actorEl.value, clear: () => { actorEl.value = ''; } });
+      if (periodEl.value) active.push({ label: 'Data: ' + periodEl.value, clear: () => { periodEl.value = ''; } });
+      if (filtersBtn) filtersBtn.textContent = active.length ? `Filtros (${active.length})` : 'Filtros';
+      chipsEl.innerHTML = active.map((f, i) => `<button type="button" class="filter-chip active" data-rm-chip="${i}">${C.esc(f.label)} ×</button>`).join('');
+      chipsEl.querySelectorAll('[data-rm-chip]').forEach((b) => b.addEventListener('click', () => {
+        active[Number(b.dataset.rmChip)].clear();
+        loadAudit(false);
+      }));
+    }
 
     function buildQuery() {
       const p = new URLSearchParams();
@@ -65,6 +89,7 @@
     }
 
     async function loadAudit(initFilters) {
+      renderFilterChips();
       const qs = buildQuery();
       const res = await C.api('/api/audit' + (qs ? '?' + qs : ''));
       if (!res.ok) return;
@@ -77,13 +102,16 @@
       }
       document.getElementById('audit-lead').textContent = `Exibindo ${rows.length} evento(s) persistido(s) no D1.`;
       const tbody = document.getElementById('audit-tbody');
+      const hasFilters = Boolean(qs);
       tbody.innerHTML = rows.length === 0
-        ? '<tr><td colspan="5" class="muted" style="text-align:center;padding:1.5rem;">Nenhum evento encontrado.</td></tr>'
+        ? `<tr><td colspan="5"><div class="empty-state"><p class="muted">Nenhum evento encontrado.</p>${hasFilters ? '<button type="button" class="btn btn-outline btn-sm" id="btn-clear-audit-filters">Limpar filtros</button>' : ''}</div></td></tr>`
         : rows.map((ev) => `<tr class="${ev.severity === 'alerta' ? 'row-alert' : ''}">
             <td class="mono" style="white-space:nowrap;">${C.esc(ev.time)}</td>
             <td><strong>${C.esc(ev.actor)}</strong></td>
             <td>${ev.severity === 'alerta' ? C.badge('alerta') + ' ' : ''}${C.esc(ev.action)}</td>
             <td class="muted">${C.esc(ev.target)}</td><td class="mono">${C.esc(ev.ip)}</td></tr>`).join('');
+      const clr = document.getElementById('btn-clear-audit-filters');
+      if (clr) clr.addEventListener('click', () => { searchEl.value = ''; typeEl.value = ''; actorEl.value = ''; periodEl.value = ''; loadAudit(false); });
     }
     [searchEl, typeEl, actorEl, periodEl].forEach((el) => { el.addEventListener('input', () => loadAudit(false)); el.addEventListener('change', () => loadAudit(false)); });
     document.getElementById('btn-export-csv').addEventListener('click', () => {
@@ -200,15 +228,30 @@
       }
     });
 
-    document.getElementById('form-change-pass').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const cur = document.getElementById('cp-current'); const nw = document.getElementById('cp-new'); const cf = document.getElementById('cp-confirm');
-      if (cf.value !== nw.value) { C.setFieldError(cf, 'A confirmação não confere.'); return; }
-      const r = await C.api('/api/security/password', { method: 'POST', body: JSON.stringify({ currentPassword: cur.value, newPassword: nw.value }) });
-      if (!r.ok) { C.setFieldError(r.data.field === 'currentPassword' ? cur : nw, r.data.error); return; }
-      cur.value = ''; nw.value = ''; cf.value = '';
-      C.toast('Senha atualizada com sucesso');
-    });
+    const openChangePass = document.getElementById('btn-open-change-pass');
+    if (openChangePass) {
+      openChangePass.addEventListener('click', () => C.openModal({
+        title: 'Alterar senha',
+        subtitle: 'Informe sua senha atual e escolha uma nova senha com pelo menos 8 caracteres.',
+        bodyHtml: `<form id="form-change-pass" novalidate>
+          <div class="field"><label for="cp-current">Senha atual</label><input class="input" id="cp-current" type="password" required><span class="field-error" id="err-cp-current"></span></div>
+          <div class="field"><label for="cp-new">Nova senha</label><input class="input" id="cp-new" type="password" placeholder="Pelo menos 8 caracteres" required><span class="field-error" id="err-cp-new"></span></div>
+          <div class="field"><label for="cp-confirm">Confirmar nova senha</label><input class="input" id="cp-confirm" type="password" placeholder="Repita a nova senha" required><span class="field-error" id="err-cp-confirm"></span></div>
+          <div class="modal-foot"><button type="button" class="btn btn-soft" data-modal-close>Cancelar</button><button type="submit" class="btn btn-primary">Atualizar senha</button></div>
+        </form>`,
+        onMount(bd) {
+          bd.querySelector('#form-change-pass').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const cur = bd.querySelector('#cp-current'); const nw = bd.querySelector('#cp-new'); const cf = bd.querySelector('#cp-confirm');
+            if (cf.value !== nw.value) { C.setFieldError(cf, 'A confirmação não confere.'); return; }
+            const r = await C.api('/api/security/password', { method: 'POST', body: JSON.stringify({ currentPassword: cur.value, newPassword: nw.value }) });
+            if (!r.ok) { C.setFieldError(r.data.field === 'currentPassword' ? cur : nw, r.data.error); return; }
+            C.closeModal();
+            C.toast('Senha atualizada com sucesso');
+          });
+        },
+      }));
+    }
     await loadProfile();
   }
 })();

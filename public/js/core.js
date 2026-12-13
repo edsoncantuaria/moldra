@@ -94,21 +94,31 @@
   }
 
   let toastContainer = null;
-  function toast(message, type) {
+  function toast(message, typeOrOpts) {
     if (!toastContainer) {
       toastContainer = document.createElement('div');
       toastContainer.className = 'toast-stack';
       toastContainer.setAttribute('aria-live', 'polite');
       document.body.appendChild(toastContainer);
     }
+    const opts = typeof typeOrOpts === 'string' ? { type: typeOrOpts } : (typeOrOpts || {});
     const el = document.createElement('div');
-    el.className = 'toast' + (type === 'error' ? ' error' : '');
+    el.className = 'toast' + (opts.type === 'error' ? ' error' : '');
     el.setAttribute('role', 'status');
-    el.innerHTML = `<span>${esc(message)}</span><button type="button" class="popover-close" aria-label="Fechar aviso" style="background:rgba(255,255,255,0.16);color:#fff;">×</button>`;
+    const actionHtml = opts.actionLabel
+      ? (opts.actionHref
+          ? `<a class="toast-action" href="${esc(opts.actionHref)}">${esc(opts.actionLabel)}</a>`
+          : `<button type="button" class="toast-action" data-toast-action>${esc(opts.actionLabel)}</button>`)
+      : '';
+    el.innerHTML = `<span>${esc(message)}</span>${actionHtml}<button type="button" class="popover-close" data-toast-close aria-label="Fechar aviso" style="background:rgba(255,255,255,0.16);color:#fff;">×</button>`;
     const remove = () => el.parentNode && el.parentNode.removeChild(el);
-    el.querySelector('button').addEventListener('click', remove);
+    el.querySelector('[data-toast-close]').addEventListener('click', remove);
+    const actBtn = el.querySelector('[data-toast-action]');
+    if (actBtn && typeof opts.onAction === 'function') {
+      actBtn.addEventListener('click', () => { opts.onAction(); remove(); });
+    }
     toastContainer.appendChild(el);
-    setTimeout(remove, 4000);
+    setTimeout(remove, opts.actionLabel ? 6000 : 4000);
   }
 
   let popBox = null; let popBd = null; let activePopBtn = null;
@@ -270,18 +280,51 @@
     document.querySelectorAll('[data-dial-slot]').forEach((el) => { if (!el.innerHTML) el.innerHTML = dialSVG(Number(el.dataset.dialSlot) || 28, {}); });
     document.querySelectorAll('[data-hero-dial-slot]').forEach((el) => { if (!el.innerHTML) el.innerHTML = heroDialSVG(Number(el.dataset.heroDialSlot) || 172); });
     document.querySelectorAll('[data-ring-slot]').forEach((el) => { if (!el.innerHTML) el.innerHTML = ringDecorSVG(); });
+    document.querySelectorAll('[data-more-menu]').forEach((wrap) => {
+      if (wrap.dataset.moreBound) return;
+      wrap.dataset.moreBound = '1';
+      const btn = wrap.querySelector('[data-more-trigger]');
+      const menu = wrap.querySelector('.dropdown-menu');
+      if (!btn || !menu) return;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = !menu.classList.contains('open');
+        document.querySelectorAll('.dropdown-menu.open').forEach((x) => {
+          x.classList.remove('open');
+          const trig = x.parentElement && x.parentElement.querySelector('[aria-expanded="true"]');
+          if (trig) trig.setAttribute('aria-expanded', 'false');
+        });
+        if (open) menu.classList.add('open');
+        btn.setAttribute('aria-expanded', String(open));
+      });
+      menu.addEventListener('click', () => {
+        menu.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+      });
+    });
   }
 
   document.addEventListener('click', (e) => {
     const infoBtn = e.target.closest('.info-btn');
     if (infoBtn) { e.stopPropagation(); openPopover(infoBtn); return; }
     if (popBox && popBox.classList.contains('open') && !e.target.closest('.popover-box')) closePopover();
-    if (!e.target.closest('.org-switcher') && !e.target.closest('.avatar-wrap')) {
-      document.querySelectorAll('.dropdown-menu.open').forEach((m) => m.classList.remove('open'));
+    if (!e.target.closest('.org-switcher') && !e.target.closest('.avatar-wrap') && !e.target.closest('[data-more-menu]')) {
+      document.querySelectorAll('.dropdown-menu.open').forEach((m) => {
+        m.classList.remove('open');
+        const trig = m.parentElement && m.parentElement.querySelector('[aria-expanded="true"]');
+        if (trig) trig.setAttribute('aria-expanded', 'false');
+      });
     }
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { closePopover(); closeModal(); closeDrawer(); document.querySelectorAll('.dropdown-menu.open').forEach((m) => m.classList.remove('open')); }
+    if (e.key === 'Escape') {
+      closePopover(); closeModal(); closeDrawer();
+      document.querySelectorAll('.dropdown-menu.open').forEach((m) => {
+        m.classList.remove('open');
+        const trig = m.parentElement && m.parentElement.querySelector('[aria-expanded="true"]');
+        if (trig) trig.setAttribute('aria-expanded', 'false');
+      });
+    }
   });
   document.addEventListener('DOMContentLoaded', bindStaticControls);
 

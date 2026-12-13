@@ -37,27 +37,14 @@ export function renderSegurancaPage(): string {
         <div id="passkeys-list" style="display:flex;flex-direction:column;gap:0.55rem;"></div>
       </div>
 
-      <div class="col-6 card">
-        <h2 style="margin-bottom:0.35rem;">Alterar senha</h2>
-        <p class="muted mb-2" style="font-size:0.86rem;">Informe sua senha atual e escolha uma nova senha com pelo menos 8 caracteres.</p>
-        <form id="form-change-pass" novalidate>
-          <div class="field">
-            <label for="cp-current">Senha atual</label>
-            <input class="input" id="cp-current" type="password" required>
-            <span class="field-error" id="err-cp-current"></span>
-          </div>
-          <div class="field">
-            <label for="cp-new">Nova senha</label>
-            <input class="input" id="cp-new" type="password" placeholder="Pelo menos 8 caracteres" required>
-            <span class="field-error" id="err-cp-new"></span>
-          </div>
-          <div class="field">
-            <label for="cp-confirm">Confirmar nova senha</label>
-            <input class="input" id="cp-confirm" type="password" placeholder="Repita a nova senha" required>
-            <span class="field-error" id="err-cp-confirm"></span>
-          </div>
-          <button type="submit" class="btn btn-primary">Atualizar senha</button>
-        </form>
+      <div class="col-6 card flex" style="flex-direction:column;justify-content:space-between;gap:1rem;">
+        <div>
+          <h2 style="margin-bottom:0.35rem;">Senha da conta</h2>
+          <p class="muted" style="font-size:0.86rem;">Atualize sua senha periodicamente. Mínimo de 8 caracteres.</p>
+        </div>
+        <div>
+          <button type="button" class="btn btn-outline" id="btn-open-change-pass">Alterar senha</button>
+        </div>
       </div>
 
       <div class="col-6 card flex" style="flex-direction:column;justify-content:space-between;gap:1rem;">
