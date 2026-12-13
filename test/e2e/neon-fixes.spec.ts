@@ -20,7 +20,7 @@ function attachGuards(page: Page) {
   return { consoleErrors, failedRequests };
 }
 
-test('login -> MFA -> painel sem animação bloqueante + invariantes visuais Neon', async ({
+test('login -> MFA -> painel sem animação bloqueante + invariantes visuais enterprise', async ({
   page,
 }) => {
   const guards = attachGuards(page);
@@ -30,15 +30,15 @@ test('login -> MFA -> painel sem animação bloqueante + invariantes visuais Neo
   // Ícones oficiais inline Google e GitHub
   await expect(page.locator('#step-credentials svg.social-icon')).toHaveCount(2);
 
-  // Botão primário: pílula e texto verde-cofre profundo #0C2018
+  // Botão primário: raio contido de 6px e texto branco sobre tinta neutra
   const btnStyle = await page.locator('#btn-submit-login').evaluate((el) => {
     const cs = window.getComputedStyle(el);
     return { radius: cs.borderRadius, color: cs.color };
   });
-  expect(btnStyle.radius).toBe('7px');
-  expect(btnStyle.color).toBe('rgb(12, 32, 24)');
+  expect(btnStyle.radius).toBe('6px');
+  expect(btnStyle.color).toBe('rgb(255, 255, 255)');
 
-  // Login -> MFA -> Painel sem overlay bloqueante do disco de 6 cliques
+  // Login -> MFA -> Painel sem overlay bloqueante
   await page.fill('#login-email', 'mariana@demo.moldra.app');
   await page.fill('#login-password', PASSWORD);
   await page.click('#btn-submit-login');
@@ -51,7 +51,7 @@ test('login -> MFA -> painel sem animação bloqueante + invariantes visuais Neo
   await page.waitForURL('**/painel');
   expect(await page.locator('#moldra-unlock-overlay').count()).toBe(0);
 
-  // Painel: sem marca d'água nos KPIs, apenas no card-âncora de pontuação
+  // Painel: marca decorativa oculta no padrão enterprise
   await expect(page.locator('.card-dial-ring')).toHaveCount(1);
   await expect(page.locator('.btn-vault')).toHaveCount(0);
 

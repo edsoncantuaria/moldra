@@ -50,7 +50,7 @@ test('health endpoint e discovery OIDC respondem corretamente', async ({ request
   expect(jwksBody.keys[0]?.alg).toBe('ES256');
 });
 
-test('landing PT/EN/ES, campo escuro único, reduced-motion e zero overflow em 1440/390', async ({
+test('landing PT/EN/ES, campo neutro claro, reduced-motion e zero overflow em 1440/390', async ({
   page,
 }) => {
   const guards = attachGuards(page);
@@ -69,10 +69,10 @@ test('landing PT/EN/ES, campo escuro único, reduced-motion e zero overflow em 1
   await expect(page.locator('h1')).toContainText('Identidad y cobros listos');
   await page.click('.lang-btn[data-lang="pt"]');
 
-  // Campo verde-cofre escuro #0C2018 domina a página; não há alternância de tema.
+  // Campo neutro #F7F8FA domina a página; não há alternância de tema.
   await expect(page.locator('[data-theme-toggle]')).toHaveCount(0);
   const bodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(bodyBg).toBe('rgb(12, 32, 24)');
+  expect(bodyBg).toBe('rgb(247, 248, 250)');
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.reload();

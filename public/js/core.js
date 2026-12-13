@@ -11,6 +11,19 @@
     { id: 'configuracoes', label: 'Configurações', href: '/configuracoes' },
   ];
 
+  const NAV_ICONS = {
+    painel: '<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M2.5 6h11M6 6v7.5"/>',
+    apps: '<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/>',
+    usuarios: '<circle cx="6" cy="5.5" r="2.6"/><path d="M1.8 13.5c.6-2 2.2-3 4.2-3s3.6 1 4.2 3M10.5 3.4a2.6 2.6 0 0 1 0 4.4M11.8 10.7c1.2.4 2 1.3 2.4 2.8"/>',
+    papeis: '<path d="M8 2 3 4v4c0 3 2.1 5 5 6 2.9-1 5-3 5-6V4L8 2Z"/><path d="m5.8 8 1.6 1.6 2.8-3"/>',
+    sessoes: '<circle cx="8" cy="8" r="5.8"/><path d="M8 5v3l2 2"/>',
+    auditoria: '<path d="M4 2h6l2.5 2.5V14H4V2Z"/><path d="M10 2v2.5h2.5M6 8h4M6 11h4"/>',
+    seguranca: '<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2M8 10v1.5"/>',
+    planos: '<path d="M2.5 2.5h6l5 5-6 6-5-5v-6Z"/><circle cx="5.5" cy="5.5" r="1.2"/>',
+    configuracoes: '<circle cx="8" cy="8" r="2.2"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2M3.8 3.8l1.4 1.4M10.8 10.8l1.4 1.4M12.2 3.8l-1.4 1.4M5.2 10.8l-1.4 1.4"/>',
+  };
+  const navIcon = (id) => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICONS[id] || ''}</svg>`;
+
   function esc(str) {
     return String(str == null ? '' : str)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -21,26 +34,19 @@
     return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   }
 
-  // Marca: disco do cofre como anéis concêntricos; os dois anéis internos giram (cliques do disco).
+  // Marca: moldura quadrada com o canto superior em ouro escuro.
   function dialSVG(size, opts) {
-    const o = opts || {};
     const s = size || 32;
-    const stroke = o.stroke || '#D9BC6A';
-    const fill = o.fill || '#0C2018';
-    const pointer = o.pointer || '#D9BC6A';
-    return `<svg class="vault-dial" width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true">
-      <circle cx="50" cy="50" r="46" fill="${fill}" stroke="${stroke}" stroke-width="3.2"/>
-      <g class="dial-rotor" fill="none" stroke="${stroke}" stroke-linecap="round">
-        <circle cx="50" cy="50" r="34" stroke-width="2.4" stroke-dasharray="190 24"/>
-        <circle cx="50" cy="50" r="22" stroke-width="2.4" stroke-opacity="0.7" stroke-dasharray="108 30"/>
-      </g>
-      <circle cx="50" cy="50" r="8" fill="${pointer}"/></svg>`;
+    return `<svg class="vault-dial" width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true" fill="none">
+      <path d="M7 25V7h18v18H7Z" stroke="#1A1D21" stroke-width="2.4"/>
+      <path d="M7 13V7h6" stroke="#66551A" stroke-width="2.4"/>
+      <path d="M13 19v-6l3 3 3-3v6" stroke="#1A1D21" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   }
 
   // Fundo do hero: sistema de anéis concêntricos (o anel de 400 abriga as aplicações).
   function heroDialSVG(size) {
     const s = size || 1000;
-    const line = (r, w, op, dash) => `<circle cx="500" cy="500" r="${r}" fill="none" style="stroke:var(--ouro);stroke-opacity:${op}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+    const line = (r, w, op, dash) => `<circle cx="500" cy="500" r="${r}" fill="none" style="stroke:var(--linha-forte);stroke-opacity:${op}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
     return `<svg class="hero-rings-svg" width="${s}" height="${s}" viewBox="0 0 1000 1000" aria-hidden="true">
       ${line(500, 1, 0.1)}${line(400, 1.5, 0.34)}${line(300, 1, 0.16)}${line(200, 1, 0.12)}${line(110, 1, 0.1)}
       <g class="dial-rotor">${line(450, 2, 0.26, '280 90 40 90')}${line(160, 2, 0.14, '90 40 20 40')}</g></svg>`;
@@ -218,13 +224,13 @@
     const res = await api('/api/me');
     if (!res.ok) { window.location.href = '/login'; return null; }
     const { user, organization: org, organizations: orgs } = res.data;
-    const navHtml = CONSOLE_NAV.map((item) => `<a class="nav-chip" href="${item.href}" ${item.id === pageId ? 'aria-current="page"' : ''}>${esc(item.label)}</a>`).join('');
+    const navHtml = CONSOLE_NAV.map((item) => `<a class="nav-chip" href="${item.href}" ${item.id === pageId ? 'aria-current="page"' : ''}>${navIcon(item.id)}<span>${esc(item.label)}</span></a>`).join('');
     const orgIcon = (o) => o.logoDataUrl
       ? `<img class="org-logo-mini" src="${esc(o.logoDataUrl)}" alt="">`
       : '<span class="org-dot" aria-hidden="true"></span>';
     const orgSwitchItems = (orgs || []).map((o) => `<button type="button" class="dropdown-item" data-switch-org="${esc(o.id)}" role="menuitem"><span class="flex items-center gap-1">${orgIcon(o)}<span>${esc(o.name)}</span></span><span>${o.id === org.id ? '✓' : ''}</span></button>`).join('');
     host.innerHTML = `<header class="topbar"><div class="topbar-inner"><div class="topbar-left">
-      <a class="brand-mark" href="/painel"><span class="dial-mini">${dialSVG(28)}</span><span>Moldra</span></a>
+      <a class="brand-mark" href="/painel"><span class="dial-mini">${dialSVG(20)}</span><span>Moldra</span></a>
       <div class="org-switcher"><button type="button" class="org-btn" id="org-menu-btn" aria-haspopup="menu" aria-expanded="false">
       ${orgIcon(org)}<span class="org-label">${esc(org.name)}</span><span aria-hidden="true" style="font-size:0.7rem;">▾</span></button>
       <div class="dropdown-menu left" id="org-menu" role="menu"><div class="dropdown-header"><strong>${esc(org.name)}</strong><span>Plano ${esc(org.planName)}</span></div>
@@ -261,7 +267,7 @@
   }
 
   function bindStaticControls() {
-    document.querySelectorAll('[data-dial-slot]').forEach((el) => { if (!el.innerHTML) el.innerHTML = dialSVG(Number(el.dataset.dialSlot) || 28, { fill: '#173B2C' }); });
+    document.querySelectorAll('[data-dial-slot]').forEach((el) => { if (!el.innerHTML) el.innerHTML = dialSVG(Number(el.dataset.dialSlot) || 28, {}); });
     document.querySelectorAll('[data-hero-dial-slot]').forEach((el) => { if (!el.innerHTML) el.innerHTML = heroDialSVG(Number(el.dataset.heroDialSlot) || 172); });
     document.querySelectorAll('[data-ring-slot]').forEach((el) => { if (!el.innerHTML) el.innerHTML = ringDecorSVG(); });
   }

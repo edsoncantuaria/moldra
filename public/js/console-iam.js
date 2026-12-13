@@ -25,10 +25,10 @@
     document.getElementById('security-dial-svg').innerHTML = `<svg width="128" height="128" viewBox="0 0 120 120" role="img" aria-label="Pontuação ${securityScore} de 100">
       <circle cx="60" cy="60" r="56" fill="none" stroke="var(--linha)" stroke-width="1.5"/>
       <circle cx="60" cy="60" r="34" fill="none" stroke="var(--linha)" stroke-width="1"/>
-      <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--surface-soft)" stroke-width="8"/>
-      <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--ok)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" transform="rotate(-90 60 60)"/>
-      <text x="60" y="58" text-anchor="middle" font-family="Source Serif 4, serif" font-weight="700" font-size="25" fill="var(--tinta)">${securityScore}</text>
-      <text x="60" y="75" text-anchor="middle" font-family="Schibsted Grotesk, sans-serif" font-size="11" fill="var(--muted)">de 100</text></svg>`;
+      <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--surface-soft)" stroke-width="5"/>
+      <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--ok)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" transform="rotate(-90 60 60)"/>
+      <text x="60" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="25" fill="var(--tinta)">${securityScore}</text>
+      <text x="60" y="75" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="var(--muted)">de 100</text></svg>`;
 
     const gapsHost = document.getElementById('security-gaps');
     gapsHost.innerHTML = gaps.length === 0
