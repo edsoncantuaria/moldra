@@ -63,10 +63,13 @@ test('landing PT/EN/ES, campo neutro claro, reduced-motion e zero overflow em 14
   );
   expect(overflowDesktop).toBe(false);
 
+  await page.click('[data-lang-toggle]');
   await page.click('.lang-btn[data-lang="en"]');
   await expect(page.locator('h1')).toContainText('Identity and billing, done');
+  await page.click('[data-lang-toggle]');
   await page.click('.lang-btn[data-lang="es"]');
   await expect(page.locator('h1')).toContainText('Identidad y cobros listos');
+  await page.click('[data-lang-toggle]');
   await page.click('.lang-btn[data-lang="pt"]');
 
   // Campo neutro #F7F8FA domina a página; não há alternância de tema.
