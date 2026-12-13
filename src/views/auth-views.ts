@@ -109,7 +109,7 @@ export function renderLoginPage(social: { google: boolean; github: boolean }): s
 }
 
 export function renderCadastroPage(): string {
-  const content = `${renderAuthTopbar('/login', 'Já tenho conta')}
+  const content = `${renderAuthTopbar('/login', 'Já tem conta')}
   <main class="auth-center">
     <div class="auth-stack">
       <section class="auth-card" id="step-account">

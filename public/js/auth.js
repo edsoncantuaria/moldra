@@ -44,7 +44,7 @@
       if (magicMode) {
         const res = await C.api('/api/auth/magic-link', { method: 'POST', body: JSON.stringify({ email }) });
         if (!res.ok) { C.setFieldError(emailEl, res.data.error); return; }
-        document.getElementById('magic-sent-desc').textContent = `Se ${email} tiver conta, enviamos um link de uso único (válido por 15 minutos). Verifique sua caixa de entrada.`;
+        document.getElementById('magic-sent-desc').textContent = `Se ${email} tiver conta, um link de uso único será enviado (válido por 15 minutos). Verifique sua caixa de entrada.`;
         stepCreds.classList.add('hidden'); stepMagic.classList.remove('hidden');
         return;
       }
@@ -199,7 +199,7 @@
       const res = await C.api('/api/auth/recovery/request', { method: 'POST', body: JSON.stringify({ email: emailEl.value.trim() }) });
       if (!res.ok) { C.setFieldError(emailEl, res.data.error); return; }
       C.setFieldError(emailEl, '');
-      document.getElementById('rec-sent-text').textContent = `Se ${emailEl.value.trim()} tiver conta, enviamos um link de uso único (válido por 30 minutos). Abra o link recebido para definir a nova senha.`;
+      document.getElementById('rec-sent-text').textContent = `Se ${emailEl.value.trim()} tiver conta, um link de uso único será enviado (válido por 30 minutos). Abra o link recebido para definir a nova senha.`;
       s1.classList.add('hidden'); s2.classList.remove('hidden');
     });
 
