@@ -120,7 +120,7 @@
   if (page === 'apps') {
     let apps = [];
     const showSecret = (title, cid, sec, note) => C.openModal({
-      title, subtitle: 'Guarde agora — não mostraremos de novo',
+      title, subtitle: 'Guarde agora — não será exibido de novo',
       bodyHtml: `<div class="demo-hint mb-2">${C.esc(note)}</div>
         <div class="field"><label>client_id</label><div class="secret-box"><span class="mono" style="word-break:break-all;">${C.esc(cid)}</span><button type="button" class="btn btn-soft btn-sm" id="cp-cid">Copiar</button></div></div>
         <div class="field"><label>client_secret (exibição única)</label><div class="secret-box"><span class="mono" style="word-break:break-all;">${C.esc(sec)}</span><button type="button" class="btn btn-soft btn-sm" id="cp-sec">Copiar</button></div></div>`,
