@@ -17,7 +17,22 @@
       document.getElementById('cur-since').textContent = 'Plano ' + org.planName;
       document.getElementById('pay-method').textContent = org.paymentMethod;
       const state = (on) => (on ? 'ativo' : 'não configurado');
-      document.getElementById('billing-mode-hint').textContent = `Stripe: ${state(providers.stripe)} · Mercado Pago: ${state(providers.mercadopago)}`;
+      const provBtn = document.getElementById('btn-providers-info');
+      if (provBtn) {
+        provBtn.dataset.popoverBody = `Stripe: ${state(providers.stripe)} · Mercado Pago: ${state(providers.mercadopago)}. Pagamentos são confirmados via webhook assinado.`;
+      }
+      const primaryCta = document.getElementById('btn-plan-primary-cta');
+      const pixCardBtn = document.getElementById('btn-pay-pix-card');
+      const targetPlan = org.planId === 'gratis' ? 'pro' : 'empresarial';
+      if (primaryCta) {
+        primaryCta.href = `/checkout-stripe?plan=${targetPlan}`;
+        primaryCta.textContent = org.planId === 'gratis'
+          ? 'Assinar plano Pro'
+          : org.planId === 'pro'
+            ? 'Migrar para Empresarial'
+            : 'Pagar com cartão';
+      }
+      if (pixCardBtn) pixCardBtn.href = `/checkout-mp?plan=${targetPlan}`;
       document.getElementById('next-bill-line').innerHTML = canceling
         ? `Cancela em <strong>${C.esc(org.nextBillingDate)}</strong> — acesso mantido até lá`
         : org.nextBillingDate ? `Próxima cobrança em <strong>${C.esc(org.nextBillingDate)}</strong>` : 'Nenhuma cobrança agendada';

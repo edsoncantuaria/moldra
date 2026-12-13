@@ -12,13 +12,7 @@ export function renderPlanosPage(): string {
         <p class="lead">Acompanhe o consumo mensal, altere de plano, pague parcelas pendentes ou baixe recibos.</p>
       </div>
       <div class="page-actions">
-        <a href="/checkout-stripe" class="btn btn-primary">Assinar com cartão</a>
-        <div class="more-menu-wrap" data-more-menu>
-          <button type="button" class="btn btn-outline btn-more" data-more-trigger aria-haspopup="menu" aria-expanded="false" aria-label="Mais ações">⋯</button>
-          <div class="dropdown-menu" role="menu">
-            <a class="dropdown-item" href="/checkout-mp" role="menuitem">Pagar com Pix (Mercado Pago)</a>
-          </div>
-        </div>
+        <a href="/checkout-stripe" class="btn btn-primary" id="btn-plan-primary-cta">Assinar com cartão</a>
       </div>
     </div>
 
@@ -66,13 +60,18 @@ export function renderPlanosPage(): string {
 
       <div class="col-5 card flex" style="flex-direction:column;justify-content:space-between;gap:0.9rem;">
         <div>
-          <h2 style="margin-bottom:0.35rem;">Forma de pagamento</h2>
+          <div class="card-head" style="margin-bottom:0.35rem;">
+            <div class="card-head-left">
+              <h2>Forma de pagamento</h2>
+              <button type="button" class="info-btn" id="btn-providers-info" aria-label="Status dos provedores de pagamento" aria-expanded="false"
+                data-popover-title="Provedores de pagamento"
+                data-popover-body="Pagamentos processados em ambiente seguro do Stripe ou Mercado Pago com confirmação via webhook assinado.">i</button>
+            </div>
+          </div>
           <p class="muted" id="next-bill-line" style="font-size:0.88rem;">Carregando próxima cobrança...</p>
           <div class="card-soft mt-2 flex items-center justify-between wrap gap-2">
-            <div>
-              <strong class="mono" id="pay-method">—</strong>
-              <div class="muted" style="font-size:0.78rem;" id="billing-mode-hint">Provedores de pagamento</div>
-            </div>
+            <strong class="mono" id="pay-method">—</strong>
+            <a href="/checkout-mp" class="btn btn-outline btn-sm" id="btn-pay-pix-card">Pagar com Pix</a>
           </div>
         </div>
         <div class="flex items-center justify-between wrap gap-2" id="sub-action-row"></div>
