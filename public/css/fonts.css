@@ -1,8 +1,62 @@
-/* Fonte auto-hospedada (sem CDN em runtime) */
+/* Fontes auto-hospedadas (sem CDN em runtime) */
 @font-face {
   font-family: 'Inter';
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
   src: url(./fonts/Inter-Variable.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/schibsted-latin-normal-400.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2192;
+}
+
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/schibsted-latin-ext-normal-400.woff2) format('woff2');
+  unicode-range: U+0100-024F;
+}
+
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/source-serif-4-latin-normal-400.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/source-serif-4-latin-ext-normal-400.woff2) format('woff2');
+  unicode-range: U+0100-024F;
+}
+
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/source-serif-4-latin-italic-400.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/source-serif-4-latin-ext-italic-400.woff2) format('woff2');
+  unicode-range: U+0100-024F;
 }

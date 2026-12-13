@@ -15,15 +15,19 @@ export interface PageShellOptions {
   ogImage?: string;
   content: string;
   scripts?: string[];
+  extraStyles?: string[];
   pageAttr?: string;
 }
 
 export function renderPageShell(opts: PageShellOptions): string {
   const desc =
     opts.description ??
-    'Moldra é a base para construir um SaaS: SSO OIDC, papéis, auditoria, passkeys, MFA e cobrança em Cloudflare Workers e D1.';
+    'Login único, MFA, passkeys, papéis e auditoria para todas as aplicações em Cloudflare Workers e D1.';
   const canonical = opts.canonicalUrl ?? 'https://moldra.edsondev.com.br/';
   const ogImg = opts.ogImage ?? '/og.png';
+  const extraStylesHtml = (opts.extraStyles ?? [])
+    .map((href) => `<link rel="stylesheet" href="${escapeHtml(href)}">`)
+    .join('\n  ');
   const scriptsHtml = ['/js/ui-select.js', '/js/core.js', ...(opts.scripts ?? [])]
     .map((src) => `<script src="${escapeHtml(src)}" defer></script>`)
     .join('\n  ');
@@ -35,16 +39,23 @@ export function renderPageShell(opts: PageShellOptions): string {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(opts.title)}</title>
   <meta name="description" content="${escapeHtml(desc)}">
+  <meta name="theme-color" content="#0C2018">
   <link rel="canonical" href="${escapeHtml(canonical)}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="manifest" href="/manifest.webmanifest">
+  <meta property="og:site_name" content="Moldra">
+  <meta property="og:locale" content="pt_BR">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="${escapeHtml(canonical)}">
   <meta property="og:title" content="${escapeHtml(opts.title)}">
   <meta property="og:description" content="${escapeHtml(desc)}">
   <meta property="og:image" content="${escapeHtml(ogImg)}">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escapeHtml(opts.title)}">
+  <meta name="twitter:description" content="${escapeHtml(desc)}">
+  <meta name="twitter:image" content="${escapeHtml(ogImg)}">
   <link rel="stylesheet" href="/css/fonts.css">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/style.css">${extraStylesHtml ? `\n  ${extraStylesHtml}` : ''}
 </head>
 <body${opts.bodyClass ? ` class="${escapeHtml(opts.bodyClass)}"` : ''}${opts.pageAttr ? ` data-page="${escapeHtml(opts.pageAttr)}"` : ''}>
   ${opts.content}
@@ -87,19 +98,30 @@ export function renderConsolePage(
 export function renderNotFoundPage(): string {
   return renderPageShell({
     title: 'Página não encontrada — Moldra',
-    bodyClass: 'auth-page',
-    content: `${renderAuthTopbar('/', 'Voltar ao início')}
-    <main class="auth-center">
-      <section class="auth-card" style="text-align:center;">
-        <div style="display:flex;justify-content:center;margin-bottom:1rem;" data-dial-slot="84"></div>
-        <span class="badge badge-pendente mb-1">○ Erro 404</span>
-        <h1>Rota não encontrada</h1>
-        <p class="lead mt-1">O endereço solicitado não existe neste projeto ou foi movido.</p>
-        <div class="flex gap-2 wrap mt-3" style="justify-content:center;">
-          <a href="/" class="btn btn-primary">Ir para a página inicial</a>
-          <a href="/login" class="btn btn-soft">Entrar no console</a>
-        </div>
-      </section>
+    bodyClass: 'notfound-page',
+    pageAttr: 'notfound',
+    extraStyles: ['/css/landing.css'],
+    content: `<header class="topo">
+      <a class="marca" href="/" aria-label="Moldra — início">
+        <svg class="marca-anel" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="10.5"/><circle class="ponto" cx="20" cy="20" r="3.2"/><path d="M20 3v6"/></svg>
+        <span>Moldra</span>
+      </a>
+      <a class="entrar" href="/login">Entrar</a>
+    </header>
+    <main class="notfound-stage">
+      <svg class="fecho-anel notfound-anel" viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="94"/>
+        <circle cx="100" cy="100" r="66" stroke-dasharray="6 10"/>
+        <circle cx="100" cy="100" r="38"/>
+        <path d="M100 6v22"/>
+      </svg>
+      <p class="olho">Erro 404 · Porta fechada</p>
+      <h1>Rota <em>não encontrada.</em></h1>
+      <p class="notfound-sub">O endereço solicitado não existe nesta instância ou foi movido.</p>
+      <div class="acoes notfound-acoes">
+        <a href="/" class="cta">Voltar ao início <span aria-hidden="true">→</span></a>
+        <a href="/login" class="secundario">Entrar no console</a>
+      </div>
     </main>`,
   });
 }
