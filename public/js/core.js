@@ -248,7 +248,7 @@
       <div class="topbar-right">
       <div class="avatar-wrap"><button type="button" class="avatar-btn" id="avatar-menu-btn" aria-haspopup="menu" aria-expanded="false">${esc(user.initials)}</button>
       <div class="dropdown-menu" id="avatar-menu" role="menu"><div class="dropdown-header"><strong>${esc(user.name)}</strong><span>${esc(user.email)}</span></div>
-      <a class="dropdown-item" href="/seguranca" role="menuitem">Meu perfil e segurança</a><a class="dropdown-item" href="/consentimento" role="menuitem">Testar tela de SSO</a>
+      <a class="dropdown-item" href="/seguranca" role="menuitem">Perfil e segurança</a><a class="dropdown-item" href="/consentimento" role="menuitem">Testar tela de SSO</a>
       <button type="button" class="dropdown-item danger" id="btn-logout" role="menuitem">Sair</button></div></div></div></div>
       <nav class="console-nav-bar" aria-label="Navegação do console"><div class="console-nav">${navHtml}</div></nav></header>`;
 
