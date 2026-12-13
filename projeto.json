@@ -1,0 +1,34 @@
+{
+  "nome": "Moldra",
+  "slug": "moldra",
+  "descricao": "Base de IAM/SSO e cobrança para construir um SaaS: OAuth 2.0 / OIDC (ES256), passkeys, MFA TOTP, RBAC por matriz, sessões revogáveis, auditoria CSV/JSON e assinaturas via Stripe e Mercado Pago em Cloudflare Workers + D1.",
+  "paleta": [
+    "#0C2018 fundo profundo verde-cofre",
+    "#173B2C campo verde-cofre",
+    "#1F4535 superficie verde-cofre",
+    "#2C5340 linha verde-cofre",
+    "#F2EEE2 tinta creme",
+    "#B9C4B5 texto secundario",
+    "#F3EAD8 papel creme (faixas secundarias)",
+    "#D9BC6A ouro-acao contido",
+    "#E39A6C aviso cobre",
+    "#F58AA0 perigo rubi"
+  ],
+  "fontes": [
+    "Schibsted Grotesk",
+    "Source Serif 4",
+    "Inter",
+    "ui-monospace"
+  ],
+  "forma": "disco de cofre monumental com anéis concêntricos e dentes rotativos, raio 18 nos painéis/popovers, ação primária em pílula ouro, faixas secundárias em linhas horizontais com anéis concêntricos sobre papel creme",
+  "navegacao": "passos 01 Identidade / 02 Verificação / 03 Aplicação em órbita do disco na landing (grade de 3 pílulas ≥52px no celular); sidebar verde-cofre com filete ouro no console desktop que vira barra inferior no celular",
+  "anti_padrao": [
+    "creme clarinho dominante",
+    "grade de cards",
+    "trio clonado",
+    "hero 2 colunas + screenshot",
+    "fundo clarinho generico com filete colorido"
+  ],
+  "campo": "verde-cofre #0C2018/#173B2C dominante na landing, 404 e selo da sidebar/topbar do console, com ouro contido #D9BC6A e papel creme #F3EAD8 restrito às faixas de camadas e planos",
+  "layout": "Conceito: um disco de cofre monumental ocupa o campo verde-cofre e girar o disco é atravessar a sequência de acesso (identidade → verificação → aplicação autorizada); Forma: anéis concêntricos, disco dentado rotativo, pílula ouro de CTA único (Configurar acesso), camadas do anel e planos em linhas horizontais sobre papel creme; Console logado: selo verde-cofre na sidebar/topbar e disco dentado pequeno de postura de segurança mantendo densidade limpa; Animação-assinatura: rotor gira em cliques de 24° com arco de progresso reversível só em transform/opacity e respeitando prefers-reduced-motion."
+}

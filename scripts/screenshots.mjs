@@ -32,16 +32,29 @@ async function main() {
     });
     const page = await ctx.newPage();
 
-    const shoot = async (url, filename, waitSel) => {
+    const shoot = async (url, filename, waitSel, opts = {}) => {
       await page.goto(`${BASE_URL}${url}`, { waitUntil: 'networkidle' });
       if (waitSel) await page.waitForSelector(waitSel, { state: 'visible' });
-      await page.waitForTimeout(300);
+      if (opts.fullPage) {
+        await page.evaluate(async () => {
+          const maxY = document.documentElement.scrollHeight;
+          for (let y = 0; y <= maxY; y += 320) {
+            window.scrollTo(0, y);
+            await new Promise((r) => setTimeout(r, 140));
+          }
+          window.scrollTo(0, maxY);
+          await new Promise((r) => setTimeout(r, 200));
+          window.scrollTo(0, 0);
+        });
+      }
+      await page.waitForTimeout(350);
       await assertCleanText(page, filename);
-      await page.screenshot({ path: join(OUT_DIR, filename) });
+      await page.screenshot({ path: join(OUT_DIR, filename), fullPage: Boolean(opts.fullPage) });
       process.stdout.write(`Screenshot: docs/screenshots/${filename}\n`);
     };
 
     await shoot('/', 'hero.png', 'h1');
+    await shoot('/', 'landing-1440.png', 'h1', { fullPage: true });
     await shoot('/login', 'login.png', '#form-login');
 
     await app.login(page);
@@ -59,6 +72,7 @@ async function main() {
 
     // Mobile 390x844
     await page.setViewportSize({ width: 390, height: 844 });
+    await shoot('/', 'landing-390.png', 'h1', { fullPage: true });
     await shoot('/painel', 'mobile.png', '#kpi-apps');
 
     // OG 1280x640

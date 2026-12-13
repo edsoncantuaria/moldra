@@ -50,42 +50,62 @@ test('health endpoint e discovery OIDC respondem corretamente', async ({ request
   expect(jwksBody.keys[0]?.alg).toBe('ES256');
 });
 
-test('landing PT/EN/ES, campo neutro claro, reduced-motion e zero overflow em 1440/390', async ({
+test('landing PT/EN/ES, campo verde-cofre, disco interativo, popover Esc, 404, reduced-motion e zero overflow em 1440/390', async ({
   page,
 }) => {
   const guards = attachGuards(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
 
-  await expect(page.locator('h1')).toContainText('Identidade e cobrança prontas');
+  await expect(page.locator('h1')).toContainText('Uma chave.');
   const overflowDesktop = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth,
   );
   expect(overflowDesktop).toBe(false);
 
+  // Sequência interativa do disco: 01 -> 02 -> 03 -> 01
+  await expect(page.locator('#disco')).toHaveAttribute('data-passo', '0');
+  await page.click('.passo[data-ir="1"]');
+  await expect(page.locator('#disco')).toHaveAttribute('data-passo', '1');
+  await expect(page.locator('[data-painel="1"]')).toBeVisible();
+  await page.click('[data-painel="1"] [data-avancar]');
+  await expect(page.locator('#disco')).toHaveAttribute('data-passo', '2');
+  await expect(page.locator('[data-painel="2"]')).toBeVisible();
+  await page.click('.passo[data-ir="0"]');
+  await expect(page.locator('#disco')).toHaveAttribute('data-passo', '0');
+
+  // Popover ⓘ abre e Esc fecha devolvendo o foco
+  const popBtn = page.locator('.pop-btn[aria-controls="pop-sso"]');
+  await popBtn.click();
+  await expect(page.locator('#pop-sso')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pop-sso')).toBeHidden();
+  await expect(popBtn).toBeFocused();
+
+  // i18n PT / EN / ES
   await page.click('[data-lang-toggle]');
   await page.click('.lang-btn[data-lang="en"]');
-  await expect(page.locator('h1')).toContainText('Identity and billing, done');
+  await expect(page.locator('h1')).toContainText('One key.');
   await page.click('[data-lang-toggle]');
   await page.click('.lang-btn[data-lang="es"]');
-  await expect(page.locator('h1')).toContainText('Identidad y cobros listos');
+  await expect(page.locator('h1')).toContainText('Una llave.');
   await page.click('[data-lang-toggle]');
   await page.click('.lang-btn[data-lang="pt"]');
+  await expect(page.locator('h1')).toContainText('Uma chave.');
 
-  // Campo neutro #F7F8FA domina a página; não há alternância de tema.
+  // Campo verde-cofre #0C2018 domina a landing; não há alternância de tema.
   await expect(page.locator('[data-theme-toggle]')).toHaveCount(0);
   const bodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(bodyBg).toBe('rgb(247, 248, 250)');
+  expect(bodyBg).toBe('rgb(12, 32, 24)');
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.reload();
-  const animCount = await page.evaluate(() => {
-    const dial = document.querySelector('#hero-dial');
-    if (!dial) return 0;
-    const style = window.getComputedStyle(dial);
-    return style.animationName === 'none' ? 0 : 1;
+  const transitionDur = await page.evaluate(() => {
+    const rotor = document.querySelector('#rotor');
+    if (!rotor) return '0s';
+    return window.getComputedStyle(rotor).transitionDuration;
   });
-  expect(animCount).toBe(0);
+  expect(transitionDur).toBe('0s');
 
   await page.setViewportSize({ width: 390, height: 844 });
   const overflowMobile = await page.evaluate(
@@ -95,6 +115,13 @@ test('landing PT/EN/ES, campo neutro claro, reduced-motion e zero overflow em 14
 
   expect(guards.consoleErrors).toEqual([]);
   expect(guards.failedRequests).toEqual([]);
+
+  // 404 no campo verde-cofre
+  const notFoundRes = await page.goto('/rota-inexistente-404');
+  expect(notFoundRes?.status()).toBe(404);
+  await expect(page.locator('h1')).toContainText('não encontrada');
+  const nfBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(nfBg).toBe('rgb(12, 32, 24)');
 });
 
 test('cadastro completo de nova conta e organização com validação', async ({ page }) => {
