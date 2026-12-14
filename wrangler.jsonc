@@ -4,6 +4,9 @@
   "main": "src/index.ts",
   "compatibility_date": "2025-04-01",
   "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "routes": [{ "pattern": "moldra.edsondev.com.br", "custom_domain": true }],
+  "vars": {"APP_URL": "https://moldra.edsondev.com.br", "APP_ENV": "production", "OIDC_KEY_ID": "moldra-demo-1"},
   "assets": {
     "directory": "./public",
     "binding": "ASSETS"
@@ -12,6 +15,7 @@
     {
       "binding": "DB",
       "database_name": "cofre-db",
+      "database_id": "869d6bcb-39bb-4c72-92ee-f12919af3456",
       // Antes do deploy: `npx wrangler d1 create cofre-db` e acrescente aqui "database_id": o id gerado.
       "migrations_dir": "drizzle"
     }
