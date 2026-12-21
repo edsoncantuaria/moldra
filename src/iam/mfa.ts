@@ -119,7 +119,7 @@ export function renderQrSvg(content: string, sizePx = 180): string {
   for (let r = 0; r < count; r += 1) {
     for (let c = 0; c < count; c += 1) {
       if (qr.isDark(r, c)) {
-        rects += `<rect x="${c + margin}" y="${r + margin}" width="1" height="1" fill="#173B2C"/>`;
+        rects += `<rect x="${c + margin}" y="${r + margin}" width="1" height="1" fill="#4A1F2B"/>`;
       }
     }
   }

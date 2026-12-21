@@ -51,8 +51,8 @@ test('login -> MFA -> painel sem animação bloqueante + invariantes visuais ent
   await page.waitForURL('**/painel');
   expect(await page.locator('#moldra-unlock-overlay').count()).toBe(0);
 
-  // Painel: marca decorativa oculta no padrão enterprise
-  await expect(page.locator('.card-dial-ring')).toHaveCount(1);
+  // Painel: sem marca decorativa de disco na renovação
+  await expect(page.locator('.card-dial-ring')).toHaveCount(0);
   await expect(page.locator('.btn-vault')).toHaveCount(0);
 
   // Planos: retenção de auditoria + atalho da última fatura

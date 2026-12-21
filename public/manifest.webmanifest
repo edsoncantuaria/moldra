@@ -4,8 +4,8 @@
   "description": "Base para construir um SaaS: OAuth 2.0 / OIDC, RBAC, auditoria, passkeys, MFA e cobrança em Cloudflare Workers + D1.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0C2018",
-  "theme_color": "#0C2018",
+  "background_color": "#4A1F2B",
+  "theme_color": "#4A1F2B",
   "icons": [
     {
       "src": "/favicon.svg",

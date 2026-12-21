@@ -32,9 +32,8 @@ function renderDialApps(apps: LandingAppItem[]): string {
 }
 
 function renderPlanRows(): string {
-  const ringClass = ['', ' meio', ' nucleo'];
   return PLANS_CATALOG.plans
-    .map((p, idx) => {
+    .map((p) => {
       const href =
         p.id === 'gratis' ? '/cadastro' : `/checkout-stripe?plan=${encodeURIComponent(p.id)}`;
       const limitText =
@@ -43,7 +42,6 @@ function renderPlanRows(): string {
           : `MAU e apps ilimitados · auditoria ${p.limits.auditRetentionDays}d`;
 
       return `<article class="camada plano-linha${p.id === 'pro' ? ' destaque' : ''}">
-        <span class="camada-anel${ringClass[idx] ?? ''}" aria-hidden="true"></span>
         <div class="plano-info">
           <div class="plano-topo">
             <h3>${escapeHtml(p.name)}</h3>
@@ -64,12 +62,12 @@ function renderPlanRows(): string {
 export function renderLandingPage(apps: LandingAppItem[], appUrl: string): string {
   const content = `<header class="topo">
   <a class="marca" href="/" aria-label="Moldra — início">
-    <svg class="marca-anel" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="10.5"/><circle class="ponto" cx="20" cy="20" r="3.2"/><path d="M20 3v6"/></svg>
+    <span class="brand-glyph" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" /> <path d="M14 13.12c0 2.38 0 6.38-1 8.88" /> <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" /> <path d="M2 12a10 10 0 0 1 18-6" /> <path d="M2 16h.01" /> <path d="M21.8 16c.2-2 .131-5.354 0-6" /> <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" /> <path d="M8.65 22c.21-.66.45-1.32.57-2" /> <path d="M9 6.8a6 6 0 0 1 9 5.2v2" /></svg></span>
     <span>Moldra</span>
   </a>
   <nav class="nav" aria-label="Seções">
     <a href="#acesso" data-i18n="navAccess">Acesso</a>
-    <a href="#camadas" data-i18n="navLayers">Camadas</a>
+    <a href="#camadas" data-i18n="navLayers">Governança</a>
     <a href="#planos" data-i18n="navPlans">Planos</a>
   </nav>
   <div class="topo-dir">
@@ -113,26 +111,11 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
 
     <div class="disco-wrap">
       <div class="disco" id="disco" data-passo="0">
-        <svg class="disco-svg" viewBox="0 0 800 800" aria-hidden="true">
-          <circle class="anel anel-externo" cx="400" cy="400" r="388"/>
-          <circle class="anel anel-tracos" cx="400" cy="400" r="362"/>
-          <g class="rotor" id="rotor">
-            <circle class="anel anel-rotor" cx="400" cy="400" r="322"/>
-            <circle class="anel anel-dentes" cx="400" cy="400" r="300"/>
-            <path class="marcador" d="M400 50 L412 76 L400 94 L388 76 Z"/>
-            <circle class="rebite" cx="400" cy="112" r="7"/>
-            <circle class="rebite" cx="688" cy="400" r="7"/>
-            <circle class="rebite" cx="400" cy="688" r="7"/>
-            <circle class="rebite" cx="112" cy="400" r="7"/>
-          </g>
-          <circle class="anel anel-ouro" cx="400" cy="400" r="262"/>
-          <circle class="anel anel-interno" cx="400" cy="400" r="238"/>
-          <path class="arco-progresso" id="arco" d="M400 138 A262 262 0 0 1 627 531" />
-        </svg>
+        <div class="prova-cab"><span class="prova-titulo" data-i18n="proofTitle">Console de acesso</span><span class="prova-exemplo" data-i18n="proofExample">Exemplo interativo</span></div>
 
         <div class="centro" aria-live="polite">
           <article class="painel ativo" data-painel="0">
-            <p class="painel-passo" data-i18n="step01Label">01 · Identidade</p>
+            <p class="painel-passo" data-i18n="step01Label">Identidade</p>
             <h2 data-i18n="step01Title">Entrar uma vez</h2>
             <label class="campo"><span data-i18n="step01Field">E-mail de trabalho</span><input type="email" value="ana@empresa.exemplo" autocomplete="email" aria-label="E-mail de exemplo"></label>
             <button class="painel-btn" type="button" data-avancar data-i18n="step01Btn">Continuar com passkey</button>
@@ -140,7 +123,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
           </article>
 
           <article class="painel" data-painel="1" hidden>
-            <p class="painel-passo" data-i18n="step02Label">02 · Verificação</p>
+            <p class="painel-passo" data-i18n="step02Label">Verificação</p>
             <h2 data-i18n="step02Title">Confirmar quem entra</h2>
             <div class="codigo mono" aria-label="Código de verificação de seis dígitos"><span>4</span><span>8</span><span>2</span><i></i><span>9</span><span>1</span><span>7</span></div>
             <button class="painel-btn" type="button" data-avancar data-i18n="step02Btn">Confirmar código</button>
@@ -148,7 +131,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
           </article>
 
           <article class="painel" data-painel="2" hidden>
-            <p class="painel-passo" data-i18n="step03Label">03 · Aplicação</p>
+            <p class="painel-passo" data-i18n="step03Label">Aplicação</p>
             <h2 data-i18n="step03Title">Só o que o papel permite</h2>
             <ul class="apps">${renderDialApps(apps)}</ul>
             <p class="painel-nota" data-i18n-html="step03Note">Papel: <strong>Operação</strong> · sessão revogável · auditado</p>
@@ -157,9 +140,9 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
       </div>
 
       <div class="orbita" role="group" aria-label="Sequência de acesso">
-        <button class="passo ativo" type="button" data-ir="0" aria-pressed="true"><span class="passo-num">01</span> <span data-i18n="orbit01">Identidade</span></button>
-        <button class="passo" type="button" data-ir="1" aria-pressed="false"><span class="passo-num">02</span> <span data-i18n="orbit02">Verificação</span></button>
-        <button class="passo" type="button" data-ir="2" aria-pressed="false"><span class="passo-num">03</span> <span data-i18n="orbit03">Aplicação</span></button>
+        <button class="passo ativo" type="button" data-ir="0" aria-pressed="true"><span data-i18n="orbit01">Identidade</span></button>
+        <button class="passo" type="button" data-ir="1" aria-pressed="false"><span data-i18n="orbit02">Verificação</span></button>
+        <button class="passo" type="button" data-ir="2" aria-pressed="false"><span data-i18n="orbit03">Aplicação</span></button>
       </div>
     </div>
 
@@ -172,12 +155,12 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
 
   <section class="camadas revela" id="camadas">
     <div class="camadas-cab">
-      <p class="olho escuro" data-i18n="layersEyebrow">Camadas do anel</p>
-      <h2 data-i18n-html="layersTitle">Cada volta do disco,<br>uma <em>trava</em> a mais.</h2>
+      <p class="olho escuro" data-i18n="layersEyebrow">Governança</p>
+      <h2 data-i18n-html="layersTitle">Papel, sessão e registro<br>em <em>uma mesa</em> só.</h2>
     </div>
     <div class="camada-lista">
       <article class="camada">
-        <span class="camada-anel" aria-hidden="true"></span>
+        
         <div>
           <h3 data-i18n="layer1Title">Papéis</h3>
           <p data-i18n="layer1Desc">Permissão por função, não por pessoa solta.</p>
@@ -185,7 +168,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
         <span class="tag ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4"/></svg><span data-i18n="layer1Tag">Ativo</span></span>
       </article>
       <article class="camada">
-        <span class="camada-anel meio" aria-hidden="true"></span>
+        
         <div>
           <h3 data-i18n="layer2Title">Sessões</h3>
           <p data-i18n="layer2Desc">Aparelho, local e revogação em um gesto.</p>
@@ -193,7 +176,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
         <span class="tag ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4"/></svg><span data-i18n="layer2Tag">Sob controle</span></span>
       </article>
       <article class="camada">
-        <span class="camada-anel nucleo" aria-hidden="true"></span>
+        
         <div>
           <h3 data-i18n="layer3Title">Auditoria</h3>
           <p>
@@ -212,7 +195,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
   <section class="camadas planos-faixa revela" id="planos">
     <div class="camadas-cab">
       <p class="olho escuro" data-i18n="plansEyebrow">Planos</p>
-      <h2 data-i18n-html="plansTitle">Um cofre por<br><em>etapa</em> da operação.</h2>
+      <h2 data-i18n-html="plansTitle">Um plano por<br><em>etapa</em> da operação.</h2>
       <p class="planos-apoio" data-i18n="plansNote">Mensal em reais, no cartão ou Pix.</p>
     </div>
     <div class="camada-lista">
@@ -221,8 +204,7 @@ export function renderLandingPage(apps: LandingAppItem[], appUrl: string): strin
   </section>
 
   <section class="fecho revela" id="configurar">
-    <svg class="fecho-anel" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="94"/><circle cx="100" cy="100" r="66"/><circle cx="100" cy="100" r="38"/><path d="M100 6v22"/></svg>
-    <h2 data-i18n-html="closingTitle">Girar a chave<br>é <em>entrar.</em></h2>
+    <h2 data-i18n-html="closingTitle">Acesso sob controle,<br>sem <em>beco</em> sem saída.</h2>
     <p data-i18n="closingSub">Identidade, verificação e permissão em uma sequência só.</p>
     <a class="cta" href="/cadastro"><span data-i18n="ctaPrimary">Configurar acesso</span> <span aria-hidden="true">→</span></a>
   </section>

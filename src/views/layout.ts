@@ -39,7 +39,7 @@ export function renderPageShell(opts: PageShellOptions): string {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(opts.title)}</title>
   <meta name="description" content="${escapeHtml(desc)}">
-  <meta name="theme-color" content="#0C2018">
+  <meta name="theme-color" content="#4A1F2B">
   <link rel="canonical" href="${escapeHtml(canonical)}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -103,19 +103,13 @@ export function renderNotFoundPage(): string {
     extraStyles: ['/css/landing.css'],
     content: `<header class="topo">
       <a class="marca" href="/" aria-label="Moldra — início">
-        <svg class="marca-anel" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="10.5"/><circle class="ponto" cx="20" cy="20" r="3.2"/><path d="M20 3v6"/></svg>
+        <span class="brand-glyph" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" /> <path d="M14 13.12c0 2.38 0 6.38-1 8.88" /> <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" /> <path d="M2 12a10 10 0 0 1 18-6" /> <path d="M2 16h.01" /> <path d="M21.8 16c.2-2 .131-5.354 0-6" /> <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" /> <path d="M8.65 22c.21-.66.45-1.32.57-2" /> <path d="M9 6.8a6 6 0 0 1 9 5.2v2" /></svg></span>
         <span>Moldra</span>
       </a>
       <a class="entrar" href="/login">Entrar</a>
     </header>
     <main class="notfound-stage">
-      <svg class="fecho-anel notfound-anel" viewBox="0 0 200 200" aria-hidden="true">
-        <circle cx="100" cy="100" r="94"/>
-        <circle cx="100" cy="100" r="66" stroke-dasharray="6 10"/>
-        <circle cx="100" cy="100" r="38"/>
-        <path d="M100 6v22"/>
-      </svg>
-      <p class="olho">Erro 404 · Porta fechada</p>
+      <p class="olho">Erro 404</p>
       <h1>Rota <em>não encontrada.</em></h1>
       <p class="notfound-sub">O endereço solicitado não existe nesta instância ou foi movido.</p>
       <div class="acoes notfound-acoes">

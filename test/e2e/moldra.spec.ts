@@ -50,7 +50,7 @@ test('health endpoint e discovery OIDC respondem corretamente', async ({ request
   expect(jwksBody.keys[0]?.alg).toBe('ES256');
 });
 
-test('landing PT/EN/ES, campo verde-cofre, disco interativo, popover Esc, 404, reduced-motion e zero overflow em 1440/390', async ({
+test('landing PT/EN/ES, mineral/bordô, prova interativa, popover Esc, 404, reduced-motion e zero overflow em 1440/390', async ({
   page,
 }) => {
   const guards = attachGuards(page);
@@ -63,7 +63,7 @@ test('landing PT/EN/ES, campo verde-cofre, disco interativo, popover Esc, 404, r
   );
   expect(overflowDesktop).toBe(false);
 
-  // Sequência interativa do disco: 01 -> 02 -> 03 -> 01
+  // Sequência interativa da prova: identidade -> verificação -> aplicação
   await expect(page.locator('#disco')).toHaveAttribute('data-passo', '0');
   await page.click('.passo[data-ir="1"]');
   await expect(page.locator('#disco')).toHaveAttribute('data-passo', '1');
@@ -93,10 +93,11 @@ test('landing PT/EN/ES, campo verde-cofre, disco interativo, popover Esc, 404, r
   await page.click('.lang-btn[data-lang="pt"]');
   await expect(page.locator('h1')).toContainText('Uma chave.');
 
-  // Campo verde-cofre #0C2018 domina a landing; não há alternância de tema.
+  // Mineral frio #E9EBE7 domina a landing; não há alternância de tema.
   await expect(page.locator('[data-theme-toggle]')).toHaveCount(0);
+  await expect(page.locator('.passo-num')).toHaveCount(0);
   const bodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(bodyBg).toBe('rgb(12, 32, 24)');
+  expect(bodyBg).toBe('rgb(233, 235, 231)');
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.reload();
@@ -116,12 +117,12 @@ test('landing PT/EN/ES, campo verde-cofre, disco interativo, popover Esc, 404, r
   expect(guards.consoleErrors).toEqual([]);
   expect(guards.failedRequests).toEqual([]);
 
-  // 404 no campo verde-cofre
+  // 404 no mineral frio
   const notFoundRes = await page.goto('/rota-inexistente-404');
   expect(notFoundRes?.status()).toBe(404);
   await expect(page.locator('h1')).toContainText('não encontrada');
   const nfBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(nfBg).toBe('rgb(12, 32, 24)');
+  expect(nfBg).toBe('rgb(233, 235, 231)');
 });
 
 test('cadastro completo de nova conta e organização com validação', async ({ page }) => {
@@ -446,4 +447,82 @@ test('link mágico não pula o MFA', async ({ page, request }) => {
   await page.fill('#mfa-code', await generateTotpCode(DEMO_TOTP_SECRET));
   await page.click('#form-mfa button[type="submit"]');
   await page.waitForURL('**/painel');
+});
+
+test('ciclo de vida: papel excluir, convite reenviar/cancelar e aplicação editar', async ({
+  page,
+}) => {
+  const ts = Date.now();
+  const registered = await page.request.post('/api/auth/register', {
+    data: {
+      name: 'Lia Ciclo',
+      email: `lia.${ts}@teste.moldra.local`,
+      password: 'SenhaForte2026!',
+      orgName: 'Org Ciclo',
+      orgSlug: `ciclo-${ts.toString().slice(-8)}`,
+    },
+  });
+  expect(registered.status()).toBe(201);
+
+  // Papel criado, usado por convite (excluir bloqueado), convite cancelado, papel excluído
+  const roleRes = await page.request.post('/api/roles', {
+    data: { name: 'Auditoria externa', description: 'Leitura de auditoria', permissions: {} },
+  });
+  expect(roleRes.status()).toBe(201);
+  const roleId = ((await roleRes.json()) as { id: string }).id;
+
+  const inviteRes = await page.request.post('/api/users/invite', {
+    data: { name: 'Convidada Ciclo', email: `convidada.${ts}@teste.moldra.local`, roleId },
+  });
+  expect(inviteRes.status()).toBe(201);
+  const inviteId = ((await inviteRes.json()) as { inviteId: string }).inviteId;
+
+  expect((await page.request.delete(`/api/roles/${roleId}`)).status()).toBe(409);
+
+  const resend = await page.request.post(`/api/invites/${inviteId}/resend`);
+  expect(resend.status()).toBe(200);
+  expect(
+    ((await resend.json()) as { expiresAt: string }).expiresAt > new Date().toISOString(),
+  ).toBe(true);
+
+  expect((await page.request.delete(`/api/invites/${inviteId}`)).status()).toBe(200);
+  expect((await page.request.post(`/api/invites/${inviteId}/resend`)).status()).toBe(404);
+  expect((await page.request.delete(`/api/roles/${roleId}`)).status()).toBe(200);
+
+  // Aplicação criada e editada reflete na listagem e na auditoria
+  const appRes = await page.request.post('/api/apps', {
+    data: {
+      name: 'Portal Ciclo',
+      redirectUri: 'https://portal.exemplo.com/callback',
+      scopes: ['openid', 'profile'],
+    },
+  });
+  expect(appRes.status()).toBe(201);
+  const appId = ((await appRes.json()) as { id: string }).id;
+  const edit = await page.request.patch(`/api/apps/${appId}`, {
+    data: { name: 'Portal Ciclo Novo', redirectUri: 'https://portal.exemplo.com/auth/callback' },
+  });
+  expect(edit.status()).toBe(200);
+  const apps = (await (await page.request.get('/api/apps')).json()) as {
+    apps: Array<{ id: string; name: string; redirectUris: string[] }>;
+  };
+  const edited = apps.apps.find((a) => a.id === appId);
+  expect(edited?.name).toBe('Portal Ciclo Novo');
+  expect(edited?.redirectUris).toEqual(['https://portal.exemplo.com/auth/callback']);
+  expect(
+    (
+      await page.request.patch(`/api/apps/${appId}`, {
+        data: { redirectUri: 'ftp://invalido' },
+      })
+    ).status(),
+  ).toBe(400);
+
+  // Navegação agrupada sem numeração e colapso persistido
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/painel');
+  await expect(page.locator('.nav-group-label')).toHaveText(['Acesso', 'Governança', 'Conta']);
+  await page.click('#nav-collapse');
+  await expect(page.locator('body.nav-collapsed')).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator('body.nav-collapsed')).toHaveCount(1);
 });
