@@ -55,6 +55,10 @@ npm run check
 
 Los sustitutos de Stripe, Mercado Pago y SMTP existen solo en las pruebas.
 
+## Identidad y límites
+
+Mesa de control de acceso: fondo mineral frío, riel de navegación burdeos agrupado en Acceso/Gobernanza/Cuenta y colapsable a iconos, Albert Sans + Fragment Mono, marca Fingerprint de Lucide. SAML, SCIM y SLA no están implementados y no se anuncian.
+
 ## Capturas
 
 | | |

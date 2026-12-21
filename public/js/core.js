@@ -12,17 +12,17 @@
   ];
 
   const NAV_ICONS = {
-    painel: '<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M2.5 6h11M6 6v7.5"/>',
-    apps: '<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/>',
-    usuarios: '<circle cx="6" cy="5.5" r="2.6"/><path d="M1.8 13.5c.6-2 2.2-3 4.2-3s3.6 1 4.2 3M10.5 3.4a2.6 2.6 0 0 1 0 4.4M11.8 10.7c1.2.4 2 1.3 2.4 2.8"/>',
-    papeis: '<path d="M8 2 3 4v4c0 3 2.1 5 5 6 2.9-1 5-3 5-6V4L8 2Z"/><path d="m5.8 8 1.6 1.6 2.8-3"/>',
-    sessoes: '<circle cx="8" cy="8" r="5.8"/><path d="M8 5v3l2 2"/>',
-    auditoria: '<path d="M4 2h6l2.5 2.5V14H4V2Z"/><path d="M10 2v2.5h2.5M6 8h4M6 11h4"/>',
-    seguranca: '<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2M8 10v1.5"/>',
-    planos: '<path d="M2.5 2.5h6l5 5-6 6-5-5v-6Z"/><circle cx="5.5" cy="5.5" r="1.2"/>',
-    configuracoes: '<circle cx="8" cy="8" r="2.2"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2M3.8 3.8l1.4 1.4M10.8 10.8l1.4 1.4M12.2 3.8l-1.4 1.4M5.2 10.8l-1.4 1.4"/>',
+    painel: '<rect width="7" height="9" x="3" y="3" rx="1" /> <rect width="7" height="5" x="14" y="3" rx="1" /> <rect width="7" height="9" x="14" y="12" rx="1" /> <rect width="7" height="5" x="3" y="16" rx="1" />',
+    apps: '<rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" />',
+    usuarios: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" />',
+    papeis: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" />',
+    sessoes: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" />',
+    auditoria: '<path d="M15 12h-5" /> <path d="M15 8h-5" /> <path d="M19 17V5a2 2 0 0 0-2-2H4" /> <path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" />',
+    seguranca: '<circle cx="12" cy="16" r="1" /> <rect x="3" y="10" width="18" height="12" rx="2" /> <path d="M7 10V7a5 5 0 0 1 10 0v3" />',
+    planos: '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /> <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />',
+    configuracoes: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" />',
   };
-  const navIcon = (id) => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICONS[id] || ''}</svg>`;
+  const navIcon = (id) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICONS[id] || ''}</svg>`;
 
   function esc(str) {
     return String(str == null ? '' : str)
@@ -34,24 +34,13 @@
     return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   }
 
-  // Marca: disco de cofre com anéis concêntricos e ponto central em ouro.
+  // Marca: Fingerprint (Lucide, pacote de ícones) sobre quadrado bordô.
+  const FINGERPRINT = '<path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" /> <path d="M14 13.12c0 2.38 0 6.38-1 8.88" /> <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" /> <path d="M2 12a10 10 0 0 1 18-6" /> <path d="M2 16h.01" /> <path d="M21.8 16c.2-2 .131-5.354 0-6" /> <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" /> <path d="M8.65 22c.21-.66.45-1.32.57-2" /> <path d="M9 6.8a6 6 0 0 1 9 5.2v2" />';
   function dialSVG(size) {
     const s = size || 32;
-    return `<svg class="vault-dial" width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true" fill="none">
-      <circle cx="20" cy="20" r="17" stroke="currentColor" stroke-width="2.2"/>
-      <circle cx="20" cy="20" r="10.5" stroke="currentColor" stroke-width="2"/>
-      <path d="M20 3v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-      <circle cx="20" cy="20" r="3.2" fill="currentColor"/></svg>`;
+    return `<span class="brand-glyph" style="width:${s}px;height:${s}px" aria-hidden="true"><svg width="${Math.round(s*0.68)}" height="${Math.round(s*0.68)}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${FINGERPRINT}</svg></span>`;
   }
-
-  // Fundo do hero: sistema de anéis concêntricos (o anel de 400 abriga as aplicações).
-  function heroDialSVG(size) {
-    const s = size || 1000;
-    const line = (r, w, op, dash) => `<circle cx="500" cy="500" r="${r}" fill="none" style="stroke:var(--linha-forte);stroke-opacity:${op}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
-    return `<svg class="hero-rings-svg" width="${s}" height="${s}" viewBox="0 0 1000 1000" aria-hidden="true">
-      ${line(500, 1, 0.1)}${line(400, 1.5, 0.34)}${line(300, 1, 0.16)}${line(200, 1, 0.12)}${line(110, 1, 0.1)}
-      <g class="dial-rotor">${line(450, 2, 0.26, '280 90 40 90')}${line(160, 2, 0.14, '90 40 20 40')}</g></svg>`;
-  }
+  function heroDialSVG() { return ''; }
 
   function b64uToBuf(b64u) {
     const pad = '='.repeat((4 - (b64u.length % 4)) % 4);
@@ -69,9 +58,7 @@
     return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
   }
 
-  function ringDecorSVG() {
-    return '<svg class="card-dial-ring" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="44" stroke-width="2"/><circle cx="50" cy="50" r="32" stroke-width="1.6"/><circle cx="50" cy="50" r="20" stroke-width="1.2"/><circle cx="50" cy="50" r="7" fill="currentColor" stroke="none"/></svg>';
-  }
+  function ringDecorSVG() { return ''; }
 
   function badge(status, customText) {
     const map = {
@@ -192,7 +179,7 @@
     if (!ov) { ov = document.createElement('div'); ov.id = 'moldra-unlock-overlay'; ov.className = 'vault-unlock-overlay'; document.body.appendChild(ov); }
     ov.innerHTML = `<div class="dial-clicking">${dialSVG(96)}</div>
       <div class="unlock-drawer"><div style="font-family:var(--font-display);font-size:1.3rem;font-weight:600;">${esc(title || 'Acesso liberado')}</div>
-      <div style="font-size:0.88rem;color:#CBD5C8;margin-top:0.2rem;">${esc(subtitle || 'Abrindo console...')}</div></div>`;
+      <div style="font-size:0.88rem;color:#D8C3C9;margin-top:0.2rem;">${esc(subtitle || 'Abrindo console...')}</div></div>`;
     ov.classList.add('open');
     setTimeout(() => { if (url) window.location.href = url; else ov.classList.remove('open'); }, 750);
   }
@@ -235,7 +222,8 @@
     const res = await api('/api/me');
     if (!res.ok) { window.location.href = '/login'; return null; }
     const { user, organization: org, organizations: orgs } = res.data;
-    const navHtml = CONSOLE_NAV.map((item) => `<a class="nav-chip" href="${item.href}" ${item.id === pageId ? 'aria-current="page"' : ''}>${navIcon(item.id)}<span>${esc(item.label)}</span></a>`).join('');
+    const NAV_GROUPS = [['Acesso', ['painel', 'apps', 'usuarios', 'papeis']], ['Governança', ['sessoes', 'auditoria', 'seguranca']], ['Conta', ['planos', 'configuracoes']]];
+    const navHtml = NAV_GROUPS.map(([group, ids]) => `<div class="nav-group"><span class="nav-group-label">${group}</span>` + ids.map((id) => { const item = CONSOLE_NAV.find((n) => n.id === id); return `<a class="nav-chip" href="${item.href}" data-tip="${esc(item.label)}" aria-label="${esc(item.label)}" ${item.id === pageId ? 'aria-current="page"' : ''}>${navIcon(item.id)}<span class="nav-chip-label">${esc(item.label)}</span></a>`; }).join('') + '</div>').join('');
     const orgIcon = (o) => o.logoDataUrl
       ? `<img class="org-logo-mini" src="${esc(o.logoDataUrl)}" alt="">`
       : '<span class="org-dot" aria-hidden="true"></span>';
@@ -251,7 +239,7 @@
       <div class="dropdown-menu" id="avatar-menu" role="menu"><div class="dropdown-header"><strong>${esc(user.name)}</strong><span>${esc(user.email)}</span></div>
       <a class="dropdown-item" href="/seguranca" role="menuitem">Perfil e segurança</a><a class="dropdown-item" href="/consentimento" role="menuitem">Testar tela de SSO</a>
       <button type="button" class="dropdown-item danger" id="btn-logout" role="menuitem">Sair</button></div></div></div></div>
-      <nav class="console-nav-bar" aria-label="Navegação do console"><div class="console-nav">${navHtml}</div></nav></header>`;
+      <nav class="console-nav-bar" aria-label="Navegação do console"><div class="console-nav">${navHtml}</div><button type="button" class="nav-collapse" id="nav-collapse" aria-expanded="true" aria-label="Recolher navegação" data-tip="Recolher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M9 3v18" /> <path d="m16 15-3-3 3-3" /></svg><span class="nav-chip-label">Recolher</span></button></nav></header>`;
 
     const bindDrop = (bId, mId) => {
       const b = document.getElementById(bId); const m = document.getElementById(mId);
@@ -259,6 +247,10 @@
       b.addEventListener('click', (e) => { e.stopPropagation(); const open = !m.classList.contains('open'); document.querySelectorAll('.dropdown-menu.open').forEach((x) => x.classList.remove('open')); if (open) m.classList.add('open'); b.setAttribute('aria-expanded', String(open)); });
     };
     bindDrop('org-menu-btn', 'org-menu'); bindDrop('avatar-menu-btn', 'avatar-menu');
+    const collapseBtn = document.getElementById('nav-collapse');
+    const applyCollapsed = (on) => { document.body.classList.toggle('nav-collapsed', on); if (collapseBtn) { collapseBtn.setAttribute('aria-expanded', String(!on)); collapseBtn.setAttribute('aria-label', on ? 'Expandir navegação' : 'Recolher navegação'); collapseBtn.dataset.tip = on ? 'Expandir' : 'Recolher'; const lbl = collapseBtn.querySelector('.nav-chip-label'); if (lbl) lbl.textContent = on ? 'Expandir' : 'Recolher'; } };
+    try { applyCollapsed(localStorage.getItem('moldra-nav-collapsed') === '1'); } catch (e) { /* sem storage */ }
+    if (collapseBtn) collapseBtn.addEventListener('click', () => { const on = !document.body.classList.contains('nav-collapsed'); applyCollapsed(on); try { localStorage.setItem('moldra-nav-collapsed', on ? '1' : '0'); } catch (e) { /* sem storage */ } });
     host.querySelectorAll('[data-switch-org]').forEach((btn) => btn.addEventListener('click', async () => {
       await api('/api/orgs/switch', { method: 'POST', body: JSON.stringify({ orgId: btn.dataset.switchOrg }) });
       window.location.reload();

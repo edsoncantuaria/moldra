@@ -8,7 +8,7 @@ export function renderPainelPage(): string {
       <div>
         <div class="page-head-title">
           <h1>Painel</h1>
-          <button type="button" class="sec-score-seal" id="score-seal" aria-haspopup="dialog" title="Abrir pendências e detalhes de segurança">
+          <button type="button" class="sec-score-seal" id="score-seal" aria-haspopup="dialog" aria-label="Abrir pendências e detalhes de segurança">
             <span class="sec-score-ring" id="score-seal-ring" aria-hidden="true"></span>
             <span id="score-badge">Segurança —/100</span>
           </button>

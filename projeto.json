@@ -3,32 +3,26 @@
   "slug": "moldra",
   "descricao": "Base de IAM/SSO e cobrança para construir um SaaS: OAuth 2.0 / OIDC (ES256), passkeys, MFA TOTP, RBAC por matriz, sessões revogáveis, auditoria CSV/JSON e assinaturas via Stripe e Mercado Pago em Cloudflare Workers + D1.",
   "paleta": [
-    "#0C2018 fundo profundo verde-cofre",
-    "#173B2C campo verde-cofre",
-    "#1F4535 superficie verde-cofre",
-    "#2C5340 linha verde-cofre",
-    "#F2EEE2 tinta creme",
-    "#B9C4B5 texto secundario",
-    "#F3EAD8 papel creme (faixas secundarias)",
-    "#D9BC6A ouro-acao contido",
-    "#E39A6C aviso cobre",
-    "#F58AA0 perigo rubi"
+    "#E9EBE7 mineral frio (fundo)",
+    "#FBFBF9 superfície",
+    "#20221F tinta grafite",
+    "#4A1F2B bordô profundo (trilho de navegação e prova da landing)",
+    "#7A2E3F bordô de ação/foco",
+    "#1D6B3C verificado/pago",
+    "#8A5A00 atenção",
+    "#B42318 erro/revogado"
   ],
-  "fontes": [
-    "Schibsted Grotesk",
-    "Source Serif 4",
-    "Inter",
-    "ui-monospace"
-  ],
-  "forma": "disco de cofre monumental com anéis concêntricos e dentes rotativos, raio 18 nos painéis/popovers, ação primária em pílula ouro, faixas secundárias em linhas horizontais com anéis concêntricos sobre papel creme",
-  "navegacao": "passos 01 Identidade / 02 Verificação / 03 Aplicação em órbita do disco na landing (grade de 3 pílulas ≥52px no celular); sidebar verde-cofre com filete ouro no console desktop que vira barra inferior no celular",
+  "fontes": ["Albert Sans", "Fragment Mono"],
+  "forma": "mesa de controle de acesso: trilho bordô agrupado e colapsável, prova de interface real retangular na landing, raio máximo 6px, peso máximo 600, sem sombra decorativa",
+  "navegacao": "sidebar agrupada Acesso/Governança/Conta, colapsável para só-ícones com tooltip próprio e estado persistido, sem numeração; barra inferior no celular",
+  "icone": "Fingerprint (Lucide) branco sobre quadrado bordô — favicon, landing, login, console, manifest e og",
   "anti_padrao": [
-    "creme clarinho dominante",
-    "grade de cards",
-    "trio clonado",
-    "hero 2 colunas + screenshot",
-    "fundo clarinho generico com filete colorido"
+    "disco de cofre monumental",
+    "verde-cofre saturado dominante",
+    "pílulas numeradas",
+    "creme/ouro",
+    "branco/Inter/CTA preto/filete"
   ],
-  "campo": "verde-cofre #0C2018/#173B2C dominante na landing, 404 e selo da sidebar/topbar do console, com ouro contido #D9BC6A e papel creme #F3EAD8 restrito às faixas de camadas e planos",
-  "layout": "Conceito: um disco de cofre monumental ocupa o campo verde-cofre e girar o disco é atravessar a sequência de acesso (identidade → verificação → aplicação autorizada); Forma: anéis concêntricos, disco dentado rotativo, pílula ouro de CTA único (Configurar acesso), camadas do anel e planos em linhas horizontais sobre papel creme; Console logado: selo verde-cofre na sidebar/topbar e disco dentado pequeno de postura de segurança mantendo densidade limpa; Animação-assinatura: rotor gira em cliques de 24° com arco de progresso reversível só em transform/opacity e respeitando prefers-reduced-motion."
+  "campo": "mineral frio #E9EBE7 com trilho bordô #4A1F2B só na navegação",
+  "layout": "Conceito: mesa de controle de acesso — quem entra, com qual papel, em qual aplicação, registrado. Landing com prova interativa da interface (identidade, verificação, aplicação) como único protagonista; console denso por tenant com postura acionável, matriz de papéis e auditoria filtrável. Animação: troca de painel da prova e colapso do trilho em transform/opacity, com prefers-reduced-motion."
 }

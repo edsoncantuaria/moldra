@@ -17,7 +17,7 @@
         "Até 100 MAU (usuários ativos/mês)",
         "Até 2 aplicações conectadas",
         "E-mail, senha e link mágico",
-        "Sem SSO empresarial"
+        "Login por e-mail, senha e link mágico"
       ]
     },
     {
@@ -45,7 +45,7 @@
       "priceCents": 19900,
       "priceLabel": "R$ 199",
       "period": "/mês",
-      "summary": "Para operações que exigem SAML, provisionamento e SLA.",
+      "summary": "Para operações com muitos usuários, aplicações e retenção longa de auditoria.",
       "limits": {
         "mau": null,
         "apps": null,
@@ -54,8 +54,8 @@
       "features": [
         "MAU ilimitado",
         "Aplicações ilimitadas",
-        "SAML 2.0, SCIM e papéis sob medida",
-        "Retenção estendida e SLA dedicado"
+        "Papéis sob medida e matriz de permissões",
+        "Auditoria com retenção de 365 dias"
       ]
     }
   ]

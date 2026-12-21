@@ -44,8 +44,8 @@
   --btn-soft-bg: #ffffff;
   --btn-soft-hover: #f7f8fa;
   --btn-soft-ink: #1a1d21;
-  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Inter', system-ui, sans-serif;
+  --font-ui: 'Albert Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Albert Sans', system-ui, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
   --radius-card: 6px;
   --radius-btn: 6px;
@@ -2346,7 +2346,7 @@ table, .num, .mono { font-variant-numeric: tabular-nums; }
 .card { border-radius: var(--radius-card); box-shadow: var(--shadow-sm); }
 input[type="checkbox"] { appearance: none; width: 18px; height: 18px; flex: none; border: 1.5px solid var(--linha-forte); border-radius: 5px; background: var(--surface); display: inline-grid; place-content: center; cursor: pointer; vertical-align: middle; }
 input[type="checkbox"]:checked { background: var(--ouro); border-color: var(--ouro); }
-input[type="checkbox"]:checked::after { content: ''; width: 9px; height: 5px; border-left: 2.5px solid #0C2018; border-bottom: 2.5px solid #0C2018; transform: rotate(-45deg) translate(1px,-1px); }
+input[type="checkbox"]:checked::after { content: ''; width: 9px; height: 5px; border-left: 2.5px solid #fff; border-bottom: 2.5px solid #fff; transform: rotate(-45deg) translate(1px,-1px); }
 .switch input[type="checkbox"] { appearance: none; border: 0; background: none; }
 .switch input[type="checkbox"]:checked::after { display: none; }
 .ui-select { position: relative; display: inline-flex; width: 100%; }
@@ -2870,3 +2870,97 @@ input[type="checkbox"]:checked::after { border-color: #fff; }
   color: #173b2c;
 }
 
+
+/* ==========================================================================
+   Renovação 37/42 — mesa de controle de acesso
+   Mineral frio #E9EBE7, superfície #FBFBF9, tinta grafite, trilho bordô
+   profundo só na navegação, acento bordô contido. Albert Sans + Fragment Mono.
+   ========================================================================== */
+:root {
+  --campo: #e9ebe7; --bg: #e9ebe7; --disco: #fbfbf9; --disco-alto: #f1f2ee;
+  --surface: #fbfbf9; --surface-soft: #f1f2ee; --tinta: #20221f; --muted: #5c6159;
+  --linha: #d8dbd2; --linha-forte: #b9bdb0;
+  --ouro: #7a2e3f; --ouro-hover: #642635; --ouro-claro: #7a2e3f;
+  --ouro-suave: rgba(122, 46, 63, 0.10); --accent: #7a2e3f; --deep: #4a1f2b;
+  --ok: #1d6b3c; --aviso: #8a5a00; --aviso-base: #8a5a00; --perigo: #b42318; --perigo-base: #b42318;
+  --topbar-bg: #4a1f2b; --topbar-border: #3c1822; --topbar-ink: #f5edee; --topbar-muted: #d8c3c9;
+  --btn-primary-bg: #7a2e3f; --btn-primary-hover: #642635; --btn-primary-ink: #fff;
+  --font-ui: 'Albert Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Albert Sans', system-ui, sans-serif;
+  --font-mono: 'Fragment Mono', ui-monospace, Menlo, monospace;
+  --radius-card: 6px; --radius-btn: 6px; --radius-input: 6px; --radius-pill: 6px;
+  --shadow-sm: none; --shadow-md: 0 6px 20px rgba(32, 34, 31, 0.14); --shadow-lg: 0 10px 30px rgba(32, 34, 31, 0.18);
+}
+body { font-family: var(--font-ui); font-size: 14px; }
+h1 { font-size: 20px; } h2 { font-size: 16px; } h3 { font-size: 14px; }
+.btn, .filter-chip, .badge, .scope-tag, .card, .card-soft, .input, .select, .textarea,
+.ui-select-btn, .ui-select-list, .table-wrap, .modal-box, .popover-box, .toast,
+.todo-item, .secret-box, .demo-hint, .app-monogram, .consent-brand-badge { border-radius: 6px; }
+.badge { border-radius: 4px; }
+.btn { min-height: 40px; } .btn-sm { min-height: 36px; }
+.brand-glyph { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 6px; background: #4a1f2b; color: #f5edee; flex-shrink: 0; }
+#console-header .brand-glyph { background: #f5edee; color: #4a1f2b; }
+.brand-mark .dial-mini { width: auto; height: auto; background: none; }
+.security-dial-box svg, .vault-dial-stage { display: none !important; }
+input[type="checkbox"]:checked::after { border-color: #fff; }
+.toast { background: #20221f; border-color: #20221f; }
+.toast.error { background: #20221f; }
+
+/* Trilho bordô agrupado e colapsável (desktop) */
+@media (min-width: 901px) {
+  #console-header { width: 232px; background: #4a1f2b; border-right: 1px solid #3c1822; transition: width 180ms var(--ease); }
+  #console-header .topbar { background: #4a1f2b; color: #f5edee; }
+  #console-header .brand-mark { color: #f5edee; font-weight: 600; }
+  #console-header .org-btn { background: rgba(245,237,238,.08); border: 1px solid rgba(245,237,238,.22); color: #f5edee; border-radius: 6px; min-height: 40px; }
+  #console-header .org-btn:hover { background: rgba(245,237,238,.16); }
+  #console-header .org-dot { background: #d8c3c9; }
+  #console-header .avatar-btn { background: #f5edee; color: #4a1f2b; border-radius: 6px; }
+  #console-header .console-nav-bar { padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  #console-header .console-nav { display: flex; flex-direction: column; gap: 14px; }
+  .nav-group { display: flex; flex-direction: column; gap: 2px; }
+  .nav-group-label { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #c9a7b0; padding: 0 10px 4px; }
+  #console-header .nav-chip { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 6px; color: #e9d7db; font-size: 14px; font-weight: 500; position: relative; }
+  #console-header .nav-chip svg { width: 18px; height: 18px; flex-shrink: 0; }
+  #console-header .nav-chip:hover { background: rgba(245,237,238,.10); color: #fff; }
+  #console-header .nav-chip[aria-current='page'] { background: #f5edee; color: #4a1f2b; font-weight: 600; }
+  #console-header .nav-chip[aria-current='page'] svg { color: #7a2e3f; }
+  .nav-collapse { margin-top: auto; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border: 1px solid rgba(245,237,238,.22); border-radius: 6px; background: transparent; color: #e9d7db; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; position: relative; }
+  .nav-collapse svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .nav-collapse:hover { background: rgba(245,237,238,.10); color: #fff; }
+  .console-main { margin-left: 232px; transition: margin-left 180ms var(--ease); }
+  body.nav-collapsed #console-header { width: 64px; }
+  body.nav-collapsed .console-main { margin-left: 64px; }
+  body.nav-collapsed .nav-chip-label, body.nav-collapsed .nav-group-label,
+  body.nav-collapsed .brand-mark > span:last-child, body.nav-collapsed .org-label { display: none; }
+  body.nav-collapsed #console-header .nav-chip, body.nav-collapsed .nav-collapse { justify-content: center; padding: 0; }
+  body.nav-collapsed #console-header .topbar-inner { padding: 16px 10px 10px; align-items: center; }
+  body.nav-collapsed #console-header .topbar-left { align-items: center; }
+  body.nav-collapsed #console-header .org-btn { padding: 0 8px; }
+  body.nav-collapsed .nav-chip:hover::after, body.nav-collapsed .nav-collapse:hover::after {
+    content: attr(data-tip); position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%);
+    background: #20221f; color: #fff; font-size: 12px; font-weight: 500; padding: 5px 9px; border-radius: 4px;
+    white-space: nowrap; z-index: 80; pointer-events: none;
+  }
+}
+@media (max-width: 900px) {
+  #console-header .topbar { background: #4a1f2b; color: #f5edee; border-bottom: 1px solid #3c1822; }
+  #console-header .brand-mark { color: #f5edee; }
+  #console-header .org-btn { background: rgba(245,237,238,.08); border: 1px solid rgba(245,237,238,.22); color: #f5edee; border-radius: 6px; }
+  #console-header .console-nav-bar { background: #4a1f2b; }
+  #console-header .nav-chip { color: #e9d7db; border-radius: 6px; min-height: 44px; }
+  #console-header .nav-chip svg { width: 18px; height: 18px; }
+  #console-header .nav-chip[aria-current='page'] { background: #f5edee; color: #4a1f2b; }
+  .nav-group, .nav-group-label, .nav-collapse { display: contents; }
+  .nav-group-label, .nav-collapse { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #console-header, .console-main { transition: none; }
+}
+.security-dial-box { display: flex !important; }
+@media (min-width: 901px) {
+  #console-header .topbar-right { position: static; margin-top: 0; }
+  #console-header .topbar-inner { padding-bottom: 4px; }
+  .nav-collapse { margin-bottom: 56px; }
+  #console-header .avatar-wrap { position: absolute; left: 14px; bottom: 14px; }
+  body.nav-collapsed #console-header .avatar-wrap { left: 10px; }
+}

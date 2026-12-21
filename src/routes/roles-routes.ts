@@ -2,7 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { createId, normalizeSearch } from '../auth';
 import { getDb } from '../db/client';
-import { memberships, roles } from '../db/schema';
+import { invitations, memberships, roles } from '../db/schema';
 import { recordAudit } from '../iam/auditoria';
 import { PERMISSION_ACTIONS, PERMISSION_RESOURCES, parsePermissionMatrix } from '../iam/rbac';
 import type { AppEnv, PermissionMatrix } from '../types';
@@ -120,5 +120,61 @@ rolesRoutes.patch('/api/roles/:id/permissions', async (c) => {
     ip: c.get('requestIp'),
   });
 
+  return c.json({ ok: true });
+});
+
+rolesRoutes.delete('/api/roles/:id', async (c) => {
+  const guard = await requirePermission(c, 'Papéis', 'Excluir');
+  if ('response' in guard) return guard.response;
+  const { session } = guard;
+  const db = getDb(c.env.DB);
+  const found = (
+    await db
+      .select()
+      .from(roles)
+      .where(and(eq(roles.id, c.req.param('id')), eq(roles.orgId, session.orgId)))
+      .limit(1)
+  )[0];
+  if (!found) return jsonError(c, 'Papel não encontrado.', 404);
+  if (found.locked === 1)
+    return jsonError(c, 'O papel Administrador é protegido e não pode ser excluído.', 403);
+  const members = await db
+    .select({ id: memberships.id })
+    .from(memberships)
+    .where(and(eq(memberships.roleId, found.id), eq(memberships.orgId, session.orgId)))
+    .limit(1);
+  if (members[0])
+    return jsonError(
+      c,
+      'Papel em uso por usuário da organização. Mova o usuário para outro papel antes de excluir.',
+      409,
+    );
+  const pending = await db
+    .select({ id: invitations.id })
+    .from(invitations)
+    .where(
+      and(
+        eq(invitations.roleId, found.id),
+        eq(invitations.orgId, session.orgId),
+        eq(invitations.status, 'pendente'),
+      ),
+    )
+    .limit(1);
+  if (pending[0])
+    return jsonError(
+      c,
+      'Papel em uso por convite pendente. Cancele o convite antes de excluir.',
+      409,
+    );
+  await db.delete(roles).where(eq(roles.id, found.id));
+  await recordAudit(db, {
+    orgId: session.orgId,
+    actorName: session.userName,
+    actorEmail: session.userEmail,
+    type: 'seguranca',
+    action: 'Função excluída',
+    target: found.name,
+    ip: c.get('requestIp'),
+  });
   return c.json({ ok: true });
 });

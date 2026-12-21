@@ -25,16 +25,10 @@
     document.getElementById('kpi-sso').textContent = kpis.ssoLoginsMonth.toLocaleString('pt-BR');
 
     // Disco dentado pequeno coerente com a identidade verde-cofre e ouro contido
-    const ringStroke = securityScore >= 100 ? '#14713C' : '#D9BC6A';
+    
     document.getElementById('score-badge').textContent = `Segurança ${securityScore}/100`;
     const sealRing = document.getElementById('score-seal-ring');
-    if (sealRing) {
-      const sr = 6; const sc = 2 * Math.PI * sr; const so = sc * (1 - securityScore / 100);
-      sealRing.innerHTML = `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-        <circle cx="9" cy="9" r="8" fill="#173B2C"/>
-        <circle cx="9" cy="9" r="${sr}" fill="none" stroke="rgba(242,238,226,0.22)" stroke-width="1.8"/>
-        <circle cx="9" cy="9" r="${sr}" fill="none" stroke="${ringStroke}" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="${sc.toFixed(1)}" stroke-dashoffset="${so.toFixed(1)}" transform="rotate(-90 9 9)"/></svg>`;
-    }
+    if (sealRing) sealRing.innerHTML = '<span aria-hidden="true" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);"></span>';
     const gapsBadge = document.getElementById('gaps-count-badge');
     if (gapsBadge) {
       gapsBadge.innerHTML = gaps.length === 0
@@ -42,30 +36,22 @@
         : C.badge('pendente', `${gaps.length} pendência${gaps.length > 1 ? 's' : ''}`);
     }
 
-    const renderDialSvg = (size) => {
-      const r = 36; const circ = 2 * Math.PI * r; const offset = circ * (1 - securityScore / 100);
-      return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="Pontuação ${securityScore} de 100">
-        <circle cx="50" cy="50" r="48" fill="#0C2018" stroke="#2C5340" stroke-width="1.5"/>
-        <circle cx="50" cy="50" r="43" fill="none" stroke="#D9BC6A" stroke-opacity="0.65" stroke-width="4.5" stroke-dasharray="3.2 5.2" stroke-linecap="butt"/>
-        <circle cx="50" cy="50" r="${r}" fill="#173B2C" stroke="rgba(242,238,226,0.18)" stroke-width="3.5"/>
-        <circle cx="50" cy="50" r="${r}" fill="none" stroke="${ringStroke}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" transform="rotate(-90 50 50)"/>
-        <path d="M50 3v5" stroke="#D9BC6A" stroke-width="2" stroke-linecap="round"/>
-        <text x="50" y="49" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="21" fill="#F2EEE2">${securityScore}</text>
-        <text x="50" y="63" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#B9C4B5">de 100</text></svg>`;
-    };
+    const renderDialSvg = () => `<div role="img" aria-label="Pontuação ${securityScore} de 100" style="background:#4A1F2B;color:#F5EDEE;border-radius:6px;padding:18px 22px;text-align:left;min-width:132px;">
+        <div style="font-size:2rem;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;">${securityScore}<span style="font-size:.95rem;color:#D8C3C9;">/100</span></div>
+        <div style="font-size:.78rem;color:#D8C3C9;margin-top:6px;letter-spacing:.06em;text-transform:uppercase;">Postura de segurança</div></div>`;
 
     const renderGapsHtml = () => (gaps.length === 0
       ? `<div class="todo-item"><span><strong>Tudo em ordem</strong> — MFA completo e chaves em dia.</span><a href="/auditoria" class="btn btn-outline btn-sm">Ver auditoria</a></div>`
       : gaps.map((g) => `<div class="todo-item"><div><strong>${C.esc(g.label)}</strong><div class="muted" style="font-size:0.8rem;">${C.esc(g.detail)}</div></div><a href="${g.href}" class="btn btn-outline btn-sm">Resolver →</a></div>`).join(''));
 
-    document.getElementById('security-dial-svg').innerHTML = renderDialSvg(104);
+    document.getElementById('security-dial-svg').innerHTML = renderDialSvg();
     document.getElementById('security-gaps').innerHTML = renderGapsHtml();
 
     const openSecurityDrawer = () => C.openDrawer({
       title: 'Pendências de segurança',
       subtitle: `Pontuação atual: ${securityScore}/100 · ${org.name}`,
       bodyHtml: `<div class="security-dial-box" style="justify-content:center;padding:8px 0;">
-          ${renderDialSvg(112)}
+          ${renderDialSvg()}
         </div>
         <p class="muted" style="font-size:12px;">A nota soma cobertura de MFA da equipe e rotação de chaves OAuth abaixo de 90 dias. Resolva os itens abaixo para chegar a 100/100.</p>
         <div style="display:flex;flex-direction:column;gap:0.5rem;">${renderGapsHtml()}</div>
@@ -157,10 +143,27 @@
             <div style="display:flex;flex-direction:column;gap:0.55rem;">
               <a href="/consentimento?app=${encodeURIComponent(app.id)}" class="btn btn-primary btn-block">Testar consentimento SSO</a>
               <button type="button" class="btn btn-outline btn-block" id="dr-rot">Girar chave (client_secret)</button>
+              <button type="button" class="btn btn-soft btn-block" id="dr-edit">Editar aplicação</button>
               <button type="button" class="btn ${app.status === 'revogada' ? 'btn-soft' : 'btn-danger'} btn-block" id="dr-rev">${app.status === 'revogada' ? 'Reativar aplicação' : 'Revogar aplicação'}</button>
             </div>`,
           onMount(bd) {
             bd.querySelector('#dr-cp').addEventListener('click', () => C.copyText(app.clientId, 'client_id'));
+            bd.querySelector('#dr-edit').addEventListener('click', () => C.openModal({
+              title: 'Editar aplicação', subtitle: 'Nome, descrição e URI de redirecionamento.',
+              bodyHtml: `<form id="form-edit-app" novalidate>
+                <div class="field"><label for="ea-name">Nome</label><input class="input" id="ea-name" value="${C.esc(app.name)}" required><span class="field-error"></span></div>
+                <div class="field"><label for="ea-desc">Descrição</label><input class="input" id="ea-desc" value="${C.esc(app.description)}"></div>
+                <div class="field"><label for="ea-uri">URI de redirecionamento</label><input class="input mono" id="ea-uri" value="${C.esc(app.redirectUris[0] || '')}" required><span class="field-error"></span></div>
+                <div class="modal-foot"><button type="button" class="btn btn-soft" data-modal-close>Cancelar</button><button type="submit" class="btn btn-primary">Salvar aplicação</button></div></form>`,
+              onMount(mbd) {
+                mbd.querySelector('#form-edit-app').addEventListener('submit', async (e) => {
+                  e.preventDefault();
+                  const r = await C.api(`/api/apps/${app.id}`, { method: 'PATCH', body: JSON.stringify({ name: mbd.querySelector('#ea-name').value, description: mbd.querySelector('#ea-desc').value, redirectUri: mbd.querySelector('#ea-uri').value }) });
+                  if (!r.ok) { C.toast(r.data.error, 'error'); return; }
+                  C.closeModal(); C.closeDrawer(); await loadApps(); C.toast('Aplicação atualizada');
+                });
+              },
+            }));
             bd.querySelector('#dr-rot').addEventListener('click', async () => {
               const r = await C.api(`/api/apps/${app.id}/rotate`, { method: 'POST' });
               if (!r.ok) { C.toast(r.data.error, 'error'); return; }
@@ -271,6 +274,8 @@
             ${u.kind === 'user' ? `<div class="card-soft"><div class="field" style="margin:0;"><label for="dr-role">Papel</label><select class="select" id="dr-role">${rolesList.map((r) => `<option value="${C.esc(r.id)}" ${r.id === u.roleId ? 'selected' : ''}>${C.esc(r.name)}</option>`).join('')}</select></div></div>` : ''}
             <div style="display:flex;flex-direction:column;gap:0.55rem;">
               ${u.kind === 'user' ? `<button type="button" class="btn btn-soft btn-block" id="dr-rst">Enviar redefinição de senha</button>` : ''}
+              ${u.kind !== 'user' ? `<button type="button" class="btn btn-soft btn-block" id="dr-resend">Reenviar convite (nova validade de 7 dias)</button>
+              <button type="button" class="btn btn-danger btn-block" id="dr-cancel-invite">Cancelar convite</button>` : ''}
               ${!u.isCurrentUser && u.kind === 'user' ? `<button type="button" class="btn btn-outline btn-block" id="dr-blk">${u.status === 'bloqueado' ? 'Desbloquear' : 'Bloquear usuário'}</button>` : ''}
               ${!u.isCurrentUser ? `<button type="button" class="btn btn-danger btn-block" id="dr-del">Remover da organização</button>` : ''}
             </div>`,
@@ -290,6 +295,16 @@
             if (blk) blk.addEventListener('click', async () => {
               const r = await C.api(`/api/users/${u.id}/block`, { method: 'POST' });
               if (r.ok) { C.closeDrawer(); await loadUsers(); C.toast('Status do usuário atualizado'); }
+            });
+            const resend = bd.querySelector('#dr-resend');
+            if (resend) resend.addEventListener('click', async () => {
+              const r = await C.api(`/api/invites/${u.id}/resend`, { method: 'POST' });
+              if (r.ok) { C.closeDrawer(); await loadUsers(); C.toast('Convite reenviado com nova validade'); } else C.toast(r.data.error, 'error');
+            });
+            const cancelInvite = bd.querySelector('#dr-cancel-invite');
+            if (cancelInvite) cancelInvite.addEventListener('click', async () => {
+              const r = await C.api(`/api/invites/${u.id}`, { method: 'DELETE' });
+              if (r.ok) { C.closeDrawer(); await loadUsers(); C.toast('Convite cancelado'); } else C.toast(r.data.error, 'error');
             });
             const del = bd.querySelector('#dr-del');
             if (del) del.addEventListener('click', async () => {
@@ -357,7 +372,13 @@
       if (!role) return;
       document.getElementById('matrix-role-name').textContent = role.name;
       document.getElementById('matrix-role-desc').textContent = role.description;
-      document.getElementById('matrix-role-badge').innerHTML = role.locked ? C.badge('bloqueado', 'Protegido') : C.badge('ativo', 'Editável');
+      document.getElementById('matrix-role-badge').innerHTML = (role.locked ? C.badge('bloqueado', 'Protegido') : C.badge('ativo', 'Editável')) + (role.locked ? '' : ' <button type="button" class="btn btn-danger btn-sm" id="btn-delete-role">Excluir papel</button>');
+      const delRole = document.getElementById('btn-delete-role');
+      if (delRole) delRole.addEventListener('click', async () => {
+        const r = await C.api(`/api/roles/${role.id}`, { method: 'DELETE' });
+        if (!r.ok) { C.toast(r.data.error, 'error'); return; }
+        selectedId = ''; await loadRoles(); C.toast('Papel excluído');
+      });
       const tbody = document.getElementById('matrix-tbody');
       tbody.innerHTML = resources.map((res) => `<tr><td><strong>${C.esc(res)}</strong></td>${actions.map((act) => `<td style="text-align:center;"><input type="checkbox" data-res="${C.esc(res)}" data-act="${C.esc(act)}" ${role.permissions[res]?.[act] ? 'checked' : ''} ${role.locked ? 'disabled' : ''}></td>`).join('')}</tr>`).join('');
       if (!role.locked) {

@@ -74,7 +74,7 @@ node -e "crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign
 - **Installments (2–12×):** the buyer picks the number on the provider page, up to the ceiling chosen in Moldra (Mercado Pago). On Stripe, installments only appear where your Stripe account and the buyer's card support them; Stripe does not guarantee them for BRL, so use Mercado Pago if installments matter.
 - **Partial payment:** 50% now and 50% later; the second part is paid from the Plans page.
 - **Refunds** call the provider API. Renewals are not charged automatically: each cycle is a new checkout.
-- Plan prices live in [`config/planos.json`](config/planos.json). Review prices **and feature lists** before selling: SAML/SCIM, SLA and usage limits listed there are not implemented or enforced.
+- Plan prices live in [`config/planos.json`](config/planos.json). Review prices before selling. Usage limits (MAU, applications, audit retention) are plan configuration; application count is enforced on creation.
 - The `.txt` receipt records a charge; it is not a tax invoice (nota fiscal).
 
 ## Deploy
@@ -118,6 +118,10 @@ E2E starts local stand-ins for Stripe, Mercado Pago and SMTP (`test/e2e/doubles/
 | Passwords, TOTP, recovery codes | [`test/unit/auth-and-mfa.test.ts`](test/unit/auth-and-mfa.test.ts) |
 | ES256 tokens, scopes, RBAC | [`test/unit/oidc-and-rbac.test.ts`](test/unit/oidc-and-rbac.test.ts) |
 | Full browser flows, tenant isolation, CSRF, passkeys | [`test/e2e/moldra.spec.ts`](test/e2e/moldra.spec.ts) |
+
+## Identity and limits
+
+Access-control desk: cold mineral background, deep burgundy navigation rail grouped by Access/Governance/Account and collapsible to icons, Albert Sans + Fragment Mono, Lucide Fingerprint mark. The landing hero is a labeled interactive proof of the real interface. SAML, SCIM and SLA are not implemented and are not advertised. Role deletion, invite resend/cancel and application editing are covered by the browser tests.
 
 ## Screenshots
 

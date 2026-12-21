@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
-import { isValidEmail } from '../auth';
+import { isValidEmail, randomHex, sha256Hex } from '../auth';
 import { getDb } from '../db/client';
 import { invitations, roles } from '../db/schema';
 import { recordAudit } from '../iam/auditoria';
@@ -118,4 +118,85 @@ invitesRoutes.post('/api/invites/accept', async (c) => {
     ip: c.get('requestIp'),
   });
   return c.json({ ok: true, redirectTo: res.mfaRequired ? '/login?mfa=1' : '/painel' });
+});
+
+invitesRoutes.post('/api/invites/:id/resend', async (c) => {
+  const guard = await requirePermission(c, 'Usuários', 'Editar');
+  if ('response' in guard) return guard.response;
+  const { session } = guard;
+  const db = getDb(c.env.DB);
+  const found = (
+    await db
+      .select()
+      .from(invitations)
+      .where(
+        and(
+          eq(invitations.id, c.req.param('id')),
+          eq(invitations.orgId, session.orgId),
+          eq(invitations.status, 'pendente'),
+        ),
+      )
+      .limit(1)
+  )[0];
+  if (!found) return jsonError(c, 'Convite pendente não encontrado.', 404);
+  const rawToken = randomHex(24);
+  const tokenHash = await sha256Hex(rawToken);
+  const expiresAt = new Date(Date.now() + 7 * 86400 * 1000).toISOString();
+  await db.update(invitations).set({ tokenHash, expiresAt }).where(eq(invitations.id, found.id));
+  try {
+    await sendEmail(
+      c.env,
+      actionEmail({
+        to: found.email,
+        subject: 'Você foi convidado para o Moldra',
+        intro: `${session.userName} reenviou o convite para a organização no Moldra. Aceite pelo link abaixo (válido por 7 dias; o link anterior deixou de valer).`,
+        url: `${getAppUrl(c)}/convite/${rawToken}`,
+        footer: 'Se você não esperava este convite, ignore esta mensagem.',
+      }),
+    );
+  } catch (err) {
+    return emailFailureResponse(c, err);
+  }
+  await recordAudit(db, {
+    orgId: session.orgId,
+    actorName: session.userName,
+    actorEmail: session.userEmail,
+    type: 'usuario',
+    action: 'Convite reenviado',
+    target: found.email,
+    ip: c.get('requestIp'),
+  });
+  return c.json({ ok: true, expiresAt });
+});
+
+invitesRoutes.delete('/api/invites/:id', async (c) => {
+  const guard = await requirePermission(c, 'Usuários', 'Excluir');
+  if ('response' in guard) return guard.response;
+  const { session } = guard;
+  const db = getDb(c.env.DB);
+  const found = (
+    await db
+      .select()
+      .from(invitations)
+      .where(
+        and(
+          eq(invitations.id, c.req.param('id')),
+          eq(invitations.orgId, session.orgId),
+          eq(invitations.status, 'pendente'),
+        ),
+      )
+      .limit(1)
+  )[0];
+  if (!found) return jsonError(c, 'Convite pendente não encontrado.', 404);
+  await db.delete(invitations).where(eq(invitations.id, found.id));
+  await recordAudit(db, {
+    orgId: session.orgId,
+    actorName: session.userName,
+    actorEmail: session.userEmail,
+    type: 'usuario',
+    action: 'Convite cancelado',
+    target: found.email,
+    ip: c.get('requestIp'),
+  });
+  return c.json({ ok: true });
 });

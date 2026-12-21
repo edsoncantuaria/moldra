@@ -74,7 +74,7 @@ node -e "crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign
 - **Parcelamento (2–12×):** o comprador escolhe o número na página do provedor, até o teto escolhido no Moldra (Mercado Pago). No Stripe, as parcelas só aparecem quando a sua conta e o cartão suportam; o Stripe não garante parcelamento em BRL, então use o Mercado Pago se isso for importante.
 - **Pagamento parcial:** 50% agora e 50% depois; a segunda parte é paga na tela de Planos.
 - **Estornos** chamam a API do provedor. A renovação não é cobrada automaticamente: cada ciclo é um novo checkout.
-- Os preços ficam em [`config/planos.json`](config/planos.json). Revise preços **e listas de recursos** antes de vender: SAML/SCIM, SLA e limites de uso citados lá não estão implementados nem são aplicados.
+- Os preços ficam em [`config/planos.json`](config/planos.json). Revise os preços antes de vender. Os limites de uso (MAU, aplicações, retenção de auditoria) são configuração do plano; a quantidade de aplicações é aplicada na criação.
 - O recibo `.txt` registra uma cobrança; não é nota fiscal.
 
 ## Deploy
@@ -118,6 +118,10 @@ O e2e sobe dublês locais de Stripe, Mercado Pago e SMTP (`test/e2e/doubles/`), 
 | Senhas, TOTP, códigos de recuperação | [`test/unit/auth-and-mfa.test.ts`](test/unit/auth-and-mfa.test.ts) |
 | Tokens ES256, escopos, RBAC | [`test/unit/oidc-and-rbac.test.ts`](test/unit/oidc-and-rbac.test.ts) |
 | Fluxos no navegador, isolamento entre organizações, CSRF, passkeys | [`test/e2e/moldra.spec.ts`](test/e2e/moldra.spec.ts) |
+
+## Identidade e limites
+
+Mesa de controle de acesso: fundo mineral frio, trilho de navegação bordô profundo agrupado em Acesso/Governança/Conta e colapsável para ícones, Albert Sans + Fragment Mono, marca Fingerprint do Lucide. O hero da landing é prova interativa rotulada da interface real. SAML, SCIM e SLA não estão implementados e não são anunciados. Exclusão de papel, reenvio/cancelamento de convite e edição de aplicação são cobertos pelos testes de navegador.
 
 ## Capturas
 

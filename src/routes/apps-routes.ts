@@ -193,3 +193,60 @@ appsRoutes.post('/api/apps/:id/revoke', async (c) => {
 
   return c.json({ ok: true, status: nextStatus });
 });
+
+appsRoutes.patch('/api/apps/:id', async (c) => {
+  const guard = await requirePermission(c, 'Aplicações', 'Editar');
+  if ('response' in guard) return guard.response;
+  const { session } = guard;
+  const db = getDb(c.env.DB);
+  const found = (
+    await db
+      .select()
+      .from(oauthClients)
+      .where(and(eq(oauthClients.id, c.req.param('id')), eq(oauthClients.orgId, session.orgId)))
+      .limit(1)
+  )[0];
+  if (!found) return jsonError(c, 'Aplicação não encontrada.', 404);
+  const body = await c.req.json<{
+    name?: string;
+    description?: string;
+    redirectUri?: string;
+    scopes?: string[];
+  }>();
+  const name = (body.name ?? found.name).trim();
+  const redirectUri = (body.redirectUri ?? '').trim();
+  const scopes = (body.scopes ?? []).filter((s) =>
+    ['openid', 'profile', 'email', 'offline_access'].includes(s),
+  );
+  if (name.length < 2) return jsonError(c, 'Informe o nome da aplicação.', 400, 'name');
+  if (redirectUri && !/^https?:\/\/.+/.test(redirectUri)) {
+    return jsonError(
+      c,
+      'A URI de redirecionamento deve começar com https:// ou http://.',
+      400,
+      'redirectUri',
+    );
+  }
+  if (body.scopes !== undefined && scopes.length === 0) {
+    return jsonError(c, 'Selecione pelo menos um escopo.', 400, 'scopes');
+  }
+  await db
+    .update(oauthClients)
+    .set({
+      name,
+      description: (body.description ?? found.description).trim() || found.description,
+      redirectUrisJson: redirectUri ? JSON.stringify([redirectUri]) : found.redirectUrisJson,
+      scopesJson: body.scopes !== undefined ? JSON.stringify(scopes) : found.scopesJson,
+    })
+    .where(eq(oauthClients.id, found.id));
+  await recordAudit(db, {
+    orgId: session.orgId,
+    actorName: session.userName,
+    actorEmail: session.userEmail,
+    type: 'aplicacao',
+    action: 'Aplicação editada',
+    target: `${name} (${found.clientId})`,
+    ip: c.get('requestIp'),
+  });
+  return c.json({ ok: true });
+});
