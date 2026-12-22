@@ -9,12 +9,9 @@
     <a href="#deploy">Deploy</a> ·
     <a href="#how-to-test">Tests</a>
   </p>
-  <p>
-    <strong>English</strong> ·
-    <a href="README.pt-BR.md">Português (BR)</a> ·
-    <a href="README.es.md">Español</a>
-  </p>
 </div>
+
+**[English](README.md)** · [Português](README.pt-BR.md) · [Español](README.es.md)
 
 <div align="center">
   <img src="docs/assets/preview.gif" alt="Moldra flow: signup, login with MFA, dashboard, OIDC consent and checkout pages" width="760" />

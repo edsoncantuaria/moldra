@@ -9,12 +9,9 @@
     <a href="#deploy">Deploy</a> ·
     <a href="#como-testar">Testes</a>
   </p>
-  <p>
-    <a href="README.md">English</a> ·
-    <strong>Português (BR)</strong> ·
-    <a href="README.es.md">Español</a>
-  </p>
 </div>
+
+[English](README.md) · **[Português](README.pt-BR.md)** · [Español](README.es.md)
 
 <div align="center">
   <img src="docs/assets/preview.gif" alt="Fluxo do Moldra: cadastro, login com MFA, painel, consentimento OIDC e telas de pagamento" width="760" />
